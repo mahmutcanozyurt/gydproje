@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vesta Global Emlak Ofisi Acentesi Portalı. Portföy paylaşımı, yeni mülk bildirimleri ve acente komisyon hakediş takibi.">
+    <title>Vesta Global | Emlak Ofisi Acente Portalı</title>
+    <!-- Google Fonts: Cormorant Garamond & Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="agency-body">
+
+    <!-- Mobile Top Navigation Header -->
+    <header class="dashboard-mobile-header">
+        <button class="mobile-sidebar-toggle" id="mobileSidebarToggle" aria-label="Menü">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="logo">
+            <span class="logo-main">VESTA GLOBAL</span>
+            <span class="logo-sub">ACENTE PORTALI</span>
+        </div>
+        <button class="btn btn-primary btn-sm open-agency-submit-btn" style="padding: 8px 16px; font-size: 0.7rem;">Mülk Ekle</button>
+    </header>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="dashboard-sidebar" id="dashboardSidebar">
+            <div class="sidebar-brand-wrapper">
+                <a href="index.html" class="logo">
+                    <span class="logo-main">VESTA GLOBAL</span>
+                    <span class="logo-sub">ACENTE PORTALI</span>
+                </a>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#overview" class="sidebar-link active" data-tab="overview">
+                    <i class="fa-solid fa-hotel"></i> <span>Genel Bakış</span>
+                </a>
+                <a href="#listings" class="sidebar-link" data-tab="listings">
+                    <i class="fa-solid fa-share-nodes"></i> <span>Paylaşılan Portföy</span>
+                </a>
+                <a href="#submit" class="sidebar-link" data-tab="submit">
+                    <i class="fa-solid fa-circle-plus"></i> <span>Yeni Mülk Bildirimi</span>
+                </a>
+                <a href="#finance" class="sidebar-link" data-tab="finance">
+                    <i class="fa-solid fa-wallet"></i> <span>Komisyon Takibi</span>
+                </a>
+                <a href="#" class="sidebar-link" id="themeToggleBtn">
+                    <i class="fa-solid fa-sun"></i> <span>Temayı Değiştir</span>
+                </a>
+                <a href="investor.html" class="sidebar-link return-investor">
+                    <i class="fa-solid fa-user-tie"></i> <span>Bireysel Portala Geç</span>
+                </a>
+                <a href="index.html" class="sidebar-link" id="logoutBtn" style="padding-top: 14px; margin-top: 8px; border-top: 1px solid var(--border-color); border-radius: 0;">
+                    <i class="fa-solid fa-arrow-right-from-bracket" style="color: #E74C3C;"></i> <span style="color: #E74C3C;">Çıkış Yap</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" style="background-color: rgba(197, 168, 128, 0.15);">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="agencyNameText">Altın Ortak Acente</span>
+                        <span class="user-role"><span class="status-dot" style="background-color: #F1C40F;"></span> Vesta Partner</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="dashboard-main-content">
+            <!-- Top Dashboard Header (Desktop Only) -->
+            <header class="dashboard-desktop-header">
+                <div class="header-left">
+                    <h1 class="dashboard-page-title" id="dashboardPageTitle">Acente Genel Bakış</h1>
+                    <p class="dashboard-page-subtitle">Vesta Global iş ortağı emlak ofisleri ortak portföy ve komisyon yönetim arayüzü.</p>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary open-agency-submit-btn">
+                        <i class="fa-solid fa-circle-plus"></i> Yeni Mülk Kaydı Yap
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content Sections -->
+            <div class="dashboard-sections-container">
+
+                <!-- SECTION 1: OVERVIEW -->
+                <section class="dashboard-section active" id="sec-overview">
+                    <!-- Metric Cards -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Ortak Satış Havuzu</span>
+                                <div class="metric-icon"><i class="fa-solid fa-share-nodes"></i></div>
+                            </div>
+                            <div class="metric-value">24 İlan</div>
+                            <div class="metric-subtext">Pazarlamaya hazır portföy</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Bekleyen Onaylar</span>
+                                <div class="metric-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                            </div>
+                            <div class="metric-value">3 Mülk</div>
+                            <div class="metric-subtext">Vesta onay sürecinde</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Kazanılan Komisyon</span>
+                                <div class="metric-icon"><i class="fa-solid fa-wallet"></i></div>
+                            </div>
+                            <div class="metric-value">480K ₺</div>
+                            <div class="metric-subtext">Son 12 ayda ödenen hakediş</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Ortaklık Seviyesi</span>
+                                <div class="metric-icon"><i class="fa-solid fa-medal" style="color: #F1C40F;"></i></div>
+                            </div>
+                            <div class="metric-value">Gold Class</div>
+                            <div class="metric-subtext">Öncelikli havuz erişimi</div>
+                        </div>
+                    </div>
+
+                    <!-- Info Grid -->
+                    <div class="analytics-grid">
+                        <!-- Left Info: Vesta Partner Program rules -->
+                        <div class="analytics-card">
+                            <h3 class="analytics-card-title">Ortak Portföy Sistemi Nasıl Çalışır?</h3>
+                            <div class="activity-log">
+                                <div class="log-item">
+                                    <div class="log-dot bg-gold"></div>
+                                    <div class="log-info">
+                                        <p class="log-text"><strong>1. Portföy Paylaşımı:</strong> Sol menüdeki "Paylaşılan Portföy" alanındaki tüm ilanların broşürlerini indirip kendi markanızla müşterilerinize sunabilirsiniz.</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-dot bg-gold"></div>
+                                    <div class="log-info">
+                                        <p class="log-text"><strong>2. %50/%50 Komisyon Bölüşümü:</strong> Getirdiğiniz alıcı Vesta portföyünü satın aldığında veya kaydettiğiniz bir mülk Vesta tarafından satıldığında hizmet bedeli yarı yarıya bölünür.</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-dot bg-gold"></div>
+                                    <div class="log-info">
+                                        <p class="log-text"><strong>3. Mülk Güvencesi:</strong> Sisteme girdiğiniz mülkler sadece Vesta Global uzmanları tarafından incelenir ve üçüncü şahıslara acente isminiz korunarak sunulur.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Info: Latest Partnership updates -->
+                        <div class="analytics-card">
+                            <h3 class="analytics-card-title">Acente Bildirimleri & Son Hareketler</h3>
+                            <div class="activity-log">
+                                <div class="log-item">
+                                    <div class="log-dot bg-gold"></div>
+                                    <div class="log-info">
+                                        <span class="log-time">Bugün, 09:15</span>
+                                        <p class="log-text"><strong>Yeni İlan Eklendi:</strong> Çeşme Paşalimanı 6+2 Lüks Villa portföyü ortak satış havuzuna eklenmiştir. Broşür indirilebilir.</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-dot bg-gold"></div>
+                                    <div class="log-info">
+                                        <span class="log-time">18 Haz 2026</span>
+                                        <p class="log-text"><strong>Komisyon Hakedişi:</strong> Bodrum Yalıkavak villa satış ortaklığından hak kazandığınız 240.000 ₺ komisyon bedeli banka hesabınıza transfer edildi.</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-dot bg-grey"></div>
+                                    <div class="log-info">
+                                        <span class="log-time">15 Haz 2026</span>
+                                        <p class="log-text"><strong>Mülk Onayı:</strong> Kaydettiğiniz "Etiler Konut İmarlı Arsa" portföyü incelenmiş ve onaylanarak ortak satış havuzuna dahil edilmiştir.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: SHARED LISTINGS -->
+                <section class="dashboard-section" id="sec-listings">
+                    <div class="pipeline-section-header">
+                        <h2 class="section-title">Ortak Satış Havuzu (Paylaşılan Portföy)</h2>
+                        <p class="section-desc">Vesta Global'e ait aşağıdaki seçkin portföyleri kendi portföyünüz gibi müşterilerinize sunabilir ve satış ortaklığı kurabilirsiniz.</p>
+                    </div>
+
+                    <!-- Shared Listings Table -->
+                    <div class="leads-table-container">
+                        <table class="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>Görsel</th>
+                                    <th>Portföy Adı</th>
+                                    <th>Bölge</th>
+                                    <th>Fiyat</th>
+                                    <th>Komisyon Oranı</th>
+                                    <th>Aksiyonlar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="width: 100px; padding: 10px 24px;">
+                                        <div style="width: 80px; height: 50px; background-image: url('assets/luxury_villa_hero.png'); background-size: cover; background-position: center; border-radius: 4px; border: 1px solid var(--border-color);"></div>
+                                    </td>
+                                    <td><strong>Yalıkavak Sunset Hill 5+2 Villa</strong><br><span style="font-size:0.75rem; color:var(--text-dark);">Özel havuzlu, 750 m² arsa payı</span></td>
+                                    <td>Muğla, Bodrum</td>
+                                    <td style="color: var(--primary-color); font-weight: 600;">38.000.000 ₺</td>
+                                    <td><span class="lead-badge bireysel">%2 (760.000 ₺)</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm" onclick="alert('Portföy broşürü ve görsel paketi indiriliyor...')">
+                                            <i class="fa-solid fa-download"></i> PDF Broşür
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 100px; padding: 10px 24px;">
+                                        <div style="width: 80px; height: 50px; background-image: url('assets/property_commercial.jpg'); background-size: cover; background-position: center; border-radius: 4px; border: 1px solid var(--border-color);"></div>
+                                    </td>
+                                    <td><strong>Levent Büyükdere Caddesi Hazır Ofis Katı</strong><br><span style="font-size:0.75rem; color:var(--text-dark);">B2B plaza katı, 650 m² net alan</span></td>
+                                    <td>İstanbul, Beşiktaş</td>
+                                    <td style="color: var(--primary-color); font-weight: 600;">22.500.000 ₺</td>
+                                    <td><span class="lead-badge bireysel">%2 (450.000 ₺)</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm" onclick="alert('Portföy broşürü ve görsel paketi indiriliyor...')">
+                                            <i class="fa-solid fa-download"></i> PDF Broşür
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="width: 100px; padding: 10px 24px;">
+                                        <div style="width: 80px; height: 50px; background-image: url('assets/property_hotel.jpg'); background-size: cover; background-position: center; border-radius: 4px; border: 1px solid var(--border-color);"></div>
+                                    </td>
+                                    <td><strong>Göcek Marinaya Yakın Butik Otel Projesi</strong><br><span style="font-size:0.75rem; color:var(--text-dark);">24 odalı faal durumda butik otel</span></td>
+                                    <td>Muğla, Fethiye</td>
+                                    <td style="color: var(--primary-color); font-weight: 600;">115.000.000 ₺</td>
+                                    <td><span class="lead-badge kurumsal">%1.5 (1.725.000 ₺)</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm" onclick="alert('Portföy broşürü ve görsel paketi indiriliyor...')">
+                                            <i class="fa-solid fa-download"></i> PDF Broşür
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: SUBMIT PROPERTY -->
+                <section class="dashboard-section" id="sec-submit">
+                    <div class="corp-form-container">
+                        <div class="form-intro text-center">
+                            <h2 class="section-title">Yeni Mülk Kaydı & Bildirimi</h2>
+                            <p class="section-desc">Elinizdeki seçkin veya kurumsal mülkleri Vesta Global havuzuna kaydedin. Mülk incelenip onaylandıktan sonra Vesta'nın küresel yatırımcı ağına sunularak satış ortaklığı başlatılacaktır.</p>
+                        </div>
+
+                        <!-- Submit Property Form -->
+                        <form class="contact-form" id="agencySubmitForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="asMulkTitle">Mülk Başlığı / Kısa Tanım</label>
+                                    <input type="text" id="asMulkTitle" name="mulkTitle" placeholder="Örn: Bodrum Yalıkavak Deniz Manzaralı Villa" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="asMulkType">Mülk Türü</label>
+                                    <select id="asMulkType" name="mulkType" required>
+                                        <option value="">Seçiniz...</option>
+                                        <option value="villa">Lüks Villa / Müstakil</option>
+                                        <option value="konut">Lüks Daire / Rezidans</option>
+                                        <option value="arsa">İmarlı Arsa / Arazi</option>
+                                        <option value="otel">Turistik Otel / Tesis</option>
+                                        <option value="fabrika">Sanayi Tesisi / Fabrika</option>
+                                        <option value="ticari">Ticari Plaza / Ofis</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="asCity">İl</label>
+                                    <input type="text" id="asCity" name="city" placeholder="Mülkün bulunduğu şehir" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="asDistrict">İlçe</label>
+                                    <input type="text" id="asDistrict" name="district" placeholder="Mülkün bulunduğu ilçe" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="asPrice">Talep Edilen Satış Fiyatı</label>
+                                    <input type="text" id="asPrice" name="price" placeholder="Örn: 25.000.000 ₺" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="asCommission">Paylaşılacak Komisyon Oranı</label>
+                                    <select id="asCommission" name="commissionSplit" required>
+                                        <option value="">Seçiniz...</option>
+                                        <option value="50_50">%50 - %50 Standart Devir</option>
+                                        <option value="net_pay">Net Acente Hakediş Payı</option>
+                                        <option value="mustesna">Özel Yüzdelik Protokolü</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="asDetails">Mülk Detayları & Teknik Özellikler</label>
+                                <textarea id="asDetails" name="details" rows="5" placeholder="Ada/parsel no, m² alanı, imar durumu, oda sayısı, inşaat yılı, manzara, ısıtma vb. tüm detayları yazınız..." required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">Mülk Kaydını Gönder</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: FINANCE & COMMISSIONS -->
+                <section class="dashboard-section" id="sec-finance">
+                    <div class="pipeline-section-header">
+                        <h2 class="section-title">Acente Komisyon Hakedişleri</h2>
+                        <p class="section-desc">Ortak portföy satışlarından elde ettiğiniz ve ödemesi yapılan hakediş hareketleri.</p>
+                    </div>
+
+                    <!-- Finance Hakedis Table -->
+                    <div class="leads-table-container">
+                        <table class="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>İşlem Tarihi</th>
+                                    <th>Satılan Mülk</th>
+                                    <th>İşlem Hacmi</th>
+                                    <th>Toplam Komisyon</th>
+                                    <th>Acente Payı (%50)</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>18.06.2026</td>
+                                    <td><strong>Bodrum Yalıkavak Villa</strong></td>
+                                    <td>24.000.000 ₺</td>
+                                    <td>960.000 ₺</td>
+                                    <td style="color: #2ECC71; font-weight:600;">+480.000 ₺</td>
+                                    <td><span class="lead-badge kurumsal">Ödendi (Havale)</span></td>
+                                </tr>
+                                <tr>
+                                    <td>12.05.2026</td>
+                                    <td><strong>Karaköy Butik Otel Devri</strong></td>
+                                    <td>75.000.000 ₺</td>
+                                    <td>2.250.000 ₺</td>
+                                    <td style="color: #2ECC71; font-weight:600;">+1.125.000 ₺</td>
+                                    <td><span class="lead-badge kurumsal">Ödendi (EFT)</span></td>
+                                </tr>
+                                <tr>
+                                    <td>-</td>
+                                    <td><strong>Çeşme Arsa Satışı</strong></td>
+                                    <td>12.000.000 ₺</td>
+                                    <td>480.000 ₺</td>
+                                    <td style="color: #F1C40F; font-weight:600;">+240.000 ₺</td>
+                                    <td><span class="lead-badge" style="background-color:rgba(241,196,15,0.1); color:#F1C40F; border:1px solid rgba(241,196,15,0.2);">Süreçte (Tapu Bekleniyor)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- PREMIUM AI AGENCY CHATBOT -->
+    <div class="chatbot-wrapper" id="chatbotWrapper">
+        <!-- Floating Toggle Button -->
+        <button class="chatbot-toggle" id="chatbotToggle" aria-label="Yatırım Asistanı">
+            <span class="chatbot-pulse"></span>
+            <i class="fa-solid fa-robot"></i>
+        </button>
+
+        <!-- Chat Window -->
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-brand">
+                    <div class="chatbot-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="chatbot-brand-text">
+                        <span class="chatbot-name">VESTA ACENTE AI</span>
+                        <span class="chatbot-status"><span class="status-dot"></span>Çevrimiçi</span>
+                    </div>
+                </div>
+                <button class="chatbot-close" id="chatbotClose" aria-label="Kapat">&times;</button>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="chatbot-messages" id="chatbotMessages">
+                <!-- Messages will be dynamically injected by JS -->
+            </div>
+
+            <!-- Quick Suggestions -->
+            <div class="chatbot-suggestions" id="chatbotSuggestions">
+                <button class="suggestion-btn" data-query="Ortak portföy kuralları ve komisyon paylaşımı">Komisyon Paylaşımı</button>
+                <button class="suggestion-btn" data-query="Nasıl yeni mülk kaydı oluştururum">Mülk Kaydı</button>
+                <button class="suggestion-btn" data-query="Müşteriye özel PDF broşür indirme">Broşür İndirme</button>
+                <button class="suggestion-btn" data-query="Destek ve B2B irtibat kanalları">B2B İrtibat</button>
+            </div>
+
+            <!-- Input Area -->
+            <form class="chatbot-input-area" id="chatbotForm">
+                <input type="text" id="chatbotInput" placeholder="Acente ortaklığı hakkında neyi merak ediyorsunuz?" autocomplete="off" required>
+                <button type="submit" class="chatbot-send-btn" aria-label="Gönder">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Script -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>

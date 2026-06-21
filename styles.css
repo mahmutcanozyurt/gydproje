@@ -1,0 +1,4112 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap');
+
+/* 
+ * Vesta Global | Yatırım & Gayrimenkul Tasarım Sistemi
+ * Concept: "Quiet Luxury" (Premium Minimalist & Sophisticated)
+ */
+
+:root {
+    /* Renk Paleti (Koyu Çam/Orman Yeşili & Şampanya Altını - Quiet Luxury) */
+    --bg-color: #0A1813;          /* Derin Orman Yeşili */
+    --card-bg: #12261E;           /* Koyu Çam Yeşili */
+    --primary-color: #C5A880;     /* Şampanya Altını */
+    --primary-hover: #D6BA91;     /* Açık Şampanya */
+    --accent-color: #FFFFFF;      /* Beyaz */
+    
+    --text-color: #FFFFFF;        /* Beyaz */
+    --text-secondary: #8DA396;    /* Yumuşak Adaçayı Yeşili */
+    --text-dark: #64756B;         /* Koyu Adaçayı Yeşili */
+    
+    /* Çerçeveler ve Gölgeler */
+    --border-color: rgba(197, 168, 128, 0.15);
+    --border-hover: rgba(197, 168, 128, 0.35);
+    --glow-color: rgba(255, 255, 255, 0.02);
+    
+    /* Geçişler ve Sınırlar */
+    --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --border-radius: 6px;         /* Hafif yumuşak köşeler */
+    
+    /* Tipografi */
+    --font-title: 'Playfair Display', serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Sıfırlamalar ve Temel Stiller */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-body);
+    line-height: 1.75;
+    letter-spacing: 0.015em;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+/* Tipografi */
+h1, h2, h3, h4 {
+    font-family: var(--font-title);
+    font-weight: 400; /* Serif için daha zarif */
+    color: var(--text-color);
+    letter-spacing: -0.01em;
+}
+
+p {
+    font-weight: 300;
+    color: var(--text-secondary);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+}
+
+/* Butonlar (Sophisticated Gold & Outline) */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 32px;
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: #0B0C0C;
+    border: 1px solid var(--primary-color);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: #0B0C0C;
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: var(--text-color);
+}
+
+.btn-gold {
+    background-color: var(--primary-color);
+    color: #0B0C0C;
+    border: 1px solid var(--primary-color);
+}
+
+.btn-gold:hover {
+    background-color: transparent;
+    color: var(--primary-color);
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+}
+
+.btn-outline {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn-outline:hover {
+    background-color: #FFFFFF;
+    color: var(--accent-color);
+    border-color: #FFFFFF;
+}
+
+.btn-block {
+    display: flex;
+    width: 100%;
+}
+
+.btn-text {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-family: var(--font-body);
+}
+
+.btn-text:hover {
+    color: var(--primary-color);
+}
+
+/* Üst Bilgi / Header (Light Glass) */
+.site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background-color: rgba(10, 24, 19, 0.95); /* Koyu yeşil yarı saydam */
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-color);
+    transition: var(--transition);
+    padding: 10px 0;
+}
+
+.site-header.scrolled {
+    padding: 4px 0;
+}
+
+.header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+}
+
+.logo {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-main {
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--primary-color); /* Silver logo */
+    line-height: 1.1;
+}
+
+.logo-sub {
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.nav-link {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--primary-color); /* Silver navigasyon linkleri */
+    position: relative;
+    padding: 8px 0;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--primary-color);
+    transition: var(--transition);
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #FFFFFF; /* Aktif/üzerine gelindiğinde beyaz */
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    width: 100%;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.mobile-menu-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 24px;
+    height: 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.mobile-menu-toggle .bar {
+    width: 100%;
+    height: 1.5px;
+    background-color: var(--text-color);
+    transition: var(--transition);
+}
+
+/* Hero Bölümü (Roofstock Inspired Horizontal Layout - Infinite Screen Mod) */
+.hero-section {
+    position: relative;
+    padding: 160px 0 0 0;
+    background-color: #0B0C0C;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    width: 100%;
+}
+
+.hero-text-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hero-header-text {
+    text-align: center;
+    max-width: 800px;
+    margin-bottom: 48px;
+}
+
+.hero-subtitle {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+.hero-title {
+    font-size: 3.8rem;
+    line-height: 1.2;
+    font-weight: 400;
+    color: var(--text-color);
+    margin-bottom: 24px;
+}
+
+.hero-description {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    max-width: 660px;
+    margin: 0 auto;
+}
+
+/* Investment Action Cards (Horizontal Grid Layout) */
+.hero-action-cards.horizontal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    width: 100%;
+    margin-bottom: 80px;
+}
+
+.hero-action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 30px 24px;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+    transition: var(--transition);
+}
+
+.hero-action-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(255, 255, 255, 0.03);
+}
+
+.hero-action-card .card-icon {
+    font-size: 1.4rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    width: 44px;
+    height: 44px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hero-action-card .card-info {
+    width: 100%;
+}
+
+.hero-action-card .card-info h4 {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 8px;
+}
+
+.hero-action-card .card-info p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.hero-action-card .card-arrow {
+    display: none; /* Yatay kartlarda ok gizlenir */
+}
+
+.hero-action-card .card-info h4 {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 2px;
+}
+
+.hero-action-card .card-info p {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin: 0;
+}
+
+.hero-action-card .card-arrow {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.hero-action-card:hover .card-arrow {
+    transform: translateX(4px);
+    color: var(--primary-color);
+}
+
+/* Neden Biz? */
+.why-us-section {
+    padding: 140px 0;
+    background-color: var(--bg-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.section-header {
+    margin-bottom: 80px;
+}
+
+.section-header.text-center {
+    text-align: center;
+}
+
+.section-tagline {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: var(--primary-color);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    font-family: var(--font-body);
+}
+
+.section-title {
+    font-size: 3rem;
+    font-weight: 400; /* Serif için daha zarif */
+    line-height: 1.15;
+}
+
+.section-desc {
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 20px auto 0 auto;
+    font-weight: 300;
+    color: var(--text-secondary);
+}
+
+/* Bento Grid (Awwwards/Prop-Tech Concept) */
+.why-us-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: minmax(250px, auto);
+    gap: 24px;
+    margin-top: 40px;
+}
+
+.why-us-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.why-us-card.span-2 {
+    grid-column: span 2;
+}
+
+.why-us-card.span-3 {
+    grid-column: span 3;
+}
+
+.why-us-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 20px var(--glow-color);
+    transform: translateY(-2px);
+}
+
+.card-num {
+    font-family: var(--font-title);
+    font-size: 0.75rem;
+    color: var(--primary-color);
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+}
+
+.card-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+}
+
+.card-text {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    font-weight: 300;
+    color: var(--text-secondary);
+}
+
+/* Bento Card Special Elements */
+.why-us-card .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.why-us-card .card-tags span {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--primary-color);
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+}
+
+/* Interactive Bento CTA Card */
+.cta-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #121414 0%, #0B0C0C 100%);
+    border: 1px dashed var(--primary-color);
+    padding: 48px;
+    gap: 40px;
+}
+
+.cta-card:hover {
+    border-style: solid;
+    border-color: var(--primary-color);
+}
+
+.cta-card .cta-info {
+    max-width: 70%;
+}
+
+.cta-card .btn {
+    white-space: nowrap;
+    padding: 16px 36px;
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.08);
+}
+
+/* İstatistik Şeridi (Quiet Luxury Contrast Section) */
+.stats-banner {
+    background-color: #071511; /* Koyu Çam Yeşili */
+    color: #FFFFFF;
+    padding: 100px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    text-align: center;
+}
+
+.stat-item {
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 10px 0;
+}
+
+.stat-item:last-child {
+    border-right: none;
+}
+
+.stat-num {
+    font-family: var(--font-title);
+    font-size: 3.8rem;
+    color: var(--primary-color);
+    font-weight: 400; /* Playfair Display sayı */
+    line-height: 1;
+    margin-bottom: 12px;
+}
+
+.stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+}
+
+/* Hizmetler Bölümü (Glassmorphic Cards & Glow Hover) */
+.services-section {
+    padding: 140px 0;
+    background-color: var(--bg-color);
+}
+
+/* Services Category Filter Bar */
+.services-filter {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 48px;
+}
+
+.filter-btn {
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 10px 24px;
+    font-family: var(--font-body); /* Filtre butonları sans-serif */
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+
+.service-card {
+    background-color: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 48px 36px;
+    border: 1px solid var(--border-color);
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-shadow: 0 4px 15px rgba(21, 28, 24, 0.02);
+}
+
+.service-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(255, 255, 255, 0.03);
+}
+
+.service-icon {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    margin-bottom: 30px;
+}
+
+.service-title {
+    font-size: 1.4rem;
+    font-weight: 400; /* Serif başlıklar için zarif */
+    margin-bottom: 16px;
+}
+
+.service-text {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    margin-bottom: 30px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    flex-grow: 1;
+}
+
+.service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 30px;
+}
+
+.service-tags span {
+    font-size: 0.65rem;
+    padding: 4px 12px;
+    border-radius: var(--border-radius);
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--primary-color);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-family: var(--font-body);
+}
+
+.service-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.service-link i {
+    font-size: 0.75rem;
+    transition: var(--transition);
+}
+
+.service-link:hover i {
+    transform: translateX(6px);
+}
+
+/* Blog & Haberler */
+.blog-section {
+    padding: 140px 0;
+    background-color: var(--bg-color);
+    border-top: 1px solid var(--border-color);
+}
+
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 60px;
+}
+
+.blog-card {
+    background-color: var(--card-bg);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    transition: var(--transition);
+    box-shadow: 0 4px 15px rgba(21, 28, 24, 0.02);
+}
+
+.blog-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 12px 30px rgba(255, 255, 255, 0.03);
+}
+
+.blog-img {
+    height: 240px;
+    position: relative;
+    overflow: hidden;
+}
+
+.blog-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(80%); /* Doğal ve kaliteli renk tonu */
+    transition: var(--transition);
+}
+
+.blog-card:hover .blog-img img {
+    transform: scale(1.02);
+    filter: saturate(100%);
+}
+
+.blog-tag {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background-color: var(--primary-color);
+    color: var(--bg-color);
+    padding: 4px 14px;
+    border-radius: var(--border-radius);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.blog-content {
+    padding: 30px;
+}
+
+.blog-date {
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: var(--text-dark);
+    display: block;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+
+.blog-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.3;
+}
+
+.blog-title a:hover {
+    color: var(--primary-color);
+}
+
+.blog-desc {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+}
+
+.blog-link {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* İletişim Bölümü */
+.contact-section {
+    padding: 140px 0;
+    background-color: var(--bg-color);
+    border-top: 1px solid var(--border-color);
+}
+
+.contact-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: flex-start;
+}
+
+.contact-info .section-title {
+    margin-bottom: 24px;
+}
+
+.contact-desc {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--text-secondary);
+    margin-bottom: 48px;
+}
+
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.info-item {
+    display: flex;
+    gap: 24px;
+}
+
+.info-icon {
+    font-size: 1.2rem;
+    color: var(--primary-color);
+    padding-top: 4px;
+}
+
+.info-text h4 {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin-bottom: 8px;
+}
+
+.info-text p {
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--text-secondary);
+}
+
+.contact-form-wrapper {
+    background-color: var(--card-bg);
+    padding: 54px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.contact-form .form-group {
+    margin-bottom: 24px;
+}
+
+.contact-form .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.contact-form .form-row .form-group {
+    margin-bottom: 0;
+}
+
+label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    color: var(--primary-color);
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: 16px 18px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    background-color: #121414; /* Koyu karbon zemin */
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--text-color);
+    outline: none;
+    transition: var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary-color);
+    background-color: #1A1D1D; /* Açık koyu zemin */
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+}
+
+select option {
+    background-color: #121414;
+    color: var(--text-color);
+}
+
+/* Footer */
+.site-footer {
+    background-color: #050B08; /* Derin Orman Yeşili */
+    color: var(--text-color);
+    padding: 100px 0 0 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 80px;
+}
+
+.footer-brand .logo {
+    margin-bottom: 24px;
+}
+
+.footer-desc {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 30px;
+    font-weight: 300;
+}
+
+.social-links {
+    display: flex;
+    gap: 16px;
+}
+
+.social-links a {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.social-links a:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(184, 156, 114, 0.15);
+    transform: translateY(-2px);
+}
+
+.footer-links h3 {
+    color: var(--text-color);
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+}
+
+.footer-links a {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+    font-weight: 300;
+}
+
+.footer-links a:hover {
+    color: var(--primary-color);
+    padding-left: 4px;
+}
+
+.footer-bottom {
+    border-top: 1px solid var(--border-color);
+    padding: 40px 0;
+    font-size: 0.75rem;
+    color: var(--text-dark);
+}
+
+.footer-bottom-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* WIZARD MODAL (Quiet Luxury Minimalist Arayüzü) */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(21, 28, 24, 0.6); /* Antrasit yarı saydam */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-card {
+    background-color: var(--card-bg); /* Koyu karbon zemin */
+    width: 100%;
+    max-width: 650px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay.active .modal-card {
+    transform: translateY(0);
+    box-shadow: 0 20px 50px rgba(21, 28, 24, 0.1);
+}
+
+.modal-close {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    font-size: 1.5rem;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    z-index: 10;
+    transition: var(--transition);
+}
+
+.modal-close:hover {
+    color: var(--primary-color);
+}
+
+.modal-header {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    padding: 50px 54px 36px 54px;
+    position: relative;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-welcome {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: var(--primary-color);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+
+.modal-title {
+    color: var(--text-color);
+    font-size: 2.2rem;
+    font-weight: 400; /* Serif için zarif */
+    line-height: 1.15;
+}
+
+.modal-title .highlight {
+    color: var(--primary-color);
+}
+
+.modal-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 10px;
+    font-weight: 300;
+}
+
+.modal-body {
+    padding: 40px 54px 50px 54px;
+}
+
+/* Adım Göstergesi */
+.step-progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+.step-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--border-color);
+    transition: var(--transition);
+}
+
+.step-dot.active {
+    background-color: var(--primary-color);
+    transform: scale(1.6);
+}
+
+.step-dot.completed {
+    background-color: var(--primary-color);
+}
+
+.step-line {
+    flex-grow: 0.15;
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 0 12px;
+}
+
+.wizard-step {
+    display: none;
+}
+
+.wizard-step.active {
+    display: block;
+    animation: fadeInStep 0.4s ease;
+}
+
+@keyframes fadeInStep {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.form-row:has(.col-4) {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.select-transaction-type {
+    margin-bottom: 30px;
+}
+
+.transaction-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border-color);
+    padding: 4px;
+    border-radius: var(--border-radius);
+    background-color: var(--bg-color); /* Koyu zemin */
+}
+
+.tab-btn {
+    padding: 14px;
+    border-radius: var(--border-radius);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.tab-btn.active {
+    background-color: var(--primary-color);
+    color: #0B0C0C;
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.08);
+}
+
+.modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 40px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 30px;
+}
+
+.success-icon {
+    font-size: 3.5rem;
+    color: var(--primary-color);
+    margin-bottom: 24px;
+    animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.success-title {
+    font-size: 1.8rem;
+    font-weight: 400; /* Serif için daha zarif */
+    margin-bottom: 12px;
+}
+
+.success-text {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 40px;
+}
+
+/* ==========================================
+   HİZMET DETAY SAYFALARI TASARIMI
+   ========================================== */
+
+/* Hizmet Hero Banner */
+.service-hero {
+    background-color: var(--card-bg); /* Koyu Karbon zemin */
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-color);
+    padding: 100px 0 60px 0;
+    position: relative;
+    overflow: hidden;
+    margin-top: 70px; /* Header yüksekliği */
+}
+
+.service-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.03) 0%, transparent 60%);
+    z-index: 1;
+}
+
+.service-hero-container {
+    position: relative;
+    z-index: 5;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    margin-bottom: 24px;
+}
+
+.breadcrumb a {
+    color: var(--primary-color);
+}
+
+.breadcrumb a:hover {
+    color: var(--text-color);
+}
+
+.breadcrumb-separator {
+    color: var(--border-color);
+    font-size: 0.7rem;
+}
+
+.service-hero-title {
+    font-size: 3.4rem;
+    font-weight: 400; /* Playfair Display başlık */
+    line-height: 1.15;
+    color: var(--text-color);
+    margin-bottom: 12px;
+}
+
+.service-hero-subtitle {
+    font-family: var(--font-title);
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    color: var(--primary-color);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Detay Sayfası Grid Yapısı */
+.service-detail-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 60px;
+    padding: 120px 0;
+}
+
+/* Sol Sütun: İçerik Alanı */
+.service-detail-content h2 {
+    font-size: 2.4rem;
+    font-weight: 400; /* Zarif serif başlık */
+    margin-bottom: 30px;
+}
+
+.service-detail-content h2::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 2px;
+    background-color: var(--primary-color);
+    margin-top: 14px;
+}
+
+.service-lead-text {
+    font-size: 1.15rem;
+    color: var(--primary-color);
+    font-weight: 400;
+    line-height: 1.8;
+    margin-bottom: 40px;
+}
+
+.service-main-text {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 60px;
+    line-height: 1.8;
+}
+
+.service-main-text p {
+    margin-bottom: 24px;
+    font-weight: 300;
+}
+
+/* Kapsam / Özellik Listesi */
+.service-features-section {
+    margin-bottom: 60px;
+}
+
+.service-features-section h3 {
+    font-size: 1.8rem;
+    font-weight: 400; /* Zarif serif başlık */
+    margin-bottom: 30px;
+}
+
+.service-features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.feature-item {
+    display: flex;
+    gap: 20px;
+    background-color: var(--card-bg);
+    padding: 24px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+}
+
+.feature-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 15px var(--glow-color);
+}
+
+.feature-icon {
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    flex-shrink: 0;
+}
+
+.feature-info h4 {
+    font-family: var(--font-title);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin-bottom: 10px;
+}
+
+.feature-info p {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    font-weight: 300;
+    color: var(--text-secondary);
+}
+
+/* Süreç ve Akış (Timeline) */
+.process-section {
+    margin-top: 60px;
+}
+
+.process-section h3 {
+    font-size: 1.8rem;
+    font-weight: 400; /* Zarif serif başlık */
+    margin-bottom: 30px;
+}
+
+.process-timeline {
+    position: relative;
+    padding-left: 40px;
+    margin-top: 40px;
+}
+
+.process-timeline::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 12px;
+    width: 1px;
+    height: 92%;
+    background-color: var(--border-color);
+}
+
+.process-step {
+    position: relative;
+    margin-bottom: 40px;
+}
+
+.process-step:last-child {
+    margin-bottom: 0;
+}
+
+.process-num {
+    position: absolute;
+    left: -40px;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background-color: var(--bg-color);
+    color: var(--primary-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--primary-color);
+    z-index: 5;
+}
+
+.process-info h4 {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin-bottom: 8px;
+}
+
+.process-info p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    font-weight: 300;
+    color: var(--text-secondary);
+}
+
+/* Sağ Sütun: Sidebar */
+.service-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.sidebar-widget {
+    background-color: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 40px;
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.widget-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    position: relative;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Yan Menü (Diğer Hizmetler) */
+.widget-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.widget-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-radius: var(--border-radius);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    background-color: var(--card-bg);
+    transition: var(--transition);
+}
+
+.widget-link i {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.widget-link:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #0B0C0C;
+    padding-left: 24px;
+}
+
+.widget-link:hover i {
+    color: #0B0C0C;
+    transform: translateX(4px);
+}
+
+.widget-link.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #0B0C0C;
+}
+
+.widget-link.active i {
+    color: #0B0C0C;
+}
+
+/* Danışmanlık Alım Widget (CTA) */
+.widget-cta {
+    background-color: var(--card-bg);
+    border-color: var(--primary-color);
+    color: var(--text-color);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 20px var(--glow-color);
+}
+
+.widget-cta .widget-title {
+    color: var(--primary-color);
+    border-bottom-color: rgba(184, 156, 114, 0.15);
+}
+
+.cta-text {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+    font-weight: 300;
+}
+
+/* Broşür Widget */
+.widget-brochure {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.brochure-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-radius: var(--border-radius);
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-color);
+    transition: var(--transition);
+}
+
+.brochure-btn i {
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    transition: var(--transition);
+}
+
+.brochure-btn:hover {
+    background-color: var(--primary-color);
+    color: #0B0C0C;
+    border-color: var(--primary-color);
+}
+
+.brochure-btn:hover i {
+    color: #0B0C0C;
+}
+
+/* Skip/Geç Butonlarını Gizleme */
+.btn-skip {
+    display: none !important;
+}
+
+/* Mobil Uyumlu Tasarım (Responsive) */
+@media (max-width: 1024px) {
+    .why-us-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .blog-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .service-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 50px;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0 24px;
+    }
+    
+    .header-container {
+        height: 60px;
+    }
+    
+    .mobile-menu-toggle {
+        display: flex;
+    }
+    
+    .nav-menu {
+        position: fixed;
+        top: 60px;
+        left: -100%;
+        width: 100%;
+        height: calc(100vh - 60px);
+        background-color: var(--bg-color);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 40px;
+        transition: var(--transition);
+        border-top: 1px solid var(--border-color);
+    }
+    
+    .nav-menu.active {
+        left: 0;
+    }
+    
+    .header-actions .btn {
+        display: none;
+    }
+    
+    .hero-title {
+        font-size: 3rem;
+    }
+    
+    .hero-description {
+        font-size: 0.95rem;
+    }
+    
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 40px;
+    }
+    
+    .stat-item {
+        border-right: none;
+    }
+    
+    .contact-container {
+        grid-template-columns: 1fr;
+        gap: 60px;
+    }
+    
+    .contact-form-wrapper {
+        padding: 40px;
+    }
+    
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .modal-card {
+        border-radius: 0;
+        height: 100vh;
+        max-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .modal-header {
+        padding: 40px 30px 24px 30px;
+    }
+    
+    .modal-body {
+        padding: 30px;
+        overflow-y: auto;
+        flex-grow: 1;
+    }
+    
+    .modal-close {
+        top: 20px;
+        right: 24px;
+    }
+}
+
+@media (max-width: 576px) {
+    .service-hero-title {
+        font-size: 2.4rem;
+    }
+    
+    .service-features-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 2.4rem;
+    }
+    
+    .hero-buttons {
+        flex-direction: column;
+    }
+    
+    .why-us-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .services-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .blog-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .contact-form .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    
+    .contact-form .form-row .form-group {
+        margin-bottom: 24px;
+    }
+    
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .footer-bottom-container {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr !important;
+        gap: 0;
+    }
+    .form-row .form-group {
+        margin-bottom: 24px;
+    }
+}
+
+/* ==========================================
+   AKTİF YATIRIM FIRSATLARI (PROPERTIES)
+   ========================================== */
+.properties-section {
+    padding: 120px 0;
+    background-color: var(--bg-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.properties-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 60px;
+}
+
+.property-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-shadow: 0 4px 15px rgba(21, 28, 24, 0.01);
+}
+
+.property-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(184, 156, 114, 0.08);
+}
+
+.property-image-wrapper {
+    position: relative;
+    height: 240px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.property-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.property-card:hover .property-img {
+    transform: scale(1.02);
+}
+
+.property-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background-color: var(--accent-color);
+    color: #FFFFFF;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: var(--font-body);
+}
+
+.property-content {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.property-title {
+    font-family: var(--font-title);
+    font-size: 1.45rem;
+    font-weight: 500;
+    color: var(--text-color);
+    margin-bottom: 8px;
+}
+
+.property-location {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.property-location i {
+    color: var(--primary-color);
+}
+
+.property-financials {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 0;
+    margin-bottom: 24px;
+    gap: 16px;
+}
+
+.fin-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.fin-label {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.fin-value {
+    font-family: var(--font-title);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.property-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+}
+
+.property-price {
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.btn-sm {
+    padding: 8px 18px;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+}
+
+/* ==========================================
+   DIKEY ADIMLAR - NASIL ÇALIŞIR? (VERTICAL TIMELINE)
+   ========================================== */
+.hero-steps-section {
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    background-color: #121414; /* Antrasit zemin */
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 100px 0;
+    position: relative;
+}
+
+.steps-container {
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.steps-timeline {
+    position: relative;
+    max-width: 800px;
+    margin: 60px auto 0 auto;
+    padding-left: 50px;
+}
+
+/* Dikey çizgi */
+.steps-timeline::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 15px;
+    bottom: 15px;
+    width: 1px;
+    background-color: var(--border-color);
+}
+
+.step-timeline-item {
+    position: relative;
+    margin-bottom: 40px;
+}
+
+.step-timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.step-timeline-badge {
+    position: absolute;
+    left: -50px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #0B0C0C;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    font-family: var(--font-title);
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+
+.step-timeline-content {
+    background-color: #1A1C1C; /* Koyu karbon arkaplan */
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 30px;
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    transition: var(--transition);
+}
+
+.step-timeline-content:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 255, 255, 0.02);
+}
+
+.step-timeline-icon {
+    font-size: 2rem;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 4px;
+}
+
+.step-timeline-text {
+    flex: 1;
+}
+
+.step-timeline-title {
+    font-family: var(--font-title);
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: #FFFFFF;
+    margin-bottom: 10px;
+}
+
+.step-timeline-desc {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    font-weight: 300;
+}
+
+/* responsive overrides */
+@media (max-width: 1024px) {
+    .properties-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .hero-action-cards.horizontal-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    .hero-title {
+        font-size: 3rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .properties-grid {
+        grid-template-columns: 1fr;
+    }
+    .hero-title {
+        font-size: 2.8rem;
+    }
+    .hero-steps-section {
+        padding: 60px 0;
+    }
+    .steps-timeline {
+        padding-left: 40px;
+    }
+    .steps-timeline::before {
+        left: 12px;
+    }
+    .step-timeline-badge {
+        left: -40px;
+        width: 26px;
+        height: 26px;
+        font-size: 0.75rem;
+    }
+    .step-timeline-content {
+        padding: 20px;
+        gap: 16px;
+    }
+    .step-timeline-icon {
+        font-size: 1.6rem;
+    }
+    .step-timeline-title {
+        font-size: 1.2rem;
+    }
+    .step-timeline-desc {
+        font-size: 0.85rem;
+        line-height: 1.6;
+    }
+}
+
+
+
+/* ==========================================
+   PREMIUM AI CHATBOT WIDGET
+   ========================================== */
+.chatbot-wrapper {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 9999;
+    font-family: var(--font-body);
+}
+
+/* Chatbot Toggle Button */
+.chatbot-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--card-bg);
+    color: #FFFFFF;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    position: relative;
+    transition: var(--transition);
+}
+
+.chatbot-toggle:hover {
+    transform: scale(1.05);
+    background-color: #FFFFFF;
+    color: var(--card-bg);
+    border-color: #FFFFFF;
+}
+
+/* Pulse animation on toggle */
+.chatbot-pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+    top: 0;
+    left: 0;
+    animation: chatbot-pulse-anim 2s infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes chatbot-pulse-anim {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* Chat Window */
+.chatbot-window {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    width: 380px;
+    height: 520px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chatbot-window.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+}
+
+/* Header */
+.chatbot-header {
+    background-color: var(--bg-color);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chatbot-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chatbot-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+    font-size: 0.95rem;
+}
+
+.chatbot-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.chatbot-name {
+    font-family: var(--font-title);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+}
+
+.chatbot-status {
+    font-size: 0.65rem;
+    color: #A0A5A3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 1px;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #2ECC71;
+    display: inline-block;
+}
+
+.chatbot-close {
+    background: none;
+    border: none;
+    color: #A0A5A3;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 4px;
+}
+
+.chatbot-close:hover {
+    color: #FFFFFF;
+}
+
+/* Messages Area */
+.chatbot-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background-color: #0D1C17;
+}
+
+/* Scrollbar for messages */
+.chatbot-messages::-webkit-scrollbar {
+    width: 4px;
+}
+.chatbot-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+.chatbot-messages::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}
+
+/* Message Bubble */
+.chat-msg {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.chat-msg.bot {
+    background-color: var(--card-bg);
+    color: #E0E5E3;
+    border: 1px solid var(--border-color);
+    align-self: flex-start;
+    border-top-left-radius: 2px;
+}
+
+.chat-msg.user {
+    background-color: var(--primary-color);
+    color: #0B0C0C;
+    align-self: flex-end;
+    border-top-right-radius: 2px;
+    font-weight: 500;
+}
+
+/* Chatbot Links & Cards inside messages */
+.chatbot-card {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.chatbot-card-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.chatbot-card-desc {
+    font-size: 0.75rem;
+    color: #A0A5A3;
+    line-height: 1.4;
+}
+
+.chatbot-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--primary-color);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+}
+
+.chatbot-card-link:hover {
+    color: #FFFFFF;
+}
+
+/* Yönlendirme ve Sayaç */
+.redirect-notice {
+    font-size: 0.75rem;
+    color: #F39C12;
+    background-color: rgba(243, 156, 18, 0.1);
+    border: 1px solid rgba(243, 156, 18, 0.2);
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.redirect-notice .timer-bar {
+    height: 3px;
+    background-color: #F39C12;
+    width: 100%;
+    transform-origin: left;
+    animation: redirect-timer-anim 3s linear forwards;
+}
+
+@keyframes redirect-timer-anim {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+.cancel-redirect-btn {
+    background: none;
+    border: 1px solid #F39C12;
+    color: #F39C12;
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    border-radius: 2px;
+    cursor: pointer;
+    text-align: center;
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: var(--transition);
+}
+
+.cancel-redirect-btn:hover {
+    background-color: #F39C12;
+    color: #1C1E1F;
+}
+
+/* Typing Indicator */
+.typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 8px 12px;
+    background-color: #202223;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    border-top-left-radius: 2px;
+    align-self: flex-start;
+    align-items: center;
+}
+
+.typing-dot {
+    width: 6px;
+    height: 6px;
+    background-color: #A0A5A3;
+    border-radius: 50%;
+    animation: typing-dot-anim 1.4s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(1) { animation-delay: 0s; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing-dot-anim {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+/* Suggestions / Quick Replies */
+.chatbot-suggestions {
+    padding: 10px 16px;
+    background-color: var(--bg-color);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+/* Scrollbar for suggestions */
+.chatbot-suggestions::-webkit-scrollbar {
+    height: 3px;
+}
+.chatbot-suggestions::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 1.5px;
+}
+
+.suggestion-btn {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: var(--transition);
+}
+
+.suggestion-btn:hover {
+    background-color: var(--primary-color);
+    color: #0B0C0C;
+    border-color: var(--primary-color);
+}
+
+/* Input Area */
+.chatbot-input-area {
+    padding: 14px 16px;
+    background-color: var(--bg-color);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chatbot-input-area input {
+    flex: 1;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: #FFFFFF;
+    font-size: 0.85rem;
+    font-family: var(--font-body);
+}
+
+.chatbot-input-area input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.chatbot-send-btn {
+    background-color: var(--primary-color);
+    color: #0B0C0C;
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: var(--transition);
+}
+
+.chatbot-send-btn:hover {
+    background-color: #FFFFFF;
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+    .chatbot-window {
+        width: calc(100vw - 40px);
+        right: -10px;
+        height: 480px;
+    }
+}
+
+/* ==========================================
+   GATEWAY (GİRİŞ GEÇİDİ) STİLLERİ
+   ========================================== */
+.gateway-body {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background-color: #0A1813;
+    font-family: var(--font-body);
+}
+
+.gateway-header {
+    background-color: #050B08;
+    border-bottom: 1px solid var(--border-color);
+    padding: 20px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.gateway-container {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+}
+
+.gateway-panel {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: var(--transition);
+    border-right: 1px solid var(--border-color);
+}
+
+.gateway-panel:last-child {
+    border-right: none;
+}
+
+.gateway-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(10, 24, 19, 0.75);
+    z-index: 2;
+    transition: var(--transition);
+}
+
+.panel-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    z-index: 1;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.panel-investor .panel-overlay {
+    background-image: url('assets/luxury_villa_hero.png');
+}
+
+.panel-corporate .panel-overlay {
+    background-image: url('assets/corporate_cover.png');
+}
+
+.panel-content {
+    position: relative;
+    z-index: 3;
+    max-width: 480px;
+    padding: 40px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.panel-icon {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    transition: var(--transition);
+}
+
+.panel-tagline {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--primary-color);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+
+.panel-title {
+    font-family: var(--font-title);
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: #FFFFFF;
+    margin-bottom: 16px;
+    line-height: 1.2;
+}
+
+.panel-desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.panel-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: var(--border-radius);
+    background: transparent;
+    transition: var(--transition);
+}
+
+/* Gateway Hover Effects */
+.gateway-panel:hover {
+    flex: 1.25;
+}
+
+.gateway-panel:hover::before {
+    background-color: rgba(10, 24, 19, 0.55);
+}
+
+.gateway-panel:hover .panel-overlay {
+    transform: scale(1.05);
+}
+
+.gateway-panel:hover .panel-icon {
+    transform: translateY(-8px) scale(1.1);
+    color: #FFFFFF;
+}
+
+.gateway-panel:hover .panel-btn {
+    background-color: var(--primary-color);
+    color: #0A1813;
+    box-shadow: 0 4px 20px rgba(197, 168, 128, 0.35);
+}
+
+.gateway-footer-text {
+    background-color: #050B08;
+    border-top: 1px solid var(--border-color);
+    padding: 15px 0;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-dark);
+}
+
+/* ==========================================
+   KURUMSAL DASHBOARD (B2B PANEL) STİLLERİ
+   ========================================== */
+.dashboard-body {
+    background-color: #0A1813;
+    color: var(--text-color);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+}
+
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* Sidebar Styling */
+.dashboard-sidebar {
+    width: 280px;
+    background-color: var(--sidebar-bg, #050B08);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    transition: var(--transition);
+}
+
+.sidebar-brand-wrapper {
+    padding: 30px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-menu {
+    padding: 30px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+}
+
+.sidebar-link i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    color: var(--primary-color);
+    background-color: rgba(197, 168, 128, 0.05);
+}
+
+.sidebar-link.active {
+    box-shadow: inset 3px 0 0 var(--primary-color);
+}
+
+.sidebar-link.return-investor {
+    margin-top: auto;
+    border-top: 1px solid var(--border-color);
+    padding-top: 24px;
+    border-radius: 0;
+}
+
+.sidebar-link.return-investor:hover {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.sidebar-footer {
+    padding: 20px 24px;
+    border-top: 1px solid var(--border-color);
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: rgba(197, 168, 128, 0.1);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+    font-size: 0.95rem;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.user-role {
+    font-size: 0.7rem;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Main Content Area */
+.dashboard-main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 40px 50px;
+    min-height: 100vh;
+    background-color: var(--bg-color);
+    transition: var(--transition);
+}
+
+.dashboard-desktop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 24px;
+    margin-bottom: 36px;
+}
+
+.dashboard-page-title {
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+
+.dashboard-page-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+/* Mobile Header */
+.dashboard-mobile-header {
+    display: none;
+    background-color: #050B08;
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 101;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+}
+
+.mobile-sidebar-toggle {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    cursor: pointer;
+}
+
+/* Section Switching */
+.dashboard-section {
+    display: none;
+}
+
+.dashboard-section.active {
+    display: block;
+    animation: fadeInSection 0.5s ease forwards;
+}
+
+@keyframes fadeInSection {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Metrics Grid Cards */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-bottom: 36px;
+}
+
+.metric-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    transition: var(--transition);
+}
+
+.metric-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 8px 25px rgba(197, 168, 128, 0.05);
+}
+
+.metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.metric-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.metric-icon {
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+.metric-value {
+    font-family: var(--font-title);
+    font-size: 2rem;
+    font-weight: 500;
+    color: #FFFFFF;
+    margin-bottom: 8px;
+}
+
+.metric-subtext {
+    font-size: 0.72rem;
+    color: var(--text-dark);
+}
+
+.trend-up {
+    color: #2ECC71;
+    font-weight: 600;
+}
+
+.trend-stable {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+/* Analytics Grid & Log */
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.analytics-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 30px;
+}
+
+.analytics-card-title {
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+}
+
+/* Sector distribution visual mock */
+.sector-dist-mockup {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.dist-bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dist-label-wrapper {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.dist-label {
+    color: var(--text-secondary);
+}
+
+.dist-percentage {
+    color: var(--primary-color);
+}
+
+.dist-progress-bar {
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.dist-fill {
+    height: 100%;
+    background-color: var(--primary-color);
+    border-radius: 3px;
+}
+
+/* Activity Log */
+.activity-log {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.log-item {
+    display: flex;
+    gap: 16px;
+    position: relative;
+}
+
+.log-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 14px;
+    bottom: -20px;
+    width: 1px;
+    background-color: var(--border-color);
+}
+
+.log-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-top: 5px;
+    z-index: 2;
+}
+
+.log-dot.bg-gold {
+    background-color: var(--primary-color);
+    box-shadow: 0 0 8px var(--primary-color);
+}
+
+.log-dot.bg-grey {
+    background-color: var(--text-dark);
+}
+
+.log-info {
+    flex: 1;
+}
+
+.log-time {
+    font-size: 0.7rem;
+    color: var(--text-dark);
+    display: block;
+    margin-bottom: 4px;
+}
+
+.log-text {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.log-text strong {
+    color: #FFFFFF;
+}
+
+/* Pipeline Board Styling */
+.pipeline-section-header {
+    margin-bottom: 30px;
+}
+
+.pipeline-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.pipeline-col {
+    background-color: rgba(18, 38, 30, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 16px;
+}
+
+.pipeline-col-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 16px;
+}
+
+.col-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status-feasibility { background-color: #F1C40F; }
+.status-legal { background-color: #9B59B6; }
+.status-negotiation { background-color: #E67E22; }
+.status-closed { background-color: #2ECC71; }
+
+.pipeline-col-header h4 {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    flex: 1;
+}
+
+.col-count {
+    font-size: 0.7rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: var(--text-secondary);
+}
+
+.pipeline-cards-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pipeline-card-item {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    cursor: grab;
+    transition: var(--transition);
+}
+
+.pipeline-card-item:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.p-card-tag {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.font-gold {
+    color: var(--primary-color);
+}
+
+.p-card-title {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.p-card-desc {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.p-card-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--text-dark);
+}
+
+/* B2B Listings Styling */
+.b2b-listings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.b2b-listing-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.b2b-listing-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.listing-img-wrapper {
+    height: 220px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.listing-price {
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+    background-color: rgba(5, 11, 8, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-color);
+    color: var(--primary-color);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 4px;
+}
+
+.listing-info-body {
+    padding: 24px;
+}
+
+.listing-tag {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--primary-color);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.listing-title {
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: #FFFFFF;
+    margin-bottom: 12px;
+    line-height: 1.3;
+}
+
+.listing-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.listing-details-row {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 12px 0;
+    margin-bottom: 20px;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+}
+
+.listing-details-row span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Corporate Form Wrapper */
+.corp-form-container {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 40px 50px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.form-intro {
+    margin-bottom: 30px;
+}
+
+/* B2B Onboarding Wizard Modal Adjustments */
+#corpWizardModal .modal-card {
+    max-width: 680px;
+}
+
+/* Responsive Dashboard Styling */
+@media (max-width: 1200px) {
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .b2b-listings-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .pipeline-board {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+}
+
+@media (max-width: 992px) {
+    .dashboard-sidebar {
+        transform: translateX(-280px);
+    }
+    
+    .dashboard-sidebar.active {
+        transform: translateX(0);
+    }
+    
+    .dashboard-main-content {
+        margin-left: 0;
+        padding: 90px 24px 40px 24px;
+    }
+    
+    .dashboard-mobile-header {
+        display: flex;
+    }
+    
+    .dashboard-desktop-header {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .b2b-listings-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .pipeline-board {
+        grid-template-columns: 1fr;
+    }
+    
+    .corp-form-container {
+        padding: 24px;
+    }
+}
+
+/* ==========================================
+   KURUMSAL GİRİŞ (LOGIN) EKRANI STİLLERİ
+   ========================================== */
+.login-body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #0A1813;
+    font-family: var(--font-body);
+    padding: 20px;
+    background-image: radial-gradient(circle at 50% 50%, rgba(18, 38, 30, 0.6) 0%, #0A1813 80%);
+}
+
+.login-card-container {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 50px 40px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: var(--transition);
+}
+
+.login-logo-wrapper {
+    text-align: center;
+    margin-bottom: 36px;
+    display: flex;
+    flex-direction: column;
+}
+
+.login-logo-wrapper .logo-main {
+    font-family: var(--font-title);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--primary-color);
+    line-height: 1.1;
+}
+
+.login-logo-wrapper .logo-sub {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.login-form-box {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.login-title {
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    font-weight: 500;
+    color: #FFFFFF;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.login-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* Input Icon Wrapper */
+.input-icon-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.input-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dark);
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.input-icon-wrapper input {
+    padding-left: 48px;
+}
+
+.input-icon-wrapper input:focus + .input-icon {
+    color: var(--primary-color);
+}
+
+/* Extra options (remember me, forgot password) */
+.login-extra-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 0.78rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    text-transform: none;
+    font-size: 0.78rem;
+    margin-bottom: 0;
+}
+
+.checkbox-label input[type="checkbox"] {
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+.forgot-pass-link {
+    color: var(--primary-color);
+    transition: var(--transition);
+}
+
+.forgot-pass-link:hover {
+    color: #FFFFFF;
+}
+
+.login-divider {
+    display: flex;
+    align-items: center;
+    margin: 20px 0;
+    width: 100%;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: var(--border-color);
+}
+
+.login-divider span {
+    padding: 0 14px;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.login-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--text-dark);
+    transition: var(--transition);
+    margin-top: 10px;
+}
+
+.login-back-link:hover {
+    color: var(--primary-color);
+}
+
+/* ==========================================
+   GELEN TALEPLER (LEADS) DASHBOARD TABLOSU
+   ========================================== */
+.leads-table-container {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow-x: auto;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.leads-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.leads-table th {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-bottom: 2px solid var(--border-color);
+    color: var(--primary-color);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 18px 24px;
+}
+
+.leads-table td {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    vertical-align: middle;
+}
+
+.leads-table tr:last-child td {
+    border-bottom: none;
+}
+
+.leads-table tr:hover td {
+    background-color: rgba(255, 255, 255, 0.01);
+    color: #FFFFFF;
+}
+
+/* Badge tags for lead types */
+.lead-badge {
+    display: inline-flex;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.lead-badge.bireysel {
+    background-color: rgba(197, 168, 128, 0.15);
+    color: var(--primary-color);
+    border: 1px solid rgba(197, 168, 128, 0.25);
+}
+
+.lead-badge.kurumsal {
+    background-color: rgba(46, 204, 113, 0.1);
+    color: #2ECC71;
+    border: 1px solid rgba(46, 204, 113, 0.2);
+}
+
+.lead-details-btn {
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+}
+
+/* ==========================================
+   THEME TOGGLE SYSTEM & LIGHT MODE OVERRIDES
+   ========================================== */
+
+/* Sleek Theme Toggle Button */
+.theme-toggle-btn {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+}
+
+.theme-toggle-btn:hover {
+    color: var(--primary-hover);
+    border-color: var(--border-hover);
+    background-color: rgba(197, 168, 128, 0.08);
+}
+
+/* Float Theme Toggle (for pages without fixed headers, like login/gateway) */
+.float-theme-toggle {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 1000;
+}
+
+/* Light Mode Theme Overrides */
+body.light-mode {
+    --bg-color: #FAF9F6;          /* Ivory/Alabaster White */
+    --card-bg: #FFFFFF;           /* Card White */
+    --sidebar-bg: #F4F2EC;        /* Soft Sage Gray/Beige */
+    --primary-color: #A38456;     /* High-contrast Gold */
+    --primary-hover: #8A6E43;
+    --accent-color: #0A1813;
+    
+    --text-color: #1A2621;        /* Dark Slate */
+    --text-secondary: #566D60;    /* Muted Sage */
+    --text-dark: #3F5247;
+    
+    --border-color: rgba(163, 132, 86, 0.25);
+    --border-hover: rgba(163, 132, 86, 0.45);
+    --glow-color: rgba(0, 0, 0, 0.01);
+}
+
+/* Layout overrides for light mode */
+body.light-mode .dashboard-sidebar {
+    background-color: var(--sidebar-bg);
+}
+
+body.light-mode .sidebar-brand-wrapper {
+    border-bottom: 1px solid var(--border-color);
+}
+
+body.light-mode .sidebar-link {
+    color: var(--text-secondary);
+}
+
+body.light-mode .sidebar-link:hover,
+body.light-mode .sidebar-link.active {
+    color: var(--primary-color);
+    background-color: rgba(163, 132, 86, 0.08);
+}
+
+body.light-mode .sidebar-footer {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-top: 1px solid var(--border-color);
+}
+
+body.light-mode .user-name {
+    color: var(--text-color);
+}
+
+body.light-mode .user-role {
+    color: var(--text-secondary);
+}
+
+/* Forms & Inputs in Light Mode */
+body.light-mode input, 
+body.light-mode select, 
+body.light-mode textarea {
+    background-color: #FFFFFF !important;
+    color: #1A2621 !important;
+    border-color: rgba(163, 132, 86, 0.3) !important;
+}
+
+body.light-mode input:focus, 
+body.light-mode select:focus, 
+body.light-mode textarea:focus {
+    border-color: var(--primary-color) !important;
+}
+
+/* Tables in Light Mode */
+body.light-mode .leads-table th {
+    background-color: rgba(0, 0, 0, 0.02);
+    color: var(--primary-color);
+}
+
+body.light-mode .leads-table tr:hover td {
+    background-color: rgba(0, 0, 0, 0.01);
+    color: var(--text-color);
+}
+
+/* Chatbot in Light Mode */
+body.light-mode .chatbot-window {
+    background-color: #FFFFFF;
+    border-color: var(--border-color);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .chatbot-header {
+    background-color: #F4F2EC;
+    border-bottom: 1px solid var(--border-color);
+}
+
+body.light-mode .chatbot-brand-text .chatbot-name {
+    color: #1A2621;
+}
+
+body.light-mode .chatbot-messages {
+    background-color: #FAF9F6;
+}
+
+body.light-mode .chat-msg.bot {
+    background-color: #FFFFFF;
+    color: #1A2621;
+    border: 1px solid var(--border-color);
+}
+
+body.light-mode .chat-msg.user {
+    background-color: #A38456;
+    color: #FFFFFF;
+}
+
+body.light-mode .chatbot-input-area {
+    background-color: #FFFFFF;
+    border-top: 1px solid var(--border-color);
+}
+
+body.light-mode .suggestion-btn {
+    background-color: #FFFFFF;
+    color: var(--primary-color);
+    border-color: var(--border-color);
+}
+
+body.light-mode .suggestion-btn:hover {
+    background-color: rgba(163, 132, 86, 0.08);
+}
+
+/* Modals & Wizards in Light Mode */
+body.light-mode .modal-content,
+body.light-mode .corp-modal-content,
+body.light-mode .lead-modal-content {
+    background-color: #FFFFFF;
+    color: #1A2621;
+}
+
+body.light-mode .modal-header,
+body.light-mode .corp-modal-header {
+    border-bottom: 1px solid var(--border-color);
+}
+
+body.light-mode .modal-title,
+body.light-mode .modal-subtitle {
+    color: #1A2621;
+}
+
+body.light-mode .wizard-step {
+    color: #1A2621;
+}
+
+body.light-mode .step-dot:not(.active):not(.completed) {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .step-line {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .close-btn {
+    color: #1A2621;
+}
+
+/* Login Page Light Mode overrides */
+body.light-mode.login-body {
+    background-color: #FAF9F6;
+    background-image: radial-gradient(circle at 50% 50%, rgba(163, 132, 86, 0.06) 0%, #FAF9F6 80%);
+}
+
+body.light-mode .login-card-container {
+    background-color: #FFFFFF;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .login-title {
+    color: #1A2621;
+}
+
+body.light-mode .login-extra-row a {
+    color: var(--primary-color);
+}
+
+body.light-mode .login-divider span {
+    background-color: #FFFFFF;
+    color: var(--text-secondary);
+}
+
+body.light-mode .login-divider::before,
+body.light-mode .login-divider::after {
+    background-color: var(--border-color);
+}
+
+/* Timeline/Steps on main page */
+body.light-mode .step-timeline-badge {
+    background-color: #FFFFFF;
+}
+
+body.light-mode .step-timeline-content {
+    background-color: #FFFFFF;
+}
+
+body.light-mode .step-timeline-content:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.02);
+}
+
+/* Info Box / Credentials styling */
+.login-info-box {
+    background-color: rgba(197, 168, 128, 0.08);
+    border: 1px solid rgba(197, 168, 128, 0.2);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    margin-top: 24px;
+    width: 100%;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+body.light-mode .login-info-box {
+    background-color: rgba(163, 132, 86, 0.05);
+    border-color: rgba(163, 132, 86, 0.25);
+    color: var(--text-secondary);
+}
+
+.login-info-box h5 {
+    color: var(--primary-color);
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.login-info-box ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.login-info-box li {
+    margin-bottom: 4px;
+}
+
+.login-info-box strong {
+    color: var(--primary-color);
+}
+
+/* ==========================================
+   LIGHT MODE READABILITY CONTRAST OVERRIDES
+   ========================================== */
+
+/* Make site footer light in light mode */
+body.light-mode .site-footer {
+    background-color: #F4F2EC;
+    border-top: 1px solid var(--border-color);
+}
+
+body.light-mode .footer-bottom {
+    border-top: 1px solid var(--border-color);
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Ensure stats banner stays dark and readable */
+body.light-mode .stats-banner {
+    color: #FFFFFF !important;
+}
+body.light-mode .stat-num {
+    color: #FFFFFF !important;
+}
+body.light-mode .stat-label {
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Fix hardcoded white text colors in light mode */
+body.light-mode .btn-outline {
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+body.light-mode .btn-outline:hover {
+    background-color: var(--primary-color) !important;
+    color: #FFFFFF !important;
+}
+
+body.light-mode .btn-secondary {
+    background-color: rgba(0, 0, 0, 0.03) !important;
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+body.light-mode .btn-secondary:hover {
+    background-color: var(--primary-color) !important;
+    color: #FFFFFF !important;
+}
+
+body.light-mode .step-timeline-title {
+    color: var(--text-color) !important;
+}
+
+body.light-mode .dashboard-page-title {
+    color: var(--text-color) !important;
+}
+
+body.light-mode .metric-value {
+    color: var(--text-color) !important;
+}
+
+body.light-mode .log-text strong {
+    color: var(--text-color) !important;
+}
+
+body.light-mode .p-card-title {
+    color: var(--text-color) !important;
+}
+
+body.light-mode .listing-title {
+    color: var(--text-color) !important;
+}
+
+body.light-mode .forgot-pass-link:hover {
+    color: var(--primary-hover) !important;
+}
+
+body.light-mode .sidebar-link.return-investor:hover {
+    color: var(--primary-color) !important;
+    background-color: rgba(163, 132, 86, 0.08) !important;
+}
+
+body.light-mode .chatbot-name {
+    color: var(--text-color) !important;
+}
+
+body.light-mode .chatbot-input-area input {
+    color: var(--text-color) !important;
+}
+
+body.light-mode select option {
+    background-color: #FFFFFF !important;
+    color: var(--text-color) !important;
+}
+
+/* Login Card Back Arrow */
+.login-card-back-arrow {
+    position: absolute;
+    top: 24px;
+    left: 28px;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    transition: var(--transition);
+}
+
+.login-card-back-arrow:hover {
+    color: var(--primary-color);
+    transform: translateX(-4px);
+}
+
+/* B2B Login Link in Header */
+.b2b-login-link {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.b2b-login-link:hover {
+    color: var(--primary-hover) !important;
+}
+
+/* Absolute Corner Positioning for B2B & Auth Actions */
+.corner-b2b {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1010;
+}
+
+/* Auth Actions Corner Group */
+.auth-corner-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.auth-divider {
+    color: var(--border-color);
+    font-size: 0.8rem;
+    pointer-events: none;
+}
+
+.auth-link {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--primary-color);
+    transition: var(--transition);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.auth-link:hover {
+    color: var(--primary-hover) !important;
+}
+
+.profile-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #FFFFFF;
+}
+
+body.light-mode .profile-name {
+    color: var(--text-color);
+}
+
+@media (max-width: 992px) {
+    .corner-b2b {
+        right: 80px;
+    }
+}
+
+@media (max-width: 768px) {
+    .corner-b2b .auth-divider {
+        display: none;
+    }
+    .corner-b2b .investor-auth-group {
+        display: none !important; /* Hide register/login links on mobile to prevent crowding */
+    }
+    .corner-b2b .investor-profile-group {
+        display: none !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .corner-b2b {
+        right: 72px;
+    }
+    .corner-b2b .b2b-text {
+        display: none;
+    }
+}

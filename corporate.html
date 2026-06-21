@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vesta Global Kurumsal Yatırım Portalı. Sanayi tesisleri, fabrika, otel yatırımları, franchise iş ortaklıkları ve kentsel proje geliştirme yönetimi.">
+    <title>Vesta Global | Kurumsal & B2B Geliştirici Portalı</title>
+    <!-- Google Fonts: Cormorant Garamond & Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-body">
+
+    <!-- Mobile Top Navigation Header -->
+    <header class="dashboard-mobile-header">
+        <button class="mobile-sidebar-toggle" id="mobileSidebarToggle" aria-label="Menü">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="logo">
+            <span class="logo-main">VESTA GLOBAL</span>
+            <span class="logo-sub">KURUMSAL</span>
+        </div>
+        <button class="btn btn-primary btn-sm open-corp-wizard-btn" style="padding: 8px 16px; font-size: 0.7rem;">Sihirbaz</button>
+    </header>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="dashboard-sidebar" id="dashboardSidebar">
+            <div class="sidebar-brand-wrapper">
+                <a href="index.html" class="logo">
+                    <span class="logo-main">VESTA GLOBAL</span>
+                    <span class="logo-sub">KURUMSAL PORTAL</span>
+                </a>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#overview" class="sidebar-link active" data-tab="overview">
+                    <i class="fa-solid fa-chart-line"></i> <span>Genel Bakış</span>
+                </a>
+                <a href="#pipeline" class="sidebar-link" data-tab="pipeline">
+                    <i class="fa-solid fa-diagram-project"></i> <span>Proje Takip Pipeline</span>
+                </a>
+                <a href="#listings" class="sidebar-link" data-tab="listings">
+                    <i class="fa-solid fa-building-shield"></i> <span>Kurumsal İlanlar</span>
+                </a>
+                <a href="#apply" class="sidebar-link" data-tab="apply">
+                    <i class="fa-solid fa-file-contract"></i> <span>B2B Talep Formu</span>
+                </a>
+                <a href="#leads" class="sidebar-link" data-tab="leads">
+                    <i class="fa-solid fa-list-check"></i> <span>Gelen Talepler</span>
+                </a>
+                <a href="#members" class="sidebar-link" data-tab="members">
+                    <i class="fa-solid fa-users"></i> <span>Kayıtlı Üyeler</span>
+                </a>
+                <a href="#" class="sidebar-link" id="themeToggleBtn">
+                    <i class="fa-solid fa-sun"></i> <span>Temayı Değiştir</span>
+                </a>
+                <a href="investor.html" class="sidebar-link return-investor">
+                    <i class="fa-solid fa-user-tie"></i> <span>Bireysel Portala Geç</span>
+                </a>
+                <a href="index.html" class="sidebar-link" id="logoutBtn" style="padding-top: 14px; margin-top: 8px; border-top: 1px solid var(--border-color); border-radius: 0;">
+                    <i class="fa-solid fa-arrow-right-from-bracket" style="color: #E74C3C;"></i> <span style="color: #E74C3C;">Çıkış Yap</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name">Kurumsal Ortak</span>
+                        <span class="user-role"><span class="status-dot"></span> B2B Yetkili Girişi</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="dashboard-main-content">
+            <!-- Top Dashboard Header (Desktop Only) -->
+            <header class="dashboard-desktop-header">
+                <div class="header-left">
+                    <h1 class="dashboard-page-title" id="dashboardPageTitle">Kurumsal Genel Bakış</h1>
+                    <p class="dashboard-page-subtitle">B2B geliştirme süreçleri ve ticari yatırımlar paneli.</p>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary open-corp-wizard-btn">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Kurumsal Yatırım Sihirbazı
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content Sections -->
+            <div class="dashboard-sections-container">
+
+                <!-- SECTION 1: OVERVIEW -->
+                <section class="dashboard-section active" id="sec-overview">
+                    <!-- Metric Grid Cards -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Toplam Yatırım Hacmi</span>
+                                <div class="metric-icon"><i class="fa-solid fa-coins"></i></div>
+                            </div>
+                            <div class="metric-value">2.4B ₺</div>
+                            <div class="metric-subtext"><span class="trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +12.4%</span> Geçen yıla göre</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Aktif B2B Projeler</span>
+                                <div class="metric-icon"><i class="fa-solid fa-diagram-project"></i></div>
+                            </div>
+                            <div class="metric-value">12 Proje</div>
+                            <div class="metric-subtext"><span class="trend-stable"><i class="fa-solid fa-equals"></i> Stabil</span> Süreç devam ediyor</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">İmar Sürecindeki Arazi</span>
+                                <div class="metric-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                            </div>
+                            <div class="metric-value">420K m²</div>
+                            <div class="metric-subtext"><span class="trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +45.000m²</span> Yeni eklenen parsel</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Marka Eşleştirmeleri</span>
+                                <div class="metric-icon"><i class="fa-solid fa-handshake"></i></div>
+                            </div>
+                            <div class="metric-value">8 Anlaşma</div>
+                            <div class="metric-subtext"><span class="trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +2 Anlaşma</span> Son çeyrekte</div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Grid (Charts Mockup) -->
+                    <div class="analytics-grid">
+                        <!-- Chart 1: Sector Distribution -->
+                        <div class="analytics-card">
+                            <h3 class="analytics-card-title">Portföy Sektörel Dağılımı</h3>
+                            <div class="sector-dist-mockup">
+                                <div class="dist-bar-item">
+                                    <div class="dist-label-wrapper">
+                                        <span class="dist-label">Sanayi & Üretim Tesisleri</span>
+                                        <span class="dist-percentage">40%</span>
+                                    </div>
+                                    <div class="dist-progress-bar"><div class="dist-fill" style="width: 40%;"></div></div>
+                                </div>
+                                <div class="dist-bar-item">
+                                    <div class="dist-label-wrapper">
+                                        <span class="dist-label">Turizm & Otel Yatırımları</span>
+                                        <span class="dist-percentage">30%</span>
+                                    </div>
+                                    <div class="dist-progress-bar"><div class="dist-fill" style="width: 30%;"></div></div>
+                                </div>
+                                <div class="dist-bar-item">
+                                    <div class="dist-label-wrapper">
+                                        <span class="dist-label">Proje & Kentsel Geliştirme</span>
+                                        <span class="dist-percentage">20%</span>
+                                    </div>
+                                    <div class="dist-progress-bar"><div class="dist-fill" style="width: 20%;"></div></div>
+                                </div>
+                                <div class="dist-bar-item">
+                                    <div class="dist-label-wrapper">
+                                        <span class="dist-label">Franchise & Marka Yerleşimleri</span>
+                                        <span class="dist-percentage">10%</span>
+                                    </div>
+                                    <div class="dist-progress-bar"><div class="dist-fill" style="width: 10%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Regional Activity Log -->
+                        <div class="analytics-card">
+                            <h3 class="analytics-card-title">Son B2B Gelişmeler & Süreçler</h3>
+                            <div class="activity-log">
+                                <div class="log-item">
+                                    <div class="log-dot bg-gold"></div>
+                                    <div class="log-info">
+                                        <span class="log-time">Bugün, 11:20</span>
+                                        <p class="log-text"><strong>Dilovası OSB Sanayi Parseli:</strong> Çevre etki değerlendirmesi ve ruhsat onay süreci tamamlandı.</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-dot bg-gold"></div>
+                                    <div class="log-info">
+                                        <span class="log-time">Dün, 15:45</span>
+                                        <p class="log-text"><strong>Antalya Belek Turistik Tesis:</strong> Hukuki durum tespiti (due diligence) raporu kurumsal yatırımcıya iletildi.</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-dot bg-grey"></div>
+                                    <div class="log-info">
+                                        <span class="log-time">19 Haz 2026</span>
+                                        <p class="log-text"><strong>Uluslararası Kahve Markası:</strong> İzmir Master Franchise bölge lokasyon analizi raporlandı.</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-dot bg-grey"></div>
+                                    <div class="log-info">
+                                        <span class="log-time">17 Haz 2026</span>
+                                        <p class="log-text"><strong>Çorlu Depo Projesi:</strong> Zemin etüdü ve prefabrik yapı fizibilite ihalesi sonuçlandı.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: PROJECT PIPELINE -->
+                <section class="dashboard-section" id="sec-pipeline">
+                    <div class="pipeline-section-header">
+                        <h2 class="section-title">B2B Proje Geliştirme Aşamaları</h2>
+                        <p class="section-desc">Geliştirme sürecindeki kurumsal gayrimenkul ve ticari yatırımların anlık aşama durumları.</p>
+                    </div>
+
+                    <!-- Pipeline Board Layout -->
+                    <div class="pipeline-board">
+                        <!-- Column 1: Feasibility -->
+                        <div class="pipeline-col">
+                            <div class="pipeline-col-header">
+                                <span class="col-dot status-feasibility"></span>
+                                <h4>Fizibilite & Analiz</h4>
+                                <span class="col-count">2</span>
+                            </div>
+                            <div class="pipeline-cards-container">
+                                <div class="pipeline-card-item">
+                                    <div class="p-card-tag font-gold">FRANCHISE</div>
+                                    <h5 class="p-card-title">Kahve Zinciri İzmir Bölgesi</h5>
+                                    <p class="p-card-desc">Master franchise isim hakkı ve en uygun 3 ana caddede lokasyon eşleme etüdü.</p>
+                                    <div class="p-card-footer">
+                                        <span class="p-card-meta"><i class="fa-solid fa-map-pin"></i> İzmir, Karşıyaka</span>
+                                    </div>
+                                </div>
+                                <div class="pipeline-card-item">
+                                    <div class="p-card-tag font-gold">TURİZM</div>
+                                    <h5 class="p-card-title">Çeşme Butik Otel Yatırımı</h5>
+                                    <p class="p-card-desc">75 yatak kapasiteli butik tesis satın alımının sezonluk karlılık ve amortisman analizi.</p>
+                                    <div class="p-card-footer">
+                                        <span class="p-card-meta"><i class="fa-solid fa-map-pin"></i> İzmir, Çeşme</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 2: Legal Process -->
+                        <div class="pipeline-col">
+                            <div class="pipeline-col-header">
+                                <span class="col-dot status-legal"></span>
+                                <h4>Hukuki Durum Tespiti</h4>
+                                <span class="col-count">2</span>
+                            </div>
+                            <div class="pipeline-cards-container">
+                                <div class="pipeline-card-item">
+                                    <div class="p-card-tag font-gold">SANAYİ</div>
+                                    <h5 class="p-card-title">Dilovası OSB Fabrika Sahası</h5>
+                                    <p class="p-card-desc">35.000 m² sanayi arazisinin tapu şerhleri ve çevre planı imar uygunluğu analizi.</p>
+                                    <div class="p-card-footer">
+                                        <span class="p-card-meta"><i class="fa-solid fa-map-pin"></i> Kocaeli, Dilovası</span>
+                                    </div>
+                                </div>
+                                <div class="pipeline-card-item">
+                                    <div class="p-card-tag font-gold">PROJE</div>
+                                    <h5 class="p-card-title">Kentsel Dönüşüm Rezidans Projesi</h5>
+                                    <p class="p-card-desc">Hak sahipleri sözleşme şablonlarının ve imar transfer hakkının hukuki denetimi.</p>
+                                    <div class="p-card-footer">
+                                        <span class="p-card-meta"><i class="fa-solid fa-map-pin"></i> İstanbul, Kadıköy</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Negotiation -->
+                        <div class="pipeline-col">
+                            <div class="pipeline-col-header">
+                                <span class="col-dot status-negotiation"></span>
+                                <h4>Pazarlık & Teklif</h4>
+                                <span class="col-count">1</span>
+                            </div>
+                            <div class="pipeline-cards-container">
+                                <div class="pipeline-card-item">
+                                    <div class="p-card-tag font-gold">SANAYİ</div>
+                                    <h5 class="p-card-title">Çorlu Lojistik Merkez Deposu</h5>
+                                    <p class="p-card-desc">22.000 m² kapalı alan prefabrik deponun kiralama şartları ve tır rampası modifikasyon teklifi.</p>
+                                    <div class="p-card-footer">
+                                        <span class="p-card-meta"><i class="fa-solid fa-map-pin"></i> Tekirdağ, Çorlu</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 4: Closed / Agreement -->
+                        <div class="pipeline-col">
+                            <div class="pipeline-col-header">
+                                <span class="col-dot status-closed"></span>
+                                <h4>Anlaşma & Devir</h4>
+                                <span class="col-count">1</span>
+                            </div>
+                            <div class="pipeline-cards-container">
+                                <div class="pipeline-card-item">
+                                    <div class="p-card-tag font-gold">TURİZM</div>
+                                    <h5 class="p-card-title">Bodrum Yalıkavak Otel Devri</h5>
+                                    <p class="p-card-desc">Yatırımcı konsorsiyum ile mülk sahibi arasındaki devir protokolünün imzalanma süreci.</p>
+                                    <div class="p-card-footer">
+                                        <span class="p-card-meta"><i class="fa-solid fa-map-pin"></i> Muğla, Bodrum</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: CORPORATE LISTINGS -->
+                <section class="dashboard-section" id="sec-listings">
+                    <div class="pipeline-section-header">
+                        <h2 class="section-title">Aktif Kurumsal Portföy</h2>
+                        <p class="section-desc">B2B yatırımcılara ve geliştiricilere özel sunduğumuz lisanslı ve yüksek hacimli ilanlar.</p>
+                    </div>
+
+                    <!-- B2B Listings Grid -->
+                    <div class="b2b-listings-grid">
+                        <!-- Listing Card 1 -->
+                        <div class="b2b-listing-card">
+                            <div class="listing-img-wrapper" style="background-image: url('assets/property_commercial.jpg');">
+                                <div class="listing-price">98.000.000 ₺</div>
+                            </div>
+                            <div class="listing-info-body">
+                                <span class="listing-tag">SANAYİ & FABRİKA</span>
+                                <h3 class="listing-title">Kocaeli OSB Lojistik Depo & Fabrika</h3>
+                                <p class="listing-desc">25.000 m² kapalı alan, 12 tır yükleme rampası, 1.200 kW elektrik gücü altyapısı ve kurulu yangın söndürme spring sistemi.</p>
+                                <div class="listing-details-row">
+                                    <span><i class="fa-solid fa-maximize"></i> 25.000 m²</span>
+                                    <span><i class="fa-solid fa-bolt"></i> 1.200 kW</span>
+                                    <span><i class="fa-solid fa-calendar"></i> 2018 Yapımı</span>
+                                </div>
+                                <button class="btn btn-secondary btn-block open-corp-wizard-btn">Teklif İste / Detay Al</button>
+                            </div>
+                        </div>
+
+                        <!-- Listing Card 2 -->
+                        <div class="b2b-listing-card">
+                            <div class="listing-img-wrapper" style="background-image: url('assets/property_hotel.jpg');">
+                                <div class="listing-price">340.000.000 ₺</div>
+                            </div>
+                            <div class="listing-info-body">
+                                <span class="listing-tag">TURİZM & OTEL</span>
+                                <h3 class="listing-title">Bodrum Yalıkavak Denize Sıfır Otel</h3>
+                                <p class="listing-desc">65 oda, özel plaj ve iskele ruhsatlı, açık/kapalı havuzlar, spa merkezi ve restoran alanları dahil faal durumda lüks butik tesis.</p>
+                                <div class="listing-details-row">
+                                    <span><i class="fa-solid fa-bed"></i> 65 Oda</span>
+                                    <span><i class="fa-solid fa-water"></i> Denize Sıfır</span>
+                                    <span><i class="fa-solid fa-maximize"></i> 8.500 m² Arazi</span>
+                                </div>
+                                <button class="btn btn-secondary btn-block open-corp-wizard-btn">Teklif İste / Detay Al</button>
+                            </div>
+                        </div>
+
+                        <!-- Listing Card 3 -->
+                        <div class="b2b-listing-card">
+                            <div class="listing-img-wrapper" style="background-image: url('assets/property_commercial.jpg'); background-position: bottom;">
+                                <div class="listing-price">45.000.000 ₺</div>
+                            </div>
+                            <div class="listing-info-body">
+                                <span class="listing-tag">FRANCHISE & TİCARİ</span>
+                                <h3 class="listing-title">Global Kahve Markası Master Franchise</h3>
+                                <p class="listing-desc">İstanbul Anadolu Yakası bölge isim hakkı, tedarik zinciri dahil devir ve ön anlaşmalı hazır 3 lokasyonda mağaza kurulum paketi.</p>
+                                <div class="listing-details-row">
+                                    <span><i class="fa-solid fa-handshake"></i> Master Bayilik</span>
+                                    <span><i class="fa-solid fa-location-dot"></i> Hazır 3 Mağaza</span>
+                                    <span><i class="fa-solid fa-percent"></i> Yüksek ROI</span>
+                                </div>
+                                <button class="btn btn-secondary btn-block open-corp-wizard-btn">Teklif İste / Detay Al</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: CORPORATE FORM -->
+                <section class="dashboard-section" id="sec-apply">
+                    <div class="corp-form-container">
+                        <div class="form-intro text-center">
+                            <h2 class="section-title">Kurumsal B2B Yatırım Talebi</h2>
+                            <p class="section-desc">Yatırım profilinizi ve hedeflerinizi bizimle paylaşın, kurumsal yatırım uzmanlarımız firmanıza özel fizibilite raporu hazırlasın.</p>
+                        </div>
+
+                        <!-- Contact Form -->
+                        <form class="contact-form" id="corpContactForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="corpFormCompanyName">Firma Unvanı</label>
+                                    <input type="text" id="corpFormCompanyName" name="companyName" placeholder="Şirketinizin yasal unvanını giriniz" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="corpFormTaxInfo">Vergi Dairesi & Numarası</label>
+                                    <input type="text" id="corpFormTaxInfo" name="taxInfo" placeholder="Örn: Levent V.D. - 1234567890" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="corpFormContactPerson">Yetkili Adı Soyadı</label>
+                                    <input type="text" id="corpFormContactPerson" name="contactPerson" placeholder="Firma yetkilisinin adı soyadı" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="corpFormPhone">İletişim Telefonu</label>
+                                    <input type="tel" id="corpFormPhone" name="phone" placeholder="Firma irtibat numarası" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="corpFormEmail">İletişim E-Postası</label>
+                                    <input type="email" id="corpFormEmail" name="email" placeholder="Firma kurumsal e-posta adresi" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="corpFormBudget">Yatırım Bütçe Aralığı</label>
+                                    <select id="corpFormBudget" name="budgetRange" required>
+                                        <option value="">Seçiniz...</option>
+                                        <option value="20-50m">20 - 50 Milyon ₺</option>
+                                        <option value="50-100m">50 - 100 Milyon ₺</option>
+                                        <option value="100-250m">100 - 250 Milyon ₺</option>
+                                        <option value="250m+">250 Milyon ₺ ve üzeri</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="corpFormCategory">İlgilenilen Yatırım Sektörü</label>
+                                <select id="corpFormCategory" name="investmentCategory" required>
+                                    <option value="">Seçiniz...</option>
+                                    <option value="sanayi">Sanayi & Üretim Tesisleri (Fabrika, Depo)</option>
+                                    <option value="turizm">Turizm & Otel Yatırımları</option>
+                                    <option value="franchise">Franchise & Ticari Marka İş Ortaklıkları</option>
+                                    <option value="proje">Proje & Kentsel İş Geliştirme (Arsa, Kat Karşılığı)</option>
+                                    <option value="diger">Diğer Ticari Gayrimenkul Yatırımları</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="corpFormMessage">Yatırım Hedefleri & Detaylı Notlar</label>
+                                <textarea id="corpFormMessage" name="investmentDetails" rows="5" placeholder="Yatırım yapmak istediğiniz bölge, aranan teknik özellikler ve hedeflerinizden bahsediniz..." required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">Kurumsal Talebi Gönder</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- SECTION 5: INCOMING LEADS -->
+                <section class="dashboard-section" id="sec-leads">
+                    <div class="pipeline-section-header">
+                        <h2 class="section-title">Gelen Yatırım Talepleri (Leads)</h2>
+                        <p class="section-desc">Bireysel ve kurumsal yatırımcılar tarafından formlar veya sihirbazlar üzerinden iletilen tüm güncel talepler.</p>
+                    </div>
+
+                    <div class="leads-table-container">
+                        <table class="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Tür</th>
+                                    <th>Müşteri / Firma</th>
+                                    <th>İletişim Bilgileri</th>
+                                    <th>Talep Başlığı</th>
+                                    <th>Aksiyon</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leadsTableBody">
+                                <!-- Dinamik veri JS ile yüklenecektir -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SECTION 6: REGISTERED MEMBERS -->
+                <section class="dashboard-section" id="sec-members">
+                    <div class="pipeline-section-header">
+                        <h2 class="section-title">Kayıtlı Yatırımcı Üyeler</h2>
+                        <p class="section-desc">Platforma kayıtlı bireysel yatırımcılar, telefon bilgileri ve en son aktif oldukları tarihler.</p>
+                    </div>
+
+                    <div class="leads-table-container">
+                        <table class="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>Üye ID</th>
+                                    <th>Ad Soyad</th>
+                                    <th>E-Posta Adresi</th>
+                                    <th>Telefon Numarası</th>
+                                    <th>Son Aktiflik Tarihi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTableBody">
+                                <!-- Dinamik veri JS ile yüklenecektir -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================
+       KURUMSAL ONBOARDING WIZARD MODAL (B2B)
+       ========================================== -->
+    <div class="modal-overlay" id="corpWizardModal">
+        <div class="modal-card">
+            <button class="modal-close" id="closeCorpWizardBtn" aria-label="Kapat">&times;</button>
+            <div class="modal-header">
+                <span class="modal-welcome">VESTA B2B YATIRIM SİHİRBAZI</span>
+                <h2 class="modal-title">Kurumsal <span class="highlight">Yatırım Profilleme</span></h2>
+                <p class="modal-subtitle">Firmanızın yatırım bütçesi ve hedefleri doğrultusunda özel fizibilite hazırlamamız için gerekli ilk adımları tamamlayın.</p>
+            </div>
+            <div class="modal-body">
+                <!-- Step Dots -->
+                <div class="step-progress">
+                    <div class="step-dot active" data-step="1"></div>
+                    <div class="step-line"></div>
+                    <div class="step-dot" data-step="2"></div>
+                    <div class="step-line"></div>
+                    <div class="step-dot" data-step="3"></div>
+                </div>
+
+                <!-- Wizard Form -->
+                <form id="corpWizardForm">
+                    
+                    <!-- STEP 1: ŞİRKET BİLGİLERİ -->
+                    <div class="wizard-step active" id="corpStep1">
+                        <div class="form-group">
+                            <label for="cwCompanyName">Şirket Unvanı</label>
+                            <input type="text" id="cwCompanyName" name="companyName" placeholder="Şirket resmi unvanı" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label for="cwTaxOffice">Vergi Dairesi</label>
+                                <input type="text" id="cwTaxOffice" name="taxOffice" placeholder="Vergi dairesi" required>
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="cwTaxNo">Vergi Numarası</label>
+                                <input type="text" id="cwTaxNo" name="taxNo" placeholder="Vergi numarası" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="cwContactName">Yetkili Adı Soyadı</label>
+                            <input type="text" id="cwContactName" name="contactName" placeholder="Yetkili irtibat kişisi" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label for="cwPhone">Yetkili Telefonu</label>
+                                <input type="tel" id="cwPhone" name="phone" placeholder="Telefon numarası" required>
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="cwEmail">Kurumsal E-posta</label>
+                                <input type="email" id="cwEmail" name="email" placeholder="E-posta adresi" required>
+                            </div>
+                        </div>
+
+                        <div class="modal-actions" style="justify-content: flex-end;">
+                            <button type="button" class="btn btn-primary" id="btnCorpStep1Next">Devam Et <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: YATIRIM HEDEFLERİ (B2B) -->
+                    <div class="wizard-step" id="corpStep2">
+                        <div class="form-group">
+                            <label for="cwInvestmentType">Yatırım Odak Sektörü</label>
+                            <select id="cwInvestmentType" name="investmentType" required>
+                                <option value="">Seçiniz...</option>
+                                <option value="sanayi">Sanayi & Üretim Tesisleri (Fabrika, Lojistik Depo)</option>
+                                <option value="turizm">Turizm & Otel Yatırımları (Tesis Devri, Otel Projesi)</option>
+                                <option value="franchise">Franchise & Ticari Marka Dağıtım Bayiliği</option>
+                                <option value="proje">Proje & Kentsel Geliştirme (İmarlı Arsa, Kat Karşılığı)</option>
+                                <option value="diger">Diğer Kurumsal & B2B Fırsatlar</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label for="cwBudget">Yatırım Bütçesi</label>
+                                <select id="cwBudget" name="budget" required>
+                                    <option value="">Seçiniz...</option>
+                                    <option value="20-50m">20 - 50 Milyon ₺</option>
+                                    <option value="50-100m">50 - 100 Milyon ₺</option>
+                                    <option value="100-250m">100 - 250 Milyon ₺</option>
+                                    <option value="250m+">250 Milyon ₺ ve üzeri</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="cwLocation">Bölge Tercihi</label>
+                                <input type="text" id="cwLocation" name="location" placeholder="Örn: Marmara Bölgesi, Kocaeli, Ege" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cwDuration">Yatırım Geri Dönüş (ROI) Hedefi</label>
+                            <select id="cwDuration" name="roiGoal">
+                                <option value="">Seçiniz...</option>
+                                <option value="kisa">Kısa Vadeli (3 - 5 Yıl)</option>
+                                <option value="orta">Orta Vadeli (5 - 8 Yıl)</option>
+                                <option value="uzun">Uzun Vadeli (8+ Yıl)</option>
+                            </select>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" id="btnCorpStep2Back"><i class="fa-solid fa-arrow-left"></i> Geri</button>
+                            <button type="submit" class="btn btn-primary">Gönder</button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: BAŞARI EKRANI -->
+                    <div class="wizard-step text-center" id="corpStep3">
+                        <div class="success-icon">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <h4 class="success-title">Kurumsal Talebiniz İletildi!</h4>
+                        <p class="success-text">Verdiğiniz bilgiler doğrultusunda B2B yatırım uzmanlarımız ve analistlerimiz firmanız için özel fizibilite çalışmalarına başlamıştır. En kısa sürede irtibat yetkilisiyle iletişime geçeceğiz.</p>
+                        <button type="button" class="btn btn-primary" id="btnCorpFinish">Kapat</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- PREMIUM AI B2B CHATBOT -->
+    <div class="chatbot-wrapper" id="chatbotWrapper">
+        <!-- Floating Toggle Button -->
+        <button class="chatbot-toggle" id="chatbotToggle" aria-label="Yatırım Asistanı">
+            <span class="chatbot-pulse"></span>
+            <i class="fa-solid fa-robot"></i>
+        </button>
+
+        <!-- Chat Window -->
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-brand">
+                    <div class="chatbot-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="chatbot-brand-text">
+                        <span class="chatbot-name">VESTA AI B2B</span>
+                        <span class="chatbot-status"><span class="status-dot"></span>Çevrimiçi</span>
+                    </div>
+                </div>
+                <button class="chatbot-close" id="chatbotClose" aria-label="Kapat">&times;</button>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="chatbot-messages" id="chatbotMessages">
+                <!-- Messages will be dynamically injected by JS -->
+            </div>
+
+            <!-- Quick Suggestions -->
+            <div class="chatbot-suggestions" id="chatbotSuggestions">
+                <button class="suggestion-btn" data-query="Fabrika ve üretim tesisi yatırımları">Fabrika & Depo</button>
+                <button class="suggestion-btn" data-query="Otel ve turizm tesisleri">Otel & Turistik Tesis</button>
+                <button class="suggestion-btn" data-query="Franchise aracılık ve bayilikler">B2B Franchise</button>
+                <button class="suggestion-btn" data-query="Proje ve kentsel iş geliştirme">Kentsel Projeler</button>
+            </div>
+
+            <!-- Input Area -->
+            <form class="chatbot-input-area" id="chatbotForm">
+                <input type="text" id="chatbotInput" placeholder="Nasıl bir kurumsal yatırım düşünüyorsunuz?" autocomplete="off" required>
+                <button type="submit" class="chatbot-send-btn" aria-label="Gönder">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LEAD DETAILS MODAL -->
+    <div class="modal-overlay" id="leadDetailsModal">
+        <div class="modal-card" style="max-width: 580px;">
+            <button class="modal-close" id="closeLeadDetailsBtn" aria-label="Kapat">&times;</button>
+            <div class="modal-header">
+                <span class="modal-welcome">YATIRIM TALEBİ DETAYLARI</span>
+                <h2 class="modal-title" id="ldClientName">-</h2>
+                <p class="modal-subtitle" id="ldDate">-</p>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                <table class="info-table" id="ldDetailsTable" style="width: 100%; border-collapse: collapse;">
+                    <!-- Detay satırları dinamik enjekte edilecektir -->
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Script -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>

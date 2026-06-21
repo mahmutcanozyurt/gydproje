@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vesta Global Kurumsal Giriş Ekranı. Kurumsal ortaklar ve B2B geliştiriciler için güvenli oturum açma arayüzü.">
+    <title>Vesta Global | Kurumsal Giriş</title>
+    <!-- Google Fonts: Cormorant Garamond & Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-body">
+
+    <!-- Float Theme Toggle -->
+    <div class="float-theme-toggle">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Temayı Değiştir">
+            <i class="fa-solid fa-sun"></i>
+        </button>
+    </div>
+
+    <div class="login-card-container" style="position: relative;">
+        <!-- Top Left Back Button -->
+        <a href="index.html" class="login-card-back-arrow" title="Ana Ekrana Dön">
+            <i class="fa-solid fa-arrow-left-long"></i>
+        </a>
+
+        <!-- Logo -->
+        <a href="index.html" class="login-logo-wrapper" style="text-decoration: none; color: inherit; display: flex; flex-direction: column;">
+            <span class="logo-main">VESTA GLOBAL</span>
+            <span class="logo-sub">KURUMSAL ORTAKLIK PORTALI</span>
+        </a>
+
+        <!-- Login Form -->
+        <form class="login-form-box" id="corpLoginForm">
+            <h2 class="login-title">Oturum Açın</h2>
+            <p class="login-subtitle">B2B dashboard erişimi için kurumsal yetkili bilgilerinizi giriniz.</p>
+
+            <div class="form-group">
+                <label for="loginEmail">Kurumsal E-posta</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-envelope input-icon"></i>
+                    <input type="email" id="loginEmail" name="email" placeholder="mail@sirketiniz.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">Şifre</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" id="loginPassword" name="password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="login-extra-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="remember">
+                    <span>Beni Hatırla</span>
+                </label>
+                <a href="#" class="forgot-pass-link">Şifremi Unuttum</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block login-btn">
+                Güvenli Giriş Yap <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
+
+            <div class="login-divider">
+                <span>VEYA</span>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-block key-login-btn" id="btnKeyLogin">
+                <i class="fa-solid fa-key"></i> B2B Ortaklık Kodu ile Giriş
+            </button>
+        </form>
+
+        <!-- Access Key Prompt (Hidden by Default) -->
+        <form class="login-form-box" id="corpKeyLoginForm" style="display: none;">
+            <h2 class="login-title">Ortaklık Kodu</h2>
+            <p class="login-subtitle">Firmanıza atanan 12 haneli B2B erişim kodunu girerek hızlı giriş yapın.</p>
+
+            <div class="form-group">
+                <label for="loginKey">B2B Erişim Kodu</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-key input-icon"></i>
+                    <input type="text" id="loginKey" name="authKey" placeholder="VST-XXXX-XXXX" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block login-btn">
+                Kodu Doğrula ve Giriş Yap <i class="fa-solid fa-shield-halved"></i>
+            </button>
+
+            <div class="login-divider">
+                <span>VEYA</span>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-block key-login-btn" id="btnEmailLogin">
+                <i class="fa-solid fa-envelope"></i> Şifre ile Oturum Aç
+            </button>
+        </form>
+
+        <a href="index.html" class="login-back-link">
+            <i class="fa-solid fa-arrow-left"></i> Geçit Ekranına Dön
+        </a>
+
+        <div class="login-info-box">
+            <h5>Kurumsal Erişim Test Bilgileri</h5>
+            <ul>
+                <li><strong>Yönetici Paneli (Admin):</strong> admin@vestaglobal.com / vesta2026 veya Kod: <strong>VESTA-2026-B2B</strong></li>
+                <li><strong>Emlak Ofisi Acentesi:</strong> agency@vestaglobal.com / agency2026 veya Kod: <strong>VESTA-AGENCY-2026</strong></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Custom Script -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
