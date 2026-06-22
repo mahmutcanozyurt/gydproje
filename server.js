@@ -331,6 +331,10 @@ app.get('/api/members', (req, res) => {
 });
 
 // Sunucuyu Başlat
-app.listen(PORT, () => {
-    console.log(`Express sunucusu http://localhost:${PORT} üzerinde çalışıyor.`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Express sunucusu http://localhost:${PORT} üzerinde çalışıyor.`);
+    });
+}
+
+module.exports = app;

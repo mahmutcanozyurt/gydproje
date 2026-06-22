@@ -1726,6 +1726,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (investorDashboard) {
                 investorDashboard.style.display = 'block';
                 fetchAndRenderInvestorDashboard();
+                if (window.switchInvestorTab) {
+                    window.switchInvestorTab('summary');
+                }
             }
 
             // Dynamic header menu
@@ -1822,12 +1825,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Render Table Rows
                 tableBody.innerHTML = '';
+                
+                // Welcome name on Summary Tab
+                const welcomeNameEl = document.getElementById('summaryWelcomeName');
+                if (welcomeNameEl) {
+                    welcomeNameEl.textContent = sessionStorage.getItem('investorName') || '-';
+                }
+
+                const latestRequestBox = document.getElementById('summaryLatestRequestBox');
+                const noRequestBox = document.getElementById('summaryNoRequestBox');
+
                 if (myLeads.length === 0) {
                     tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:40px; color:var(--text-secondary);">Henüz bir yatırım başvurusunda bulunmadınız. Yukarıdaki "Yeni Yatırıma Başla" butonundan ilk talebinizi oluşturabilirsiniz.</td></tr>`;
                     const timelineBox = document.getElementById('invProcessTimelineBox');
                     if (timelineBox) timelineBox.style.display = 'none';
+                    if (latestRequestBox) latestRequestBox.style.display = 'none';
+                    if (noRequestBox) noRequestBox.style.display = 'block';
                     return;
                 }
+
+                if (latestRequestBox) latestRequestBox.style.display = 'block';
+                if (noRequestBox) noRequestBox.style.display = 'none';
+
+                // Get the most recent lead (last item in array)
+                const latestLead = myLeads[myLeads.length - 1];
+                const latestDetails = latestLead.details || {};
+                const isLatestAlim = latestLead.subject.toLowerCase().includes('alim') || latestDetails.transactionType === 'alim';
+                
+                const reqTypeEl = document.getElementById('summaryLatestRequestType');
+                const reqServiceEl = document.getElementById('summaryLatestRequestService');
+                const reqBudgetEl = document.getElementById('summaryLatestRequestBudget');
+                const reqStageEl = document.getElementById('summaryLatestRequestStage');
+
+                if (reqTypeEl) reqTypeEl.textContent = isLatestAlim ? 'Satın Alma (Alıcı)' : 'Mülk Satışı (Satıcı)';
+                
+                const formatService = (val) => {
+                    const types = { konut: 'Konut (Daire)', villa: 'Lüks Villa', arsa: 'Arsa/Arazi', ticari: 'Ticari Mülk', sanayi: 'Sanayi Tesisi', otel: 'Otel/Turistik Tesis' };
+                    return types[val] || val;
+                };
+                const latestServiceText = latestDetails.alimService || latestDetails.satimType || 'Gayrimenkul Başvurusu';
+                if (reqServiceEl) reqServiceEl.textContent = formatService(latestServiceText);
+                
+                if (reqBudgetEl) reqBudgetEl.textContent = latestDetails.alimBudget || latestDetails.satimPrice || '-';
 
                 myLeads.forEach((lead, index) => {
                     const details = lead.details || {};
@@ -1839,10 +1878,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const typeBadgeColor = isAlim ? 'var(--primary-color)' : '#C5A880';
                     
                     const serviceText = details.alimService || details.satimType || 'Gayrimenkul Başvurusu';
-                    const formatService = (val) => {
-                        const types = { konut: 'Konut (Daire)', villa: 'Lüks Villa', arsa: 'Arsa/Arazi', ticari: 'Ticari Mülk', sanayi: 'Sanayi Tesisi', otel: 'Otel/Turistik Tesis' };
-                        return types[val] || val;
-                    };
 
                     const locationText = (details.alimCity ? `${details.alimCity} / ${details.alimDistrict}` : '') || 
                                          (details.satimCity ? `${details.satimCity} / ${details.satimDistrict}` : '') || '-';
@@ -1862,6 +1897,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         <td style="padding:16px 24px;"><span style="color:#C5A880; font-weight:600; font-size:0.85rem;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; font-size:0.75rem;"></i> ${stageText}</span></td>
                     `;
                     tableBody.appendChild(tr);
+
+                    // Update latest lead stage text in summary card if it is the latest
+                    if (lead === latestLead) {
+                        if (reqStageEl) reqStageEl.textContent = stageText;
+                    }
                 });
 
                 // Display and highlight timeline for the most recent lead
@@ -2061,16 +2101,108 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Investor Logout Handler
-    if (btnInvestorLogout) {
-        btnInvestorLogout.addEventListener('click', (e) => {
-            e.preventDefault();
-            sessionStorage.removeItem('investorName');
-            sessionStorage.removeItem('investorEmail');
-            updateInvestorHeader();
-            alert("Başarıyla çıkış yapıldı.");
-            window.location.href = 'index.html';
+    // ==========================================
+    // 15. B2C INVESTOR DASHBOARD TAB SWITCHING
+    // ==========================================
+    const setupInvestorTabs = () => {
+        const tabContents = document.querySelectorAll('.investor-tab-content');
+
+        const switchTab = (tabId) => {
+            // Hide all tab contents
+            tabContents.forEach(content => {
+                content.style.display = 'none';
+            });
+
+            // Show target tab content
+            const targetContent = document.getElementById(`tab-${tabId}`);
+            if (targetContent) {
+                targetContent.style.display = 'block';
+            }
+
+            // Update active state on nav links
+            const navLinks = document.querySelectorAll('#investorNavLinks .nav-link');
+            navLinks.forEach(link => {
+                if (link.getAttribute('data-tab') === tabId) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+
+            // Update dashboard section title/description depending on tab
+            const dashboardTitle = document.querySelector('#investorDashboard .section-title');
+            const dashboardDesc = document.querySelector('#investorDashboard .section-desc');
+            if (dashboardTitle && dashboardDesc) {
+                switch(tabId) {
+                    case 'summary':
+                        dashboardTitle.textContent = "Yatırımcı Portali";
+                        dashboardDesc.textContent = "Genel bakış, yatırım özetleri ve hızlı işlemler.";
+                        break;
+                    case 'processes':
+                        dashboardTitle.textContent = "Yatırım Süreçlerim";
+                        dashboardDesc.textContent = "Başvurularınız, aktif yatırımlarınız ve güncel durum bilgileri.";
+                        break;
+                    case 'feasibility':
+                        dashboardTitle.textContent = "Fizibilite Raporları";
+                        dashboardDesc.textContent = "Yatırım projelerinize ait detaylı fizibilite ve kârlılık analizleri.";
+                        break;
+                    case 'legal':
+                        dashboardTitle.textContent = "Hukuki Durum";
+                        dashboardDesc.textContent = "Hukuk ekibimiz tarafından gerçekleştirilen tapu ve ruhsat incelemeleri (Due Diligence).";
+                        break;
+                    case 'portfolios':
+                        dashboardTitle.textContent = "Size Özel Portföy";
+                        dashboardDesc.textContent = "Yatırım kriterlerinize göre eşleştirilen seçkin gayrimenkul önerileri.";
+                        break;
+                    case 'support':
+                        dashboardTitle.textContent = "Uzman Desteği";
+                        dashboardDesc.textContent = "Yatırım danışmanınızla canlı iletişim ve yapay zeka destek asistanı.";
+                        break;
+                }
+            }
+        };
+
+        // Attach event listeners to nav links and shortcuts
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('#investorNavLinks .nav-link, .dashboard-shortcut-btn');
+            if (link) {
+                e.preventDefault();
+                const tabId = link.getAttribute('data-tab') || link.getAttribute('data-target');
+                if (tabId) {
+                    switchTab(tabId);
+                    // Scroll to top of dashboard smoothly
+                    const dashboardEl = document.getElementById('investorDashboard');
+                    if (dashboardEl) {
+                        dashboardEl.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            }
         });
-    }
+
+        // Intercept logo click when logged in
+        const logoLink = document.querySelector('.site-header .logo');
+        if (logoLink) {
+            logoLink.addEventListener('click', (e) => {
+                const investorName = sessionStorage.getItem('investorName');
+                if (investorName) {
+                    e.preventDefault();
+                    switchTab('summary');
+                    const dashboardEl = document.getElementById('investorDashboard');
+                    if (dashboardEl) {
+                        dashboardEl.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        }
+
+        // Expose switchTab globally
+        window.switchInvestorTab = switchTab;
+    };
+
+    // Initialize tabs
+    setupInvestorTabs();
+
+    // Initialize Header State on Page Load after tab setup
+    updateInvestorHeader();
 
 });
