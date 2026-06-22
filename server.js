@@ -326,6 +326,23 @@ app.post('/api/members/login', (req, res) => {
     return res.status(200).json({ success: true, member: { name: member.name, email: member.email, phone: member.phone } });
 });
 
+app.post('/api/members/login-key', (req, res) => {
+    const { key } = req.body;
+
+    if (!key) {
+        return res.status(400).json({ success: false, error: "Lütfen erişim kodunu giriniz." });
+    }
+
+    if (key === 'VESTA-INVESTOR-2026') {
+        const member = members[0];
+        member.lastActive = new Date().toLocaleString('tr-TR');
+        console.log(`Üye Girişi (Erişim Kodu ile) Başarılı: ${member.name}. Son aktiflik güncellendi.`);
+        return res.status(200).json({ success: true, member: { name: member.name, email: member.email, phone: member.phone } });
+    } else {
+        return res.status(400).json({ success: false, error: "Hatalı Yatırımcı Erişim Kodu!" });
+    }
+});
+
 app.get('/api/members', (req, res) => {
     return res.status(200).json({ success: true, members });
 });

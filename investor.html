@@ -1135,22 +1135,38 @@
             <form id="investorLoginForm" class="contact-form">
                 <div class="form-group" style="margin-bottom: 20px;">
                     <label for="ilEmail">E-posta Adresi</label>
-                    <input type="email" id="ilEmail" required placeholder="investor@vestaglobal.com" style="width: 100%;">
+                    <input type="email" id="ilEmail" placeholder="investor@vestaglobal.com" style="width: 100%;">
                 </div>
                 <div class="form-group" style="margin-bottom: 24px;">
                     <label for="ilPassword">Şifre</label>
-                    <input type="password" id="ilPassword" required placeholder="••••••••" style="width: 100%;">
+                    <input type="password" id="ilPassword" placeholder="••••••••" style="width: 100%;">
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
-                <p class="text-center" style="margin-top: 15px; font-size: 0.8rem; color: var(--text-secondary);">
+                <p class="text-center" style="margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary);">
+                    Erişim Kodu ile giriş yapmak için <a href="#" id="ilSwitchToKey" style="color: var(--primary-color); font-weight: 500; text-decoration: none;">tıklayın</a>.
+                </p>
+                <p class="text-center" style="margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary);">
                     Hesabınız yok mu? <a href="#" id="switchToRegister" style="color: var(--primary-color); font-weight: 500; text-decoration: none;">Üye Olun</a>
                 </p>
             </form>
+
+            <!-- Access Key Form (Hidden by Default) -->
+            <form id="investorKeyLoginForm" class="contact-form" style="display: none;">
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label for="ilKey">Yatırımcı Erişim Kodu</label>
+                    <input type="text" id="ilKey" placeholder="VESTA-INVESTOR-2026" required style="width: 100%;">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Kodu Doğrula ve Giriş Yap</button>
+                <p class="text-center" style="margin-top: 15px; font-size: 0.8rem; color: var(--text-secondary);">
+                    Şifre ile oturum açmak için <a href="#" id="ilSwitchToEmail" style="color: var(--primary-color); font-weight: 500; text-decoration: none;">tıklayın</a>.
+                </p>
+            </form>
+
             <div class="login-info-box" style="margin-top: 20px; font-size: 0.7rem; padding: 12px; border-radius: 4px;">
-                <h5 style="font-size: 0.75rem; color: var(--primary-color); margin-bottom: 4px; font-weight: 600;">YATIRIMCI TEST HESABI</h5>
+                <h5 style="font-size: 0.75rem; color: var(--primary-color); margin-bottom: 4px; font-weight: 600;">YATIRIMCI TEST GİRİŞLERİ</h5>
                 <ul style="list-style: none; padding: 0; margin: 0; color: var(--text-secondary);">
-                    <li>E-posta: <strong>investor@vestaglobal.com</strong></li>
-                    <li>Şifre: <strong>investor2026</strong></li>
+                    <li>E-posta: <strong>investor@vestaglobal.com</strong> / Şifre: <strong>investor2026</strong></li>
+                    <li>Erişim Kodu: <strong>VESTA-INVESTOR-2026</strong></li>
                 </ul>
             </div>
         </div>

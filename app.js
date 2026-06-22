@@ -2007,7 +2007,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Investor Login Submission
+    // Toggle between Investor Email/Password and Access Key forms
+    const investorKeyLoginForm = document.getElementById('investorKeyLoginForm');
+    const ilSwitchToKey = document.getElementById('ilSwitchToKey');
+    const ilSwitchToEmail = document.getElementById('ilSwitchToEmail');
+
+    if (ilSwitchToKey && ilSwitchToEmail && investorLoginForm && investorKeyLoginForm) {
+        ilSwitchToKey.addEventListener('click', (e) => {
+            e.preventDefault();
+            investorLoginForm.style.display = 'none';
+            investorKeyLoginForm.style.display = 'block';
+        });
+
+        ilSwitchToEmail.addEventListener('click', (e) => {
+            e.preventDefault();
+            investorKeyLoginForm.style.display = 'none';
+            investorLoginForm.style.display = 'block';
+        });
+    }
+
+    // Investor Login Submission (Email/Password)
     if (investorLoginForm) {
         investorLoginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -2040,6 +2059,55 @@ document.addEventListener('DOMContentLoaded', () => {
                     updateInvestorHeader();
                     toggleModalEl(loginModal, false);
                     investorLoginForm.reset();
+                    alert(`Hoş geldiniz, ${result.member.name}!`);
+                } else {
+                    alert(result.error || "Giriş başarısız.");
+                }
+            } catch (err) {
+                console.error("Giriş hatası:", err);
+                alert("Giriş yapılırken sunucu hatası oluştu.");
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    // Investor Access Key Login Submission
+    if (investorKeyLoginForm) {
+        investorKeyLoginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const key = document.getElementById('ilKey').value.trim();
+
+            if (!key) {
+                alert("Lütfen erişim kodunu giriniz.");
+                return;
+            }
+
+            const submitBtn = investorKeyLoginForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Doğrulanıyor...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/members/login-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ key })
+                });
+                const result = await response.json();
+
+                if (result.success && result.member) {
+                    sessionStorage.setItem('investorName', result.member.name);
+                    sessionStorage.setItem('investorEmail', result.member.email);
+                    updateInvestorHeader();
+                    toggleModalEl(loginModal, false);
+                    investorKeyLoginForm.reset();
+                    // Reset modal display state to default email form
+                    investorKeyLoginForm.style.display = 'none';
+                    investorLoginForm.style.display = 'block';
                     alert(`Hoş geldiniz, ${result.member.name}!`);
                 } else {
                     alert(result.error || "Giriş başarısız.");
