@@ -39,6 +39,7 @@
                     <a href="#tab-processes" class="nav-link" data-tab="processes">Süreçlerim</a>
                     <a href="#tab-feasibility" class="nav-link" data-tab="feasibility">Fizibilite Raporları</a>
                     <a href="#tab-legal" class="nav-link" data-tab="legal">Hukuki Durum</a>
+                    <a href="#tab-contracts" class="nav-link" data-tab="contracts">Sözleşmelerim</a>
                     <a href="#tab-portfolios" class="nav-link" data-tab="portfolios">Size Özel Portföy</a>
                     <a href="#tab-support" class="nav-link" data-tab="support">Uzman Desteği</a>
                 </div>
@@ -551,6 +552,7 @@
             <p>&copy; 2026 Vesta Global. Tüm hakları saklıdır. Yatırımlarınızda profesyonel çözüm ortağınız.</p>
         </div>
     </footer>
+    </div>
 
     <!-- INVESTOR DASHBOARD VIEW -->
     <section id="investorDashboard" class="investor-dashboard-view" style="display: none; padding: 120px 0 80px 0; background-color: var(--body-bg);">
@@ -606,11 +608,11 @@
                     </div>
                     <div class="metric-card" style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 24px; border-radius: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                            <span>Atanan Danışman</span>
+                            <span id="invAssignedProfessionalSub">Atanan Profesyonel</span>
                             <i class="fa-solid fa-user-tie" style="color: var(--primary-color);"></i>
                         </div>
-                        <div style="font-size: 1.1rem; font-weight: 500; color: #FFFFFF; margin: 15px 0 5px 0;">Ahmet Yılmaz</div>
-                        <div style="font-size: 0.7rem; color: var(--text-secondary);">Vesta Başdanışmanı</div>
+                        <div id="invAssignedProfessional" style="font-size: 1.1rem; font-weight: 500; color: #FFFFFF; margin: 15px 0 5px 0;">Ahmet Yılmaz</div>
+                        <div id="invAssignedProfessionalSubDesc" style="font-size: 0.7rem; color: var(--text-secondary);">Vesta Başdanışmanı</div>
                     </div>
                 </div>
 
@@ -721,9 +723,9 @@
                         </div>
                         <!-- Step 5 -->
                         <div style="flex: 1; min-width: 150px; text-align: center;">
-                            <div id="invStep5Icon" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; background-color: var(--border-color); color: var(--text-secondary);"><i class="fa-solid fa-key"></i></div>
-                            <h4 style="font-size: 0.8rem; color: #FFFFFF; margin: 5px 0 0 0;">5. Kapanış & Tapu</h4>
-                            <p style="font-size: 0.65rem; color: var(--text-secondary); margin: 4px 0 0 0;">İşlem sonuçlandırma.</p>
+                            <div id="invStep5Icon" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; background-color: var(--border-color); color: var(--text-secondary);"><i class="fa-solid fa-circle-check"></i></div>
+                            <h4 style="font-size: 0.8rem; color: #FFFFFF; margin: 5px 0 0 0;">5. Yatırım Tamamlandı</h4>
+                            <p style="font-size: 0.65rem; color: var(--text-secondary); margin: 4px 0 0 0;">Mülk alımı/satışı başarılı.</p>
                         </div>
                     </div>
                 </div>
@@ -734,7 +736,9 @@
                 <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #FFFFFF; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                     <i class="fa-solid fa-file-pdf" style="color: #E74C3C; margin-right: 8px;"></i> Yatırım Fizibilite Raporlarım
                 </h3>
-                <div class="feasibility-list">
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">Aktif gayrimenkul ve yatırım projeleriniz için hazırlanmış detaylı finansal kârlılık, nakit akışı ve pazar analiz raporları.</p>
+                
+                <div class="feasibility-list" style="margin-bottom: 30px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-radius: 6px; border: 1px solid rgba(197, 168, 128, 0.15); background-color: rgba(7, 37, 23, 0.2); margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
                         <div style="display: flex; align-items: center; gap: 15px;">
                             <i class="fa-regular fa-file-pdf" style="font-size: 2rem; color: #E74C3C;"></i>
@@ -756,6 +760,48 @@
                         <a href="#" class="btn btn-secondary btn-sm" onclick="alert('Fizibilite PDF indirme simüle edildi.')"><i class="fa-solid fa-download"></i> İndir</a>
                     </div>
                 </div>
+
+                <h4 style="font-size: 0.85rem; color: #FFFFFF; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; margin-top: 30px;">Projelerin Finansal Karşılaştırması</h4>
+                <div class="table-responsive" style="overflow-x: auto;">
+                    <table class="leads-table" style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border-color); text-align: left; background-color: rgba(7, 37, 23, 0.2);">
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Proje Adı</th>
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Başlangıç Bedeli</th>
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Yıllık Kira Getiri %</th>
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Amortisman Süresi</th>
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">IRR (İç Karlılık)</th>
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Fizibilite Durumu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid rgba(197, 168, 128, 0.08);">
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF; font-weight: 500;">Bodrum Villa Projesi</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">24.500.000 ₺</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: var(--primary-color);">8.2%</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">12 Yıl</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #2ECC71; font-weight: 500;">38%</td>
+                                <td style="padding: 12px 16px;"><span style="color: #2ECC71; font-size: 0.75rem; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> Onaylandı</span></td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(197, 168, 128, 0.08);">
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF; font-weight: 500;">Muğla İmarlı Arsa</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">12.000.000 ₺</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: var(--text-secondary);">2.0% (Değer Artışı)</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">-</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #2ECC71; font-weight: 500;">45%</td>
+                                <td style="padding: 12px 16px;"><span style="color: #2ECC71; font-size: 0.75rem; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> Onaylandı</span></td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(197, 168, 128, 0.08);">
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF; font-weight: 500;">Beşiktaş Penthouse</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">32.000.000 ₺</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: var(--primary-color);">6.8%</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">15 Yıl</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #2ECC71; font-weight: 500;">32%</td>
+                                <td style="padding: 12px 16px;"><span style="color: #F1C40F; font-size: 0.75rem; font-weight: 600;"><i class="fa-solid fa-hourglass-half"></i> Hazırlanıyor</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- TAB 3: HUKUKİ DURUM -->
@@ -763,9 +809,9 @@
                 <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #FFFFFF; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                     <i class="fa-solid fa-gavel" style="color: var(--primary-color); margin-right: 8px;"></i> Hukuki Durum & Tapu İncelemesi (Due Diligence)
                 </h3>
-                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">Danışman hukuk ekibimiz tarafından incelenen gayrimenkulün yasal statü ve ruhsat durumları aşağıda belirtilmiştir.</p>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">Danışman hukuk ekibimiz tarafından incelenen gayrimenkulün yasal statü, ruhsat ve tapu kısıtları aşağıda listelenmiştir.</p>
                 
-                <div class="legal-steps" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                <div class="legal-steps" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 30px;">
                     <div style="border: 1px solid rgba(197, 168, 128, 0.1); padding: 15px; border-radius: 6px; background-color: rgba(7, 37, 23, 0.1);">
                         <h4 style="font-size: 0.85rem; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                             <span>Tapu Durumu Kontrolü</span>
@@ -785,8 +831,53 @@
                             <span>Yapı Ruhsatı & Proje Uyumu</span>
                             <span style="color: #F1C40F; font-size: 0.75rem;"><i class="fa-solid fa-hourglass-half"></i> İNCELENİYOR</span>
                         </h4>
-                        <p style="font-size: 0.7rem; color: var(--text-secondary);">Mimari projenin yerindeki application ile birebir uyumu ve teknik ruhsat vizeleri hukuk ofisimizce kontrol edilmektedir.</p>
+                        <p style="font-size: 0.7rem; color: var(--text-secondary);">Mimari projenin yerindeki aplikasyon ile birebir uyumu ve teknik ruhsat vizeleri hukuk ofisimizce kontrol edilmektedir.</p>
                     </div>
+                </div>
+
+                <h4 style="font-size: 0.85rem; color: #FFFFFF; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px;">Resmi Belge İnceleme Kontrol Listesi</h4>
+                <div class="table-responsive" style="overflow-x: auto; margin-bottom: 30px;">
+                    <table class="leads-table" style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border-color); text-align: left; background-color: rgba(7, 37, 23, 0.2);">
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Belge Türü</th>
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Kontrol Tarihi</th>
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Durum</th>
+                                <th style="padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid rgba(197, 168, 128, 0.08);">
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF; font-weight: 500;">Güncel Tapu Kaydı Sorgusu</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">18 Haziran 2026</td>
+                                <td style="padding: 12px 16px;"><span style="color: #2ECC71; font-size: 0.75rem; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> Onaylandı (Temiz)</span></td>
+                                <td style="padding: 12px 16px;"><a href="#" class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 0.7rem;" onclick="alert('Belge indirme simüle edildi.')"><i class="fa-solid fa-download"></i> İndir</a></td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(197, 168, 128, 0.08);">
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF; font-weight: 500;">Belediye İmar Durum Belgesi</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">19 Haziran 2026</td>
+                                <td style="padding: 12px 16px;"><span style="color: #2ECC71; font-size: 0.75rem; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> Onaylandı (%15/30 Konut İmarı)</span></td>
+                                <td style="padding: 12px 16px;"><a href="#" class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 0.7rem;" onclick="alert('Belge indirme simüle edildi.')"><i class="fa-solid fa-download"></i> İndir</a></td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(197, 168, 128, 0.08);">
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF; font-weight: 500;">Yapı Ruhsatı Sureti</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">20 Haziran 2026</td>
+                                <td style="padding: 12px 16px;"><span style="color: #2ECC71; font-size: 0.75rem; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> Onaylandı</span></td>
+                                <td style="padding: 12px 16px;"><a href="#" class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 0.7rem;" onclick="alert('Belge indirme simüle edildi.')"><i class="fa-solid fa-download"></i> İndir</a></td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(197, 168, 128, 0.08);">
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF; font-weight: 500;">Deprem ve Zemin Etüt Raporu</td>
+                                <td style="padding: 12px 16px; font-size: 0.8rem; color: #FFFFFF;">21 Haziran 2026</td>
+                                <td style="padding: 12px 16px;"><span style="color: #2ECC71; font-size: 0.75rem; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> Depreme Dayanıklı (Sınıf A)</span></td>
+                                <td style="padding: 12px 16px;"><a href="#" class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 0.7rem;" onclick="alert('Belge indirme simüle edildi.')"><i class="fa-solid fa-download"></i> İndir</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="background: rgba(197, 168, 128, 0.05); border: 1px solid rgba(197, 168, 128, 0.15); padding: 20px; border-radius: 6px;">
+                    <h5 style="font-size: 0.8rem; color: var(--primary-color); text-transform: uppercase; margin: 0 0 8px 0; font-weight: 600;"><i class="fa-solid fa-circle-info"></i> Hukuk Ekibimizin Notu</h5>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0; line-height: 1.5;">İncelenen Bodrum Yalıkavak Projesi imar durumu konut alanı olup, tapu kaydı üzerinde üçüncü şahıslara ait herhangi bir ayni veya şahsi hak kısıtlaması (ipotek, şerh, haciz) tespit edilmemiştir. Yapı ruhsatı güncel imar kanunlarına tam uyumludur.</p>
                 </div>
             </div>
 
@@ -795,35 +886,94 @@
                 <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #FFFFFF; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                     <i class="fa-solid fa-gem" style="color: #C5A880; margin-right: 8px;"></i> Size Özel Yatırım Önerileri
                 </h3>
-                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">Bütçeniz ve yatırım kriterleriniz doğrultusunda yapay zeka ve danışmanlarımızca eşleştirilen gizli portföyler.</p>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 25px;">Kriterleriniz ve bütçe aralığınız doğrultusunda yatırım danışmanlarımız tarafından sizin için özel olarak rezerve edilmiş seçkin gayrimenkul önerileri.</p>
                 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
                     <!-- Recommendation Card 1 -->
-                    <div style="border: 1px solid rgba(197, 168, 128, 0.15); border-radius: 8px; overflow: hidden; background-color: rgba(7, 37, 23, 0.2);">
-                        <div style="height: 150px; background-image: url('assets/property_villa.png'); background-size: cover; background-position: center; position: relative;">
-                            <span style="position: absolute; top: 10px; right: 10px; background-color: var(--primary-color); color: #FFFFFF; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; font-weight: bold;">LÜKS VİLLA</span>
-                        </div>
-                        <div style="padding: 15px;">
-                            <h4 style="font-size: 0.85rem; color: #FFFFFF; margin: 0 0 5px 0;">Yalıkavak Panoramik Manzaralı Villa</h4>
-                            <p style="font-size: 0.7rem; color: var(--text-secondary); margin: 0 0 10px 0;"><i class="fa-solid fa-map-pin" style="margin-right: 4px;"></i> Bodrum, Muğla</p>
-                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(197,168,128,0.1); padding-top: 10px; margin-top: 10px;">
-                                <span style="font-size: 0.85rem; color: var(--primary-color); font-weight: bold;">24.500.000 ₺</span>
-                                <button class="btn btn-primary btn-sm" onclick="alert('Portföy detayları yatırım danışmanınız tarafından sunulacaktır.')" style="padding: 6px 12px; font-size: 0.7rem;">İncele</button>
+                    <div style="border: 1px solid rgba(197, 168, 128, 0.15); border-radius: 8px; overflow: hidden; background-color: rgba(7, 37, 23, 0.2); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="height: 160px; background-image: url('assets/property_villa.png'); background-size: cover; background-position: center; position: relative;">
+                                <span style="position: absolute; top: 10px; right: 10px; background-color: var(--primary-color); color: #FFFFFF; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; font-weight: bold; text-transform: uppercase;">LÜKS VİLLA</span>
                             </div>
+                            <div style="padding: 15px;">
+                                <h4 style="font-size: 0.85rem; color: #FFFFFF; margin: 0 0 5px 0;">Yalıkavak Panoramik Manzaralı Villa</h4>
+                                <p style="font-size: 0.7rem; color: var(--text-secondary); margin: 0 0 12px 0;"><i class="fa-solid fa-map-pin" style="margin-right: 4px;"></i> Bodrum, Muğla</p>
+                                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">5+2 Odalı</span>
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">450 m²</span>
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">8.2% ROI</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 0 15px 15px 15px; border-top: 1px solid rgba(197,168,128,0.08); display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: 10px;">
+                            <span style="font-size: 0.95rem; color: var(--primary-color); font-weight: bold;">24.500.000 ₺</span>
+                            <button class="btn btn-primary btn-sm" onclick="alert('Portföy detayları yatırım danışmanınız tarafından sunulacaktır.')" style="padding: 6px 12px; font-size: 0.7rem;">İncele</button>
                         </div>
                     </div>
+
                     <!-- Recommendation Card 2 -->
-                    <div style="border: 1px solid rgba(197, 168, 128, 0.15); border-radius: 8px; overflow: hidden; background-color: rgba(7, 37, 23, 0.2);">
-                        <div style="height: 150px; background-image: url('assets/property_commercial.jpg'); background-size: cover; background-position: center; position: relative;">
-                            <span style="position: absolute; top: 10px; right: 10px; background-color: var(--primary-color); color: #FFFFFF; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; font-weight: bold;">REZİDANS</span>
-                        </div>
-                        <div style="padding: 15px;">
-                            <h4 style="font-size: 0.85rem; color: #FFFFFF; margin: 0 0 5px 0;">Boğaz Manzaralı Penthouse</h4>
-                            <p style="font-size: 0.7rem; color: var(--text-secondary); margin: 0 0 10px 0;"><i class="fa-solid fa-map-pin" style="margin-right: 4px;"></i> Beşiktaş, İstanbul</p>
-                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(197,168,128,0.1); padding-top: 10px; margin-top: 10px;">
-                                <span style="font-size: 0.85rem; color: var(--primary-color); font-weight: bold;">32.000.000 ₺</span>
-                                <button class="btn btn-primary btn-sm" onclick="alert('Portföy detayları yatırım danışmanınız tarafından sunulacaktır.')" style="padding: 6px 12px; font-size: 0.7rem;">İncele</button>
+                    <div style="border: 1px solid rgba(197, 168, 128, 0.15); border-radius: 8px; overflow: hidden; background-color: rgba(7, 37, 23, 0.2); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="height: 160px; background-image: url('assets/property_commercial.jpg'); background-size: cover; background-position: center; position: relative;">
+                                <span style="position: absolute; top: 10px; right: 10px; background-color: var(--primary-color); color: #FFFFFF; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; font-weight: bold; text-transform: uppercase;">REZİDANS</span>
                             </div>
+                            <div style="padding: 15px;">
+                                <h4 style="font-size: 0.85rem; color: #FFFFFF; margin: 0 0 5px 0;">Boğaz Manzaralı Penthouse</h4>
+                                <p style="font-size: 0.7rem; color: var(--text-secondary); margin: 0 0 12px 0;"><i class="fa-solid fa-map-pin" style="margin-right: 4px;"></i> Beşiktaş, İstanbul</p>
+                                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">4+1 Odalı</span>
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">310 m²</span>
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">6.8% ROI</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 0 15px 15px 15px; border-top: 1px solid rgba(197,168,128,0.08); display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: 10px;">
+                            <span style="font-size: 0.95rem; color: var(--primary-color); font-weight: bold;">32.000.000 ₺</span>
+                            <button class="btn btn-primary btn-sm" onclick="alert('Portföy detayları yatırım danışmanınız tarafından sunulacaktır.')" style="padding: 6px 12px; font-size: 0.7rem;">İncele</button>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation Card 3 -->
+                    <div style="border: 1px solid rgba(197, 168, 128, 0.15); border-radius: 8px; overflow: hidden; background-color: rgba(7, 37, 23, 0.2); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="height: 160px; background-image: url('assets/property_hotel.jpg'); background-size: cover; background-position: center; position: relative;">
+                                <span style="position: absolute; top: 10px; right: 10px; background-color: var(--primary-color); color: #FFFFFF; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; font-weight: bold; text-transform: uppercase;">TURİZM ARSASI</span>
+                            </div>
+                            <div style="padding: 15px;">
+                                <h4 style="font-size: 0.85rem; color: #FFFFFF; margin: 0 0 5px 0;">Yalıkavak Turizm & Otel Arazisi</h4>
+                                <p style="font-size: 0.7rem; color: var(--text-secondary); margin: 0 0 12px 0;"><i class="fa-solid fa-map-pin" style="margin-right: 4px;"></i> Bodrum, Muğla</p>
+                                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">Turizm İmarı</span>
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">2.200 m²</span>
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">35% Değer Artışı</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 0 15px 15px 15px; border-top: 1px solid rgba(197,168,128,0.08); display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: 10px;">
+                            <span style="font-size: 0.95rem; color: var(--primary-color); font-weight: bold;">48.000.000 ₺</span>
+                            <button class="btn btn-primary btn-sm" onclick="alert('Portföy detayları yatırım danışmanınız tarafından sunulacaktır.')" style="padding: 6px 12px; font-size: 0.7rem;">İncele</button>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation Card 4 -->
+                    <div style="border: 1px solid rgba(197, 168, 128, 0.15); border-radius: 8px; overflow: hidden; background-color: rgba(7, 37, 23, 0.2); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="height: 160px; background-image: url('assets/luxury_villa_hero.png'); background-size: cover; background-position: center; position: relative;">
+                                <span style="position: absolute; top: 10px; right: 10px; background-color: var(--primary-color); color: #FFFFFF; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; font-weight: bold; text-transform: uppercase;">YATIRIMLIK ARAZİ</span>
+                            </div>
+                            <div style="padding: 15px;">
+                                <h4 style="font-size: 0.85rem; color: #FFFFFF; margin: 0 0 5px 0;">Kemerburgaz Villa Geliştirme Alanı</h4>
+                                <p style="font-size: 0.7rem; color: var(--text-secondary); margin: 0 0 12px 0;"><i class="fa-solid fa-map-pin" style="margin-right: 4px;"></i> Eyüpsultan, İstanbul</p>
+                                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">Villa İmarı</span>
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">1.500 m²</span>
+                                    <span style="font-size: 0.65rem; background: rgba(197, 168, 128, 0.08); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(197, 168, 128, 0.15);">Gelişmekte Olan</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 0 15px 15px 15px; border-top: 1px solid rgba(197,168,128,0.08); display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: 10px;">
+                            <span style="font-size: 0.95rem; color: var(--primary-color); font-weight: bold;">18.500.000 ₺</span>
+                            <button class="btn btn-primary btn-sm" onclick="alert('Portföy detayları yatırım danışmanınız tarafından sunulacaktır.')" style="padding: 6px 12px; font-size: 0.7rem;">İncele</button>
                         </div>
                     </div>
                 </div>
@@ -834,7 +984,7 @@
                 <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #FFFFFF; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                     <i class="fa-solid fa-comment-dots" style="color: var(--primary-color); margin-right: 8px;"></i> Yatırım Danışmanlığı & Canlı Destek
                 </h3>
-                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 30px;">
                     <div style="width: 70px; height: 70px; border-radius: 50%; background-color: rgba(197, 168, 128, 0.15); display: flex; align-items: center; justify-content: center; border: 1px solid var(--primary-color);">
                         <i class="fa-solid fa-user-tie" style="font-size: 2.2rem; color: var(--primary-color);"></i>
                     </div>
@@ -848,8 +998,106 @@
                         <a href="tel:02129998877" class="btn btn-secondary" style="padding: 10px 20px; font-size: 0.8rem;"><i class="fa-solid fa-phone" style="margin-right: 6px;"></i> 0212 999 8877</a>
                     </div>
                 </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 30px; flex-wrap: wrap;">
+                    <!-- Callback Form -->
+                    <div>
+                        <h4 style="font-size: 0.85rem; color: #FFFFFF; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px;">Canlı Danışman Randevusu Talep Edin</h4>
+                        <form id="advisorMeetingForm" class="contact-form" onsubmit="event.preventDefault(); alert('Randevu talebiniz başarıyla alınmıştır. Yatırım danışmanınız en kısa sürede onay e-postası gönderecektir.'); this.reset();">
+                            <div class="form-row" style="margin-bottom: 10px; display: flex; gap: 15px;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label for="advDate" style="font-size: 0.7rem;">Randevu Tarihi</label>
+                                    <input type="date" id="advDate" required style="width: 100%; font-size: 0.8rem; padding: 8px;">
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label for="advTime" style="font-size: 0.7rem;">Tercih Edilen Saat</label>
+                                    <select id="advTime" required style="width: 100%; font-size: 0.8rem; padding: 8px;">
+                                        <option value="">Seçiniz...</option>
+                                        <option value="10:00">10:00 - 11:00</option>
+                                        <option value="11:30">11:30 - 12:30</option>
+                                        <option value="14:00">14:00 - 15:00</option>
+                                        <option value="15:30">15:30 - 16:30</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label for="advSubject" style="font-size: 0.7rem;">Görüşme Konusu</label>
+                                <select id="advSubject" required style="width: 100%; font-size: 0.8rem; padding: 8px;">
+                                    <option value="">Seçiniz...</option>
+                                    <option value="genel">Genel Yatırım Stratejisi</option>
+                                    <option value="hukuki">Hukuki Rapor Değerlendirmesi</option>
+                                    <option value="fizibilite">Fizibilite Analizi Görüşmesi</option>
+                                    <option value="portfoy">Portföy Detayları Sunumu</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 15px;">
+                                <label for="advType" style="font-size: 0.7rem;">Görüşme Türü</label>
+                                <select id="advType" required style="width: 100%; font-size: 0.8rem; padding: 8px;">
+                                    <option value="zoom">Online Görüntülü (Zoom/Teams)</option>
+                                    <option value="telefon">Telefon Görüşmesi</option>
+                                    <option value="ofis">Yüz Yüze (Levent Ofisimiz)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm btn-block">Randevu Talebi Gönder</button>
+                        </form>
+                    </div>
+
+                    <!-- FAQ Accordion -->
+                    <div>
+                        <h4 style="font-size: 0.85rem; color: #FFFFFF; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px;">Sıkça Sorulan Sorular</h4>
+                        <div class="faq-container" style="display: flex; flex-direction: column; gap: 10px;">
+                            <details style="background: rgba(7, 37, 23, 0.2); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; cursor: pointer;">
+                                <summary style="font-size: 0.75rem; color: #FFFFFF; font-weight: 600; outline: none; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                                    <span>Vesta Global hangi hukuki güvenceleri sağlar?</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: var(--primary-color);"></i>
+                                </summary>
+                                <p style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 10px; line-height: 1.5; cursor: default;">Hukuk departmanımız, satın almayı planladığınız tüm mülklerin tapu kayıtlarını, ruhsatlarını, iskân durumlarını ve olası şerhleri sorgulayarak size resmi bir "Due Diligence" raporu sunar. Hukuki açıdan kusurlu hiçbir mülk portföyümüze alınmaz.</p>
+                            </details>
+                            <details style="background: rgba(7, 37, 23, 0.2); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; cursor: pointer;">
+                                <summary style="font-size: 0.75rem; color: #FFFFFF; font-weight: 600; outline: none; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                                    <span>Fizibilite raporları ne sıklıkla güncellenir?</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: var(--primary-color);"></i>
+                                </summary>
+                                <p style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 10px; line-height: 1.5; cursor: default;">Fizibilite ve kârlılık analizleri, piyasadaki güncel fiyat trendleri, inşaat girdi maliyetleri ve döviz kurları takip edilerek her çeyrek dönemde (3 ayda bir) otomatik olarak güncellenir ve portalinize yüklenir.</p>
+                            </details>
+                            <details style="background: rgba(7, 37, 23, 0.2); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; cursor: pointer;">
+                                <summary style="font-size: 0.75rem; color: #FFFFFF; font-weight: 600; outline: none; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                                    <span>Yabancı yatırımcılar için süreçler nasıl yürütülür?</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: var(--primary-color);"></i>
+                                </summary>
+                                <p style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 10px; line-height: 1.5; cursor: default;">Yabancı uyruklu yatırımcılarımız için gayrimenkul edinimi yoluyla Türk Vatandaşlığı veya İkamet İzni (Golden Visa) başvurularını, uzman danışmanlarımız ve anlaşmalı hukuk büromuz vasıtasıyla uçtan uca yönetiyoruz.</p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
+            <!-- TAB 5: SÖZLEŞMELERİM -->
+            <div id="tab-contracts" class="investor-tab-content" style="display: none;">
+                <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 30px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 15px;">
+                        <div>
+                            <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #FFFFFF; margin: 0 0 6px 0;">
+                                <i class="fa-solid fa-file-signature" style="color: var(--primary-color); margin-right: 8px;"></i>Sözleşmelerim
+                            </h3>
+                            <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0;">Size atanmış resmi sözleşmeler, protokoller ve belgeler.</p>
+                        </div>
+                        <div id="investorContractLoadingBadge" style="background: rgba(197,168,128,0.1); border: 1px solid var(--primary-color); border-radius: 20px; padding: 4px 14px; font-size: 0.72rem; color: var(--primary-color); font-weight: 600;">Yükleniyor...</div>
+                    </div>
+
+                    <!-- Boş durum mesajı -->
+                    <div id="investorContractsEmpty" style="display: none; text-align: center; padding: 50px 20px;">
+                        <i class="fa-solid fa-file-circle-question" style="font-size: 3rem; color: var(--primary-color); opacity: 0.4; margin-bottom: 15px; display: block;"></i>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);">Henüz size atanmış bir sözleşme bulunmamaktadır.</p>
+                        <p style="font-size: 0.78rem; color: var(--text-dark); margin-top: 6px;">Vesta Global danışmanınız ilgili sözleşmeleri hazırlandığında buraya görünecektir.</p>
+                    </div>
+
+                    <!-- Sözleşme kartları -->
+                    <div id="investorContractCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;"></div>
+                </div>
+            </div>
+
+            <!-- TAB 6: SİZE ÖZEL PORTFÖY -->
     </section>
 
     <!-- MULTI-STEP WIZARD MODAL (HOŞ GELDİNİZ) -->
@@ -1201,6 +1449,33 @@
                     Zaten üye misiniz? <a href="#" id="switchToLogin" style="color: var(--primary-color); font-weight: 500; text-decoration: none;">Giriş Yapın</a>
                 </p>
             </form>
+        </div>
+    </div>
+
+    <!-- VIEW CONTRACT DETAILS MODAL -->
+    <div class="modal-overlay" id="viewContractModal">
+        <div class="modal-card" style="max-width: 700px;">
+            <button class="modal-close" id="closeViewContractModalBtn" aria-label="Kapat">&times;</button>
+            <div class="modal-header">
+                <span class="modal-welcome" id="vcModalId">-</span>
+                <h2 class="modal-title" id="vcModalTitle">-</h2>
+                <p class="modal-subtitle" id="vcModalSubtitle">-</p>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <!-- Sözleşme Önizleme Gövdesi -->
+                <div style="background: rgba(197, 168, 128, 0.05); border: 1px solid var(--border-color); padding: 25px; border-radius: 8px; margin-bottom: 20px; max-height: 400px; overflow-y: auto; color: var(--text-primary); font-family: 'Plus Jakarta Sans', sans-serif;">
+                    <div id="vcModalContent" style="margin: 0; line-height: 1.7; font-size: 0.88rem; white-space: pre-wrap; text-align: justify;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <div>
+                        <span style="font-size: 0.75rem; color: var(--text-dark); display: block;">Sözleşme Durumu</span>
+                        <span id="vcModalStatusBadge" style="font-weight: 600; font-size: 0.85rem;">-</span>
+                    </div>
+                    <div style="display: flex; gap: 10px;" id="vcModalActionsContainer">
+                        <button class="btn btn-secondary" id="closeViewContractBtn" style="padding: 8px 20px;">Kapat</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 

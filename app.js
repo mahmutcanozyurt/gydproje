@@ -2,21 +2,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const isCorporatePage = document.body.classList.contains('dashboard-body');
     const isAgencyPage = document.body.classList.contains('agency-body');
 
+    // AbortControllers for preventing overlapping network requests
+    let officesFetchController = null;
+    let employeesFetchController = null;
+    let assignedInvestorsFetchController = null;
+    let contractsFetchController = null;
+    let b2bContractFilter = 'pending';
+
+    // Early binding for global modals to avoid undefined errors
+    window.openInvestorContractAssignModal = () => {
+        console.warn("Sözleşme atama modalı henüz yüklenmedi.");
+    };
+
     // ==========================================
     // 0. GLOBAL THEME MANAGER (DARK / LIGHT MODE)
     // ==========================================
     const updateThemeUI = (theme) => {
-        const themeBtnIcons = document.querySelectorAll('#themeToggleBtn i');
+        const themeIcons = document.querySelectorAll('#themeToggleBtn i, #headerThemeToggleBtn i, #mobileHeaderThemeToggleBtn i');
         if (theme === 'light') {
             document.body.classList.add('light-mode');
-            themeBtnIcons.forEach(icon => {
+            themeIcons.forEach(icon => {
                 icon.className = 'fa-solid fa-moon';
             });
             const btnSpan = document.querySelector('#themeToggleBtn span');
             if (btnSpan) btnSpan.textContent = 'Koyu Tema';
         } else {
             document.body.classList.remove('light-mode');
-            themeBtnIcons.forEach(icon => {
+            themeIcons.forEach(icon => {
                 icon.className = 'fa-solid fa-sun';
             });
             const btnSpan = document.querySelector('#themeToggleBtn span');
@@ -30,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Bind event listeners to any theme toggle buttons on the page
     document.addEventListener('click', (e) => {
-        const themeBtn = e.target.closest('#themeToggleBtn');
+        const themeBtn = e.target.closest('#themeToggleBtn, #headerThemeToggleBtn, #mobileHeaderThemeToggleBtn');
         if (themeBtn) {
             e.preventDefault();
             const currentTheme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
@@ -1008,10 +1020,396 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
+    // B2B SHARED CONTRACT MODAL AND ACTIONS
+    // ==========================================
+    const viewContractModal = document.getElementById('viewContractModal');
+    const closeViewContractModalBtn = document.getElementById('closeViewContractModalBtn');
+
+
+    // ==========================================
+    // SÖZLEŞME BELGE ÜRETİCİ - ÇOK TARAFLI İMZA
+    // ==========================================
+
+    /**
+     * Sözleşme belgesi için HTML içerik üretir.
+     * assignment: yatırımcı atama nesnesi (signatureFlow, taraf bilgileri vs.)
+     * contract: temel sözleşme şablonu
+     * vestaInfo: Vesta Global firma bilgileri
+     */
+    function buildContractDocHTML(assignment, contract, vestaInfo = {}) {
+        const v = vestaInfo || {};
+        const isThreeStep = assignment && assignment.signatureFlow === 3;
+        const today = new Date().toLocaleDateString('tr-TR');
+
+        // Taraflar bölümü
+        let partiesHTML = '';
+        let partyIndex = 1;
+
+        // TARAF 1 — Atayan Ofis (3-imza akışında)
+        if (isThreeStep && assignment.assignedByOfficeName) {
+            partiesHTML += `
+                <h3 style="font-size:13px; color:#0B3B24; margin:20px 0 8px 0; text-transform:uppercase; letter-spacing:1px;">
+                    ${partyIndex++}. TARAF — ARACI KURUM (ATAYAN OFİS)
+                </h3>
+                <table class="meta-table" style="margin-bottom:16px;">
+                    <tr><td class="label">Unvan</td><td>${assignment.assignedByOfficeName}</td>
+                        <td class="label">Bölge</td><td>${assignment.assignedByOfficeRegion || '—'}</td></tr>
+                    <tr><td class="label">Telefon</td><td>${assignment.assignedByOfficePhone || '—'}</td>
+                        <td class="label">E-Posta</td><td>${assignment.assignedByOfficeEmail || '—'}</td></tr>
+                    <tr><td class="label">Adres</td><td colspan="3">${assignment.assignedByOfficeAddress || '—'}</td></tr>
+                    <tr><td class="label">Yetkili</td><td>${assignment.officeSignerName || assignment.assignedByName || '—'}</td>
+                        <td class="label">Ortak. Statüsü</td><td>${assignment.assignedByOfficeStatus || '—'}</td></tr>
+                </table>`;
+        }
+
+        // TARAF — Yatırımcı (her zaman)
+        const investorName = assignment ? (assignment.investorName || '—') : '—';
+        const investorEmail = assignment ? (assignment.investorEmail || '—') : '—';
+        const investorPhone = assignment ? (assignment.investorPhone || '—') : '—';
+        partiesHTML += `
+            <h3 style="font-size:13px; color:#0B3B24; margin:20px 0 8px 0; text-transform:uppercase; letter-spacing:1px;">
+                ${partyIndex++}. TARAF — YATIRIMCI
+            </h3>
+            <table class="meta-table" style="margin-bottom:16px;">
+                <tr><td class="label">Ad Soyad</td><td>${investorName}</td>
+                    <td class="label">İmzalama Tarihi</td><td>${assignment ? (assignment.investorSignedDate || '—') : '—'}</td></tr>
+                <tr><td class="label">E-Posta</td><td>${investorEmail}</td>
+                    <td class="label">Telefon</td><td>${investorPhone}</td></tr>
+            </table>`;
+
+        // TARAF — Vesta Global (her zaman)
+        partiesHTML += `
+            <h3 style="font-size:13px; color:#0B3B24; margin:20px 0 8px 0; text-transform:uppercase; letter-spacing:1px;">
+                ${partyIndex++}. TARAF — HİZMET SAĞLAYICI
+            </h3>
+            <table class="meta-table" style="margin-bottom:16px;">
+                <tr><td class="label">Unvan</td><td colspan="3">${v.name || 'VESTA GLOBAL GAYRİMENKUL VE YATIRIM A.Ş.'}</td></tr>
+                <tr><td class="label">Adres</td><td colspan="3">${v.address || 'Esentepe Mah. Büyükdere Cad. No:127 K:5, Şişli / İstanbul'}</td></tr>
+                <tr><td class="label">Telefon</td><td>${v.phone || '+90 212 999 88 77'}</td>
+                    <td class="label">E-Posta</td><td>${v.email || 'info@vestaglobal.com'}</td></tr>
+                <tr><td class="label">Vergi Dairesi</td><td colspan="3">${v.taxId || 'İstanbul V.D. – 1234567890'}</td></tr>
+                <tr><td class="label">Yetkili</td><td>${v.authorizedPerson || 'Ahmet Vesta'}</td>
+                    <td class="label">Görevi</td><td>${v.authorizedTitle || 'Yönetim Kurulu Başkanı & CEO'}</td></tr>
+            </table>`;
+
+        // İmza blokları
+        let sigBlocksHTML = '';
+        if (isThreeStep) {
+            // 3 imza: Ofis | Yatırımcı | Vesta Global CEO
+            sigBlocksHTML = `
+                <div class="sig-box">
+                    <strong>${assignment.assignedByOfficeName || 'ARACI KURUM'}</strong><br>
+                    Yetkili İmza<br><br>
+                    <div class="sig-line">${assignment.officeSignerName || ''}</div>
+                    Tarih: ${assignment.officeSignedDate || '.....................'}
+                </div>
+                <div class="sig-box">
+                    <strong>YATIRIMCI</strong><br>
+                    ${assignment.investorName || '..............................'}<br><br>
+                    <div class="sig-line"></div>
+                    Tarih: ${assignment.investorSignedDate || '.....................'}
+                </div>
+                <div class="sig-box">
+                    <strong>VESTA GLOBAL A.Ş.</strong><br>
+                    ${assignment.adminApproverTitle || 'Yönetim Kurulu Başkanı & CEO'}<br><br>
+                    <div class="sig-line">${assignment.adminApproverName || ''}</div>
+                    Tarih: ${assignment.adminApprovedDate || '.....................'}
+                </div>`;
+        } else {
+            // 2 imza: Yatırımcı | Vesta Global CEO
+            sigBlocksHTML = `
+                <div class="sig-box" style="width:45%;">
+                    <strong>YATIRIMCI</strong><br>
+                    ${assignment ? (assignment.investorName || '..............................') : '..............................'}<br><br>
+                    <div class="sig-line"></div>
+                    Tarih: ${assignment ? (assignment.investorSignedDate || '.....................') : '.....................'}
+                </div>
+                <div class="sig-box" style="width:45%;">
+                    <strong>VESTA GLOBAL A.Ş.</strong><br>
+                    ${assignment ? (assignment.adminApproverTitle || 'Yönetim Kurulu Başkanı & CEO') : 'Yönetim Kurulu Başkanı & CEO'}<br><br>
+                    <div class="sig-line">${assignment ? (assignment.adminApproverName || '') : ''}</div>
+                    Tarih: ${assignment ? (assignment.adminApprovedDate || '.....................') : '.....................'}
+                </div>`;
+        }
+
+        const statusText = assignment ? assignment.status : (contract.status || 'Taslak');
+        const assignDate = assignment ? assignment.assignDate : (contract.date || today);
+
+        return `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>${contract.title}</title>
+            <style>
+                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+                * { box-sizing: border-box; }
+                body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; padding: 50px 60px; color: #2A3439; line-height: 1.7; font-size: 13px; max-width: 900px; margin: 0 auto; }
+                .header { text-align: center; border-bottom: 3px solid #C5A880; padding-bottom: 22px; margin-bottom: 28px; }
+                .header h1 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 26px; color: #0B3B24; letter-spacing: 3px; text-transform: uppercase; }
+                .header p { margin: 0; color: #C5A880; font-size: 10px; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
+                .contract-title { font-family: Georgia, serif; font-size: 19px; color: #0B3B24; margin: 24px 0 20px; text-align: center; }
+                .status-banner { display: inline-block; background: #f0f7f3; border: 1px solid #C5A880; color: #0B3B24; font-size: 10px; font-weight: 700; padding: 4px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px; }
+                .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; font-size: 12px; }
+                .meta-table td { padding: 9px 12px; border: 1px solid #E5E5E5; vertical-align: top; }
+                .meta-table td.label { font-weight: 700; background-color: #F7F4EE; width: 18%; color: #0B3B24; white-space: nowrap; }
+                .section-divider { border: none; border-top: 1px solid #e0d5c7; margin: 30px 0; }
+                .content { font-size: 13.5px; margin-bottom: 50px; text-align: justify; color: #2A3439; white-space: pre-wrap; line-height: 1.9; }
+                .signatures { display: flex; justify-content: space-${isThreeStep ? 'around' : 'between'}; margin-top: 70px; page-break-inside: avoid; gap: 20px; }
+                .sig-box { ${isThreeStep ? 'flex:1;' : 'width:45%;'} border-top: 2px solid #2A3439; padding-top: 14px; text-align: center; font-size: 12px; }
+                .sig-line { min-height: 36px; border-bottom: 1px dashed #999; margin: 8px auto; width: 80%; }
+                .flow-badge { font-size: 10px; background: #0B3B24; color: #C5A880; padding: 3px 10px; border-radius: 4px; display: inline-block; margin-bottom: 8px; letter-spacing: 1px; }
+                @media print { body { padding: 20px 30px; } }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>VESTA GLOBAL</h1>
+                <p>Gayrimenkul &amp; Yatırım</p>
+            </div>
+            <div style="text-align:center; margin-bottom:6px;">
+                <span class="flow-badge">${isThreeStep ? '3 TARAFLI SÖZLEŞME' : '2 TARAFLI SÖZLEŞME'}</span>
+            </div>
+            <h2 class="contract-title">${contract.title}</h2>
+            <div style="text-align:center; margin-bottom:20px;">
+                <span class="status-banner">${statusText}</span>
+            </div>
+
+            <table class="meta-table">
+                <tr>
+                    <td class="label">Sözleşme ID</td><td>#${contract.id}</td>
+                    <td class="label">Sözleşme Türü</td><td>${contract.type}</td>
+                </tr>
+                <tr>
+                    <td class="label">Oluşturma Tarihi</td><td>${assignDate}</td>
+                    <td class="label">İmza Akışı</td><td>${isThreeStep ? '3 Aşamalı (Ofis → Yatırımcı → CEO)' : '2 Aşamalı (Yatırımcı → CEO)'}</td>
+                </tr>
+            </table>
+
+            <hr class="section-divider">
+            <h3 style="font-size:13px; color:#0B3B24; text-transform:uppercase; letter-spacing:2px; margin-bottom:20px;">TARAFLAR</h3>
+            ${partiesHTML}
+
+            <hr class="section-divider">
+            <h3 style="font-size:13px; color:#0B3B24; text-transform:uppercase; letter-spacing:2px; margin-bottom:16px;">SÖZLEŞME METNİ</h3>
+            <div class="content">${contract.content}</div>
+
+            <div class="signatures">
+                ${sigBlocksHTML}
+            </div>
+        </body>
+        </html>`;
+    }
+
+    // ─── PDF İndir ──────────────────────────────────────────────────
+    window.downloadContractPDF = (contract, assignment, vestaInfo) => {
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            alert("Yeni sekme açılması tarayıcınız tarafından engellendi. Pop-up engelleyiciyi kapatın.");
+            return;
+        }
+        const html = buildContractDocHTML(assignment || null, contract, vestaInfo || {});
+        printWindow.document.write(html + `<script>window.onload=function(){window.print();setTimeout(function(){window.close();},500);}<\/script>`);
+        printWindow.document.close();
+    };
+
+    // ─── Word İndir ─────────────────────────────────────────────────
+    window.downloadContractWord = (contract, assignment, vestaInfo) => {
+        const bodyHtml = buildContractDocHTML(assignment || null, contract, vestaInfo || {});
+        const wordDoc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>${bodyHtml}</html>`;
+        const blob = new Blob(['\ufeff' + wordDoc], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const cleanName = contract.title.replace(/[^a-zA-Z0-9ığüşöçİĞÜŞÖÇ\s]/g, '').trim().replace(/\s+/g, '_');
+        a.download = `${cleanName}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    // ─── Sözleşme Detay Modal ───────────────────────────────────────
+    window.showContractDetailsModal = (contract, assignment, vestaInfo) => {
+        const viewContractModal = document.getElementById('viewContractModal');
+        if (!viewContractModal) return;
+
+        const vcModalId = document.getElementById('vcModalId');
+        const vcModalTitle = document.getElementById('vcModalTitle');
+        const vcModalSubtitle = document.getElementById('vcModalSubtitle');
+        const vcModalContent = document.getElementById('vcModalContent');
+        const badge = document.getElementById('vcModalStatusBadge');
+
+        if (vcModalId) vcModalId.textContent = `SÖZLEŞME ID: #${contract.id}`;
+        if (vcModalTitle) vcModalTitle.textContent = contract.title;
+        if (vcModalSubtitle) {
+            const partyLabel = assignment && assignment.assignedByOfficeName
+                ? assignment.assignedByOfficeName
+                : (contract.officeName || 'Vesta Global');
+            vcModalSubtitle.textContent = `${partyLabel} • ${contract.type} • Tarih: ${assignment ? assignment.assignDate : contract.date}`;
+        }
+
+        const statusText = assignment ? assignment.status : (contract.status || 'Taslak');
+        if (badge) {
+            badge.textContent = statusText;
+            const colorMap = {
+                'Yürürlükte': '#2ECC71',
+                'Yönetici Onayı Bekleniyor': '#C5A880',
+                'Yatırımcı İmzası Bekleniyor': '#F1C40F',
+                'Ofis İmzası Bekleniyor': '#3498DB',
+                'İptal Edildi': '#E74C3C'
+            };
+            badge.style.color = colorMap[statusText] || '#F1C40F';
+        }
+
+        // Render the contract document HTML inside iframe
+        if (vcModalContent) {
+            const wrapperDiv = vcModalContent.parentElement;
+            if (wrapperDiv) {
+                wrapperDiv.style.maxHeight = '600px';
+                wrapperDiv.style.padding = '0';
+                wrapperDiv.style.background = 'white';
+            }
+            
+            // Build the HTML content
+            const fullHTML = buildContractDocHTML(assignment || null, contract, vestaInfo || {});
+            
+            // Set the content as an iframe
+            vcModalContent.innerHTML = `<iframe id="vcContractIframe" style="width: 100%; height: 500px; border: none; background: white; margin: 0; display: block; padding: 0;"></iframe>`;
+            const iframe = document.getElementById('vcContractIframe');
+            if (iframe) {
+                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                doc.open();
+                doc.write(fullHTML);
+                doc.close();
+            }
+        }
+
+        // Workflow adımları göster
+        let workflowEl = document.getElementById('vcModalWorkflow');
+        if (!workflowEl) {
+            workflowEl = document.createElement('div');
+            workflowEl.id = 'vcModalWorkflow';
+            workflowEl.style.cssText = 'margin: 14px 0; padding: 14px; background: rgba(197,168,128,0.06); border: 1px solid var(--border-color); border-radius: 6px;';
+            const contentEl = document.getElementById('vcModalContent');
+            if (contentEl && contentEl.parentNode) {
+                contentEl.parentNode.insertBefore(workflowEl, contentEl);
+            }
+        }
+        if (assignment) {
+            const steps = assignment.signatureFlow === 3
+                ? [
+                    { label: 'Ofis İmzası', done: assignment.officeSigned, date: assignment.officeSignedDate, by: assignment.officeSignerName },
+                    { label: 'Yatırımcı İmzası', done: assignment.investorSigned, date: assignment.investorSignedDate, by: assignment.investorName },
+                    { label: 'CEO Onayı', done: assignment.adminApproved, date: assignment.adminApprovedDate, by: assignment.adminApproverName }
+                ]
+                : [
+                    { label: 'Yatırımcı İmzası', done: assignment.investorSigned, date: assignment.investorSignedDate, by: assignment.investorName },
+                    { label: 'CEO Onayı', done: assignment.adminApproved, date: assignment.adminApprovedDate, by: assignment.adminApproverName }
+                ];
+
+            workflowEl.innerHTML = `<div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:var(--primary-color); font-weight:600; margin-bottom:10px;">${assignment.signatureFlow}-Aşamalı İmza Süreci</div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                ${steps.map((s, i) => `
+                    <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:110px;">
+                        <div style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; flex-shrink:0;
+                            background:${s.done ? '#2ECC71' : 'rgba(197,168,128,0.15)'}; color:${s.done ? '#fff' : 'var(--primary-color)'}; border:2px solid ${s.done ? '#2ECC71' : 'var(--primary-color)'};">
+                            ${s.done ? '✓' : (i + 1)}
+                        </div>
+                        <div>
+                            <div style="font-size:0.72rem; font-weight:600; color:#fff;">${s.label}</div>
+                            <div style="font-size:0.65rem; color:var(--text-dark);">${s.done ? (s.by || '') + ' · ' + (s.date || '') : 'Bekleniyor'}</div>
+                        </div>
+                        ${i < steps.length - 1 ? '<div style="width:20px; border-top:1px dashed var(--border-color); flex-shrink:0;"></div>' : ''}
+                    </div>`).join('')}
+                </div>`;
+        } else {
+            workflowEl.innerHTML = '';
+        }
+
+        const actionsContainer = document.getElementById('vcModalActionsContainer');
+        if (actionsContainer) {
+            actionsContainer.innerHTML = '';
+            // PDF İndir
+            const pdfBtn = document.createElement('button');
+            pdfBtn.className = 'btn btn-secondary';
+            pdfBtn.style.cssText = 'padding:8px 15px; font-size:0.8rem;';
+            pdfBtn.innerHTML = '<i class="fa-solid fa-file-pdf" style="color:#E74C3C; margin-right:5px;"></i>PDF';
+            pdfBtn.addEventListener('click', () => window.downloadContractPDF(contract, assignment, vestaInfo));
+            actionsContainer.appendChild(pdfBtn);
+            // Word İndir
+            const wordBtn = document.createElement('button');
+            wordBtn.className = 'btn btn-secondary';
+            wordBtn.style.cssText = 'padding:8px 15px; font-size:0.8rem;';
+            wordBtn.innerHTML = '<i class="fa-solid fa-file-word" style="color:#3498DB; margin-right:5px;"></i>Word';
+            wordBtn.addEventListener('click', () => window.downloadContractWord(contract, assignment, vestaInfo));
+            actionsContainer.appendChild(wordBtn);
+            // Kapat
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'btn btn-secondary';
+            closeBtn.style.cssText = 'padding:8px 20px;';
+            closeBtn.textContent = 'Kapat';
+            closeBtn.addEventListener('click', () => {
+                viewContractModal.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+            actionsContainer.appendChild(closeBtn);
+        }
+
+        viewContractModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    };
+
+    if (closeViewContractModalBtn) {
+        closeViewContractModalBtn.addEventListener('click', () => {
+            if (viewContractModal) viewContractModal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    }
+
+    if (viewContractModal) {
+        viewContractModal.addEventListener('click', (e) => {
+            if (e.target === viewContractModal) {
+                viewContractModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    }
+
+
+    if (closeViewContractModalBtn) {
+        closeViewContractModalBtn.addEventListener('click', () => {
+            if (viewContractModal) viewContractModal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    }
+    
+    if (viewContractModal) {
+        viewContractModal.addEventListener('click', (e) => {
+            if (e.target === viewContractModal) {
+                viewContractModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    }
+
+    // ==========================================
     // 12. B2B CORPORATE DASHBOARD INTERACTION LOGIC
     // ==========================================
 
     if (isCorporatePage) {
+        // Sidebar Logo navigation
+        const sidebarLogo = document.getElementById('sidebarLogo');
+        if (sidebarLogo) {
+            sidebarLogo.addEventListener('click', (e) => {
+                e.preventDefault();
+                const overviewLink = document.querySelector('.sidebar-link[data-tab="overview"]');
+                if (overviewLink) {
+                    overviewLink.click();
+                }
+            });
+        }
+
         // Tab Navigation switching
         const sidebarLinks = document.querySelectorAll('.dashboard-sidebar .sidebar-link');
         const sections = document.querySelectorAll('.dashboard-section');
@@ -1053,9 +1451,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else if (tabName === 'leads') {
                         dashboardPageTitle.textContent = 'Gelen Yatırım Talepleri';
                         fetchAndRenderLeads();
-                    } else if (tabName === 'members') {
-                        dashboardPageTitle.textContent = 'Kayıtlı Yatırımcı Üyeler';
-                        fetchAndRenderMembers();
+                    } else if (tabName === 'investors') {
+                        dashboardPageTitle.textContent = 'Kayıtlı Yatırımcılar';
+                        fetchAndRenderInvestors();
+                    } else if (tabName === 'offices') {
+                        dashboardPageTitle.textContent = 'Kayıtlı Ofisler & Acenteler';
+                        fetchAndRenderOffices();
+                    } else if (tabName === 'contracts') {
+                        dashboardPageTitle.textContent = 'B2B Sözleşmeler & Protokoller';
+                        fetchAndRenderContractsAdmin();
+                        fetchAndRenderPendingInvestorContracts();
                     }
                 }
 
@@ -1312,38 +1717,132 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        function renderMembers(membersList) {
-            const tableBody = document.getElementById('membersTableBody');
+        function renderInvestors(investorsList, officesList = []) {
+            const tableBody = document.getElementById('investorsTableBody');
             if (!tableBody) return;
             tableBody.innerHTML = '';
 
-            if (!membersList || membersList.length === 0) {
-                tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px;">Henüz kayıtlı yatırımcı üye bulunmamaktadır.</td></tr>`;
+            if (!investorsList || investorsList.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px;">Henüz kayıtlı yatırımcı bulunmamaktadır.</td></tr>`;
                 return;
             }
 
-            membersList.forEach(member => {
+            investorsList.forEach(member => {
                 const tr = document.createElement('tr');
+                
+                // Create select dropdown options
+                let selectOptions = `<option value="">-- Seçiniz (Boşalt) --</option>`;
+                officesList.forEach(office => {
+                    const selected = member.assignedOfficeId === office.id ? 'selected' : '';
+                    selectOptions += `<option value="${office.id}" ${selected}>${office.name}</option>`;
+                });
+
+                const assignedOfficeDisplay = member.assignedOfficeName 
+                    ? `<span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${member.assignedOfficeName}</span>` 
+                    : `<span style="font-size:0.75rem; color:var(--text-dark); font-style:italic;">Atanmadı</span>`;
+
                 tr.innerHTML = `
                     <td><strong>#${member.id}</strong></td>
                     <td><strong>${member.name}</strong></td>
                     <td>${member.email}</td>
                     <td>${member.phone}</td>
                     <td><span style="font-size:0.8rem; color:var(--text-dark);">${member.lastActive || '-'}</span></td>
+                    <td id="assigned-office-cell-${member.id}">${assignedOfficeDisplay}</td>
+                    <td>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <select class="office-select" id="office-select-${member.id}" style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: #FFFFFF; font-size: 0.75rem; max-width: 150px;">
+                                ${selectOptions}
+                            </select>
+                            <button class="btn btn-primary btn-sm assign-office-btn" data-member-id="${member.id}" style="padding: 6px 12px; font-size: 0.7rem;">
+                                Ata
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm open-investor-contract-modal-btn"
+                            data-member-id="${member.id}"
+                            data-member-name="${member.name}"
+                            style="padding: 6px 12px; font-size: 0.7rem; white-space: nowrap;">
+                            <i class="fa-solid fa-file-signature" style="margin-right: 4px;"></i>Sözleşme Yönet
+                        </button>
+                    </td>
                 `;
                 tableBody.appendChild(tr);
             });
+
+            // Add event listeners to "Ata" buttons
+            const assignBtns = tableBody.querySelectorAll('.assign-office-btn');
+            assignBtns.forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const memberId = btn.getAttribute('data-member-id');
+                    const selectEl = document.getElementById(`office-select-${memberId}`);
+                    const officeId = selectEl.value;
+
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+                    try {
+                        const res = await fetch('/api/members/assign', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ memberId, officeId })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            alert("Yatırımcı ofis ataması başarıyla güncellendi.");
+                            fetchAndRenderInvestors();
+                        } else {
+                            alert(data.error || "Atama sırasında bir hata oluştu.");
+                            btn.disabled = false;
+                            btn.innerHTML = 'Ata';
+                        }
+                    } catch (err) {
+                        console.error("Atama isteği hatası:", err);
+                        alert("Sunucuyla bağlantı kurulamadı.");
+                        btn.disabled = false;
+                        btn.innerHTML = 'Ata';
+                    }
+                });
+            });
         }
 
-        async function fetchAndRenderMembers() {
+        async function fetchAndRenderInvestors() {
             try {
+                // Fetch offices first to populate dropdowns
+                const officesResponse = await fetch('/api/offices');
+                const officesResult = await officesResponse.json();
+                const officesList = (officesResult.success && officesResult.offices) ? officesResult.offices : [];
+
                 const response = await fetch('/api/members');
                 const result = await response.json();
                 if (result.success && result.members) {
-                    renderMembers(result.members);
+                    renderInvestors(result.members, officesList);
                 }
             } catch (error) {
-                console.error("Kayıtlı üyeler yüklenirken hata oluştu:", error);
+                console.error("Kayıtlı yatırımcılar yüklenirken hata oluştu:", error);
+            }
+        }
+
+
+
+        async function fetchAndRenderOffices() {
+            if (officesFetchController) {
+                officesFetchController.abort();
+            }
+            officesFetchController = new AbortController();
+            const { signal } = officesFetchController;
+
+            try {
+                const response = await fetch('/api/offices', { signal });
+                const result = await response.json();
+                if (result.success && result.offices) {
+                    renderOffices(result.offices);
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                console.error("Kayıtlı ofisler yüklenirken hata oluştu:", error);
             }
         }
 
@@ -1443,6 +1942,479 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        // --- YENİ OFİS EKLEME MODAL VE FORM İŞLEMLERİ ---
+        const addOfficeModal = document.getElementById('addOfficeModal');
+        const openAddOfficeModalBtn = document.getElementById('openAddOfficeModalBtn');
+        const closeAddOfficeModalBtn = document.getElementById('closeAddOfficeModalBtn');
+        const addOfficeForm = document.getElementById('addOfficeForm');
+
+        if (openAddOfficeModalBtn && addOfficeModal) {
+            openAddOfficeModalBtn.addEventListener('click', () => {
+                addOfficeModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        }
+
+        const closeAddOfficeModal = () => {
+            if (addOfficeModal) {
+                addOfficeModal.classList.remove('active');
+                document.body.style.overflow = '';
+                if (addOfficeForm) addOfficeForm.reset();
+            }
+        };
+
+        if (closeAddOfficeModalBtn) {
+            closeAddOfficeModalBtn.addEventListener('click', closeAddOfficeModal);
+        }
+
+        if (addOfficeModal) {
+            addOfficeModal.addEventListener('click', (e) => {
+                if (e.target === addOfficeModal) {
+                    closeAddOfficeModal();
+                }
+            });
+        }
+
+        if (addOfficeForm) {
+            addOfficeForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const formData = new FormData(addOfficeForm);
+                const data = {};
+                formData.forEach((value, key) => {
+                    data[key] = value;
+                });
+
+                const submitBtn = addOfficeForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Kaydediliyor...';
+                submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch('/api/offices/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await res.json();
+
+                    if (result.success) {
+                        alert(`Yeni emlak ofisi başarıyla kaydedildi!\n\nOfis Adı: ${result.office.name}\nB2B Erişim Kodu: ${result.office.code}`);
+                        closeAddOfficeModal();
+                        fetchAndRenderOffices();
+                    } else {
+                        alert(result.error || "Ofis kaydedilirken bir hata oluştu.");
+                    }
+                } catch (err) {
+                    console.error("Ofis kayıt isteği hatası:", err);
+                    alert("Sunucuyla bağlantı kurulamadı.");
+                } finally {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+
+        // Edit Office Modal Controls
+        const editOfficeModal = document.getElementById('editOfficeModal');
+        const closeEditOfficeModalBtn = document.getElementById('closeEditOfficeModalBtn');
+        const editOfficeForm = document.getElementById('editOfficeForm');
+
+        const closeEditOfficeModal = () => {
+            if (editOfficeModal) {
+                editOfficeModal.classList.remove('active');
+                document.body.style.overflow = '';
+                if (editOfficeForm) editOfficeForm.reset();
+            }
+        };
+
+        if (closeEditOfficeModalBtn) {
+            closeEditOfficeModalBtn.addEventListener('click', closeEditOfficeModal);
+        }
+
+        if (editOfficeModal) {
+            editOfficeModal.addEventListener('click', (e) => {
+                if (e.target === editOfficeModal) {
+                    closeEditOfficeModal();
+                }
+            });
+        }
+
+        if (editOfficeForm) {
+            editOfficeForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const formData = new FormData(editOfficeForm);
+                const data = {};
+                formData.forEach((value, key) => {
+                    data[key] = value;
+                });
+
+                const submitBtn = editOfficeForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Kaydediliyor...';
+                submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch('/api/offices/update', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await res.json();
+
+                    if (result.success) {
+                        alert("Emlak ofisi başarıyla güncellendi!");
+                        closeEditOfficeModal();
+                        fetchAndRenderOffices();
+                    } else {
+                        alert(result.error || "Ofis güncellenirken bir hata oluştu.");
+                    }
+                } catch (err) {
+                    console.error("Ofis güncelleme isteği hatası:", err);
+                    alert("Sunucuyla bağlantı kurulamadı.");
+                } finally {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+
+        // --- SÖZLEŞMELER MODAL VE VERİ İŞLEMLERİ (ADMIN) ---
+        const addContractModal = document.getElementById('addContractModal');
+        const openAddContractModalBtn = document.getElementById('openAddContractModalBtn');
+        const closeAddContractModalBtn = document.getElementById('closeAddContractModalBtn');
+        const addContractForm = document.getElementById('addContractForm');
+        const acOfficeSelect = document.getElementById('acOfficeSelect');
+
+        if (openAddContractModalBtn && addContractModal) {
+            openAddContractModalBtn.addEventListener('click', async () => {
+                if (acOfficeSelect) {
+                    acOfficeSelect.innerHTML = '<option value="">Yükleniyor...</option>';
+                    try {
+                        const res = await fetch('/api/offices');
+                        const data = await res.json();
+                        if (data.success && data.offices) {
+                            acOfficeSelect.innerHTML = '<option value="all">Tüm Ofisler & Danışmanlar (Genel)</option>';
+                            data.offices.forEach(office => {
+                                const option = document.createElement('option');
+                                option.value = office.id;
+                                option.textContent = `${office.name} (${office.region})`;
+                                acOfficeSelect.appendChild(option);
+                            });
+                        } else {
+                            acOfficeSelect.innerHTML = '<option value="">Ofisler yüklenemedi</option>';
+                        }
+                    } catch (err) {
+                        console.error("Ofis listesi çekilirken hata:", err);
+                        acOfficeSelect.innerHTML = '<option value="">Bağlantı hatası</option>';
+                    }
+                }
+                addContractModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        }
+
+        const closeAddContractModal = () => {
+            if (addContractModal) {
+                addContractModal.classList.remove('active');
+                document.body.style.overflow = '';
+                if (addContractForm) addContractForm.reset();
+            }
+        };
+
+        if (closeAddContractModalBtn) {
+            closeAddContractModalBtn.addEventListener('click', closeAddContractModal);
+        }
+
+        if (addContractModal) {
+            addContractModal.addEventListener('click', (e) => {
+                if (e.target === addContractModal) {
+                    closeAddContractModal();
+                }
+            });
+        }
+
+        if (addContractForm) {
+            addContractForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const formData = new FormData(addContractForm);
+                const data = {};
+                formData.forEach((value, key) => {
+                    data[key] = value;
+                });
+
+                const submitBtn = addContractForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...';
+                submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch('/api/contracts/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await res.json();
+
+                    if (result.success) {
+                        alert("Yeni sözleşme başarıyla yüklendi ve yayınlandı!");
+                        closeAddContractModal();
+                        fetchAndRenderContractsAdmin();
+                    } else {
+                        alert(result.error || "Sözleşme yüklenirken bir hata oluştu.");
+                    }
+                } catch (err) {
+                    console.error("Sözleşme yükleme hatası:", err);
+                    alert("Sunucuyla bağlantı kurulamadı.");
+                } finally {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+
+        async function fetchAndRenderContractsAdmin() {
+            if (contractsFetchController) {
+                contractsFetchController.abort();
+            }
+            contractsFetchController = new AbortController();
+            const { signal } = contractsFetchController;
+
+            try {
+                // Fetch offices list first to pass to renderer
+                const officesRes = await fetch('/api/offices', { signal });
+                const officesData = await officesRes.json();
+                const officesList = (officesData.success && officesData.offices) ? officesData.offices : [];
+
+                const response = await fetch('/api/contracts', { signal });
+                const result = await response.json();
+                if (result.success && result.contracts) {
+                    renderContractsAdmin(result.contracts, officesList);
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                console.error("Sözleşmeler yüklenirken hata oluştu:", error);
+            }
+        }
+
+        async function fetchAndRenderPendingInvestorContracts() {
+            const tableBody = document.getElementById('pendingInvestorContractsTableBody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            try {
+                const res = await fetch('/api/investor-contracts/pending-approval');
+                const data = await res.json();
+                if (data.success && data.pending) {
+                    renderPendingInvestorContracts(data.pending);
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#E74C3C;">Veriler yüklenemedi.</td></tr>';
+                }
+            } catch (err) {
+                console.error("Onay bekleyen sözleşmeler yüklenirken hata:", err);
+                tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#E74C3C;">Ağ hatası oluştu.</td></tr>';
+            }
+        }
+
+        function renderPendingInvestorContracts(list) {
+            const tableBody = document.getElementById('pendingInvestorContractsTableBody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+
+            if (list.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-dark); font-style:italic;">Yönetici (CEO) onayı bekleyen aktif imza süreci bulunmamaktadır.</td></tr>';
+                return;
+            }
+
+            list.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>#${c.contractId}</strong></td>
+                    <td><strong>${c.memberName}</strong><br><span style="font-size:0.72rem; color:var(--text-dark);">${c.memberEmail}</span></td>
+                    <td><strong>${c.contractTitle}</strong></td>
+                    <td><span class="lead-badge kurumsal" style="font-size:0.7rem;">${c.contractType}</span></td>
+                    <td><span style="font-size:0.75rem; font-weight:600; color:var(--primary-color);">${c.signatureFlow}-Aşamalı</span></td>
+                    <td><span style="font-size:0.75rem; color:#fff;">${c.assignedByOfficeName || 'Admin / Merkez'}</span></td>
+                    <td>${c.assignDate}</td>
+                    <td><span style="font-size:0.72rem; font-weight:600; color:#F1C40F;"><i class="fa-solid fa-hourglass-half" style="margin-right:4px;"></i>CEO Onayı Bekliyor</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm approve-contract-ceo-btn" data-contract-id="${c.contractId}" data-member-id="${c.memberId}" style="padding:6px 12px; font-size:0.72rem; background:linear-gradient(135deg, #2ECC71, #27AE60);">
+                            <i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Onayla &amp; Yürürlüğe Al
+                        </button>
+                    </td>
+                `;
+
+                tr.querySelector('.approve-contract-ceo-btn').addEventListener('click', async (e) => {
+                    const btn = e.currentTarget;
+                    const contractId = btn.getAttribute('data-contract-id');
+                    const memberId = btn.getAttribute('data-member-id');
+                    const ceoName = prompt("Sözleşmeyi onaylayan yönetici/CEO ismi giriniz:", "Vesta Global CEO");
+                    if (!ceoName) return;
+
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Onaylanıyor...';
+
+                    try {
+                        const res = await fetch(`/api/investor-contracts/${contractId}/admin-approve`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ memberId, adminName: ceoName, adminTitle: 'CEO / Yönetici' })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            alert("Sözleşme CEO tarafından başarıyla onaylandı ve YÜRÜRLÜĞE GİRDİ!");
+                            fetchAndRenderPendingInvestorContracts();
+                        } else {
+                            alert(data.error || "Onaylama başarısız.");
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Onayla';
+                        }
+                    } catch (err) {
+                        alert("Bağlantı hatası oluştu.");
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Onayla';
+                    }
+                });
+
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function renderContractsAdmin(contractsList, officesList = []) {
+            const tableBody = document.getElementById('contractsTableBody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+
+            // Filter out B2B default stock templates
+            let filtered = (contractsList || []).filter(c => !c.id.startsWith('CON-TR-'));
+
+            // Filter by selected tab category
+            if (b2bContractFilter === 'pending') {
+                filtered = filtered.filter(c => c.status === 'Onay Bekliyor');
+            } else if (b2bContractFilter === 'approved') {
+                filtered = filtered.filter(c => c.status === 'Yürürlükte' || c.status === 'Aktif');
+            } else if (b2bContractFilter === 'expired') {
+                filtered = filtered.filter(c => c.status === 'Süresi Geçti');
+            }
+
+            if (filtered.length === 0) {
+                let emptyMsg = 'Gösterilecek sözleşme bulunmamaktadır.';
+                if (b2bContractFilter === 'pending') emptyMsg = 'Onay bekleyen B2B sözleşmesi bulunmamaktadır.';
+                else if (b2bContractFilter === 'approved') emptyMsg = 'Onaylanmış (Yürürlükte) B2B sözleşmesi bulunmamaktadır.';
+                else if (b2bContractFilter === 'expired') emptyMsg = 'Süresi geçmiş B2B sözleşmesi bulunmamaktadır.';
+                tableBody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-dark); font-style:italic;">${emptyMsg}</td></tr>`;
+                return;
+            }
+
+            tableBody.contractsData = contractsList;
+            const fragment = document.createDocumentFragment();
+
+            filtered.forEach(contract => {
+                const tr = document.createElement('tr');
+                let statusBadge = '';
+                if (contract.status === 'Yürürlükte') {
+                    statusBadge = `<span class="lead-badge kurumsal" style="background-color: rgba(46, 204, 113, 0.15); color: #2ECC71; border: 1px solid rgba(46, 204, 113, 0.2); font-weight:600;">Yürürlükte</span>`;
+                } else {
+                    statusBadge = `<span class="lead-badge" style="background-color: rgba(241, 196, 15, 0.15); color: #F1C40F; border: 1px solid rgba(241, 196, 15, 0.2); font-weight:600;">Onay Bekliyor</span>`;
+                }
+
+                // Render atanan ofis select options
+                let selectOptions = `<option value="all" ${contract.officeId === 'all' ? 'selected' : ''}>Tüm Ofisler (Genel)</option>`;
+                officesList.forEach(office => {
+                    const selected = contract.officeId === office.id ? 'selected' : '';
+                    selectOptions += `<option value="${office.id}" ${selected}>${office.name}</option>`;
+                });
+
+                const atananOfisDisplay = contract.officeId === 'all'
+                    ? `<span style="font-size:0.75rem; color:var(--text-dark); font-style:italic;">Tüm Ofisler (Genel)</span>`
+                    : `<span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.officeName}</span>`;
+
+                tr.innerHTML = `
+                    <td><strong>#${contract.id}</strong></td>
+                    <td>${contract.title}</td>
+                    <td><span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.type}</span></td>
+                    <td>${contract.date}</td>
+                    <td>${contract.signDate || '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td id="contract-office-cell-${contract.id}">${atananOfisDisplay}</td>
+                    <td>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <select class="office-select" id="contract-office-select-${contract.id}" style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: #FFFFFF; font-size: 0.75rem; max-width: 150px;">
+                                ${selectOptions}
+                            </select>
+                            <button class="btn btn-primary btn-sm assign-contract-btn" data-contract-id="${contract.id}" style="padding: 6px 12px; font-size: 0.7rem;">
+                                Ata
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm view-contract-btn" data-contract-id="${contract.id}" style="padding: 6px 12px; font-size: 0.7rem;">
+                            Görüntüle
+                        </button>
+                    </td>
+                `;
+                fragment.appendChild(tr);
+            });
+
+            tableBody.appendChild(fragment);
+
+            if (!tableBody.dataset.listenerAttached) {
+                tableBody.dataset.listenerAttached = 'true';
+                tableBody.addEventListener('click', async (e) => {
+                    const viewBtn = e.target.closest('.view-contract-btn');
+                    if (viewBtn) {
+                        const contractId = viewBtn.getAttribute('data-contract-id');
+                        const currentList = tableBody.contractsData || [];
+                        const contract = currentList.find(c => c.id === contractId);
+                        if (contract) {
+                            showContractDetailsModal(contract);
+                        }
+                    }
+
+                    const assignBtn = e.target.closest('.assign-contract-btn');
+                    if (assignBtn) {
+                        const contractId = assignBtn.getAttribute('data-contract-id');
+                        const selectEl = document.getElementById(`contract-office-select-${contractId}`);
+                        const selectedOfficeId = selectEl.value;
+
+                        assignBtn.disabled = true;
+                        assignBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+                        try {
+                            const res = await fetch('/api/contracts/assign', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ contractId, officeId: selectedOfficeId })
+                            });
+                            const result = await res.json();
+                            if (result.success) {
+                                alert("Sözleşme ataması başarıyla güncellendi!");
+                                fetchAndRenderContractsAdmin();
+                            } else {
+                                alert(result.error || "Atama yapılırken hata oluştu.");
+                                assignBtn.disabled = false;
+                                assignBtn.innerHTML = 'Ata';
+                            }
+                        } catch (err) {
+                            console.error("Sözleşme atama hatası:", err);
+                            alert("İletişim hatası oluştu.");
+                            assignBtn.disabled = false;
+                            assignBtn.innerHTML = 'Ata';
+                        }
+                    }
+                });
+            }
+        }
+
         // Sayfa yüklendiğinde ilk veri çekimini yap
         fetchAndRenderLeads();
     }
@@ -1451,6 +2423,41 @@ document.addEventListener('DOMContentLoaded', () => {
     // 12B. B2B AGENCY DASHBOARD INTERACTION LOGIC
     // ==========================================
     if (isAgencyPage) {
+        // Sidebar Logo navigation
+        const sidebarLogo = document.getElementById('sidebarLogo');
+        if (sidebarLogo) {
+            sidebarLogo.addEventListener('click', (e) => {
+                e.preventDefault();
+                const overviewLink = document.querySelector('.sidebar-link[data-tab="overview"]');
+                if (overviewLink) {
+                    overviewLink.click();
+                }
+            });
+        }
+
+        const storedAgencyName = sessionStorage.getItem('b2bAgencyName');
+        const storedUserName = sessionStorage.getItem('b2bUserName');
+        const storedUserRole = sessionStorage.getItem('b2bUserRole');
+        const isOwner = sessionStorage.getItem('b2bIsOwner') !== 'false';
+
+        const agencyNameEl = document.getElementById('agencyNameText');
+        const agencyRoleEl = document.getElementById('agencyRoleText');
+
+        if (agencyNameEl) {
+            agencyNameEl.textContent = storedUserName || storedAgencyName || 'Altın Ortak Acente';
+        }
+        if (agencyRoleEl) {
+            const roleName = storedUserRole || 'Vesta Partner';
+            const officeName = storedAgencyName && storedUserName !== storedAgencyName ? ` (${storedAgencyName})` : '';
+            agencyRoleEl.innerHTML = `<span class="status-dot" style="background-color: #F1C40F;"></span> ${roleName}${officeName}`;
+        }
+
+        // Hide "Ofis Profesyonelleri" menu if not the owner
+        const sidebarLinkPro = document.getElementById('sidebarLinkProfessionals');
+        if (sidebarLinkPro && !isOwner) {
+            sidebarLinkPro.style.display = 'none';
+        }
+
         // Tab Navigation switching
         const sidebarLinks = document.querySelectorAll('.dashboard-sidebar .sidebar-link');
         const sections = document.querySelectorAll('.dashboard-section');
@@ -1488,6 +2495,20 @@ document.addEventListener('DOMContentLoaded', () => {
                         dashboardPageTitle.textContent = 'Yeni Mülk Kaydı & Bildirimi';
                     } else if (tabName === 'finance') {
                         dashboardPageTitle.textContent = 'Acente Komisyon Hakedişleri';
+                    } else if (tabName === 'assigned-investors') {
+                        dashboardPageTitle.textContent = 'Atanan Yatırımcılar';
+                        fetchAndRenderAssignedInvestors();
+                    } else if (tabName === 'office-professionals') {
+                        if (!isOwner) {
+                            alert("Bu alana yalnızca ofis yöneticisi erişebilir.");
+                            return;
+                        }
+                        dashboardPageTitle.textContent = 'Ofis Profesyonelleri';
+                        fetchAndRenderOfficeEmployees();
+                    } else if (tabName === 'contracts') {
+                        dashboardPageTitle.textContent = 'B2B Sözleşmeler & Protokoller';
+                        fetchAndRenderContractsAgency();
+                        fetchAndRenderAssignedInvestorContractsAgency();
                     }
                 }
 
@@ -1566,6 +2587,486 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+
+        async function fetchAndRenderAssignedInvestors() {
+            const storedAgencyName = sessionStorage.getItem('b2bAgencyName');
+            const agencyName = storedAgencyName || document.getElementById('agencyNameText')?.textContent?.trim() || 'Altın Ortak Acente';
+            const tableBody = document.getElementById('assignedInvestorsTableBody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            
+            if (assignedInvestorsFetchController) {
+                assignedInvestorsFetchController.abort();
+            }
+            assignedInvestorsFetchController = new AbortController();
+            const { signal } = assignedInvestorsFetchController;
+
+            try {
+                // Fetch office profile to get employees list
+                const officeRes = await fetch(`/api/offices/profile?name=${encodeURIComponent(agencyName)}`, { signal });
+                const officeData = await officeRes.json();
+                const employees = (officeData.success && officeData.office) ? (officeData.office.employees || []) : [];
+
+                const response = await fetch(`/api/members?officeName=${encodeURIComponent(agencyName)}`, { signal });
+                let result = await response.json();
+
+                if (result.success && result.members) {
+                    tableBody.innerHTML = '';
+                    
+                    const isOwner = sessionStorage.getItem('b2bIsOwner') !== 'false';
+                    const storedUserName = sessionStorage.getItem('b2bUserName');
+
+                    // Filter members if the user is a consultant (not the owner)
+                    let membersList = result.members;
+                    if (!isOwner && storedUserName) {
+                        membersList = membersList.filter(member => 
+                            member.assignedEmployeeName && member.assignedEmployeeName.toLowerCase() === storedUserName.toLowerCase()
+                        );
+                    }
+
+                    if (membersList.length === 0) {
+                        tableBody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px;">Ofisinize atanmış kayıtlı yatırımcı bulunmamaktadır.</td></tr>`;
+                        return;
+                    }
+                    const fragment = document.createDocumentFragment();
+                    membersList.forEach(member => {
+                        const tr = document.createElement('tr');
+                        
+                        // Create selector options
+                        let selectOptions = `<option value="">Atanmamış</option>`;
+                        employees.forEach(emp => {
+                            const selected = member.assignedEmployeeId === emp.id ? 'selected' : '';
+                            selectOptions += `<option value="${emp.id}" ${selected}>${emp.name} (${emp.role})</option>`;
+                        });
+
+                        tr.innerHTML = `
+                            <td><strong>#${member.id}</strong></td>
+                            <td><strong>${member.name}</strong></td>
+                            <td>${member.email}</td>
+                            <td>${member.phone}</td>
+                            <td id="advisor-name-${member.id}" style="color: var(--primary-color); font-weight: 600;">${member.assignedEmployeeName || 'Atanmamış'}</td>
+                            <td><span style="font-size:0.8rem; color:var(--text-dark);">${member.lastActive || '-'}</span></td>
+                            <td>
+                                <select class="form-select advisor-assign-select" data-member-id="${member.id}" style="background: var(--card-bg); color: #fff; border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">
+                                    ${selectOptions}
+                                </select>
+                            </td>
+                            <td>
+                                <button class="btn btn-secondary btn-sm open-contract-assign-btn" data-member-id="${member.id}" data-member-name="${member.name}" style="padding:4px 10px; font-size:0.7rem;">
+                                    <i class="fa-solid fa-file-signature" style="margin-right:4px;"></i>Sözleşme Ata
+                                </button>
+                            </td>
+                        `;
+                        
+                        // Add change listener to selector
+                        const selectEl = tr.querySelector('.advisor-assign-select');
+                        selectEl.addEventListener('change', async (e) => {
+                            const employeeId = e.target.value;
+                            const memberId = e.target.getAttribute('data-member-id');
+                            const textSpan = document.getElementById(`advisor-name-${memberId}`);
+                            
+                            try {
+                                const assignRes = await fetch('/api/members/assign-advisor', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ memberId, employeeId })
+                                });
+                                const assignData = await assignRes.json();
+                                if (assignData.success) {
+                                    if (textSpan) {
+                                        textSpan.textContent = assignData.member.assignedEmployeeName || 'Atanmamış';
+                                    }
+                                    // Flash color for success feedback
+                                    tr.style.backgroundColor = 'rgba(46, 204, 113, 0.1)';
+                                    setTimeout(() => { tr.style.backgroundColor = ''; }, 1000);
+                                } else {
+                                    alert(assignData.error || 'Atama başarısız oldu.');
+                                    e.target.value = member.assignedEmployeeId || '';
+                                }
+                            } catch (err) {
+                                console.error("Danışman atama hatası:", err);
+                                alert('Bir ağ hatası oluştu: ' + (err.message || err));
+                                e.target.value = member.assignedEmployeeId || '';
+                            }
+                        });
+
+                        // Add contract assign modal trigger
+                        tr.querySelector('.open-contract-assign-btn').addEventListener('click', () => {
+                            window.openInvestorContractAssignModal(member.id, member.name, officeData.office?.id);
+                        });
+
+                        fragment.appendChild(tr);
+                    });
+                    tableBody.appendChild(fragment);
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                console.error("Atanan yatırımcılar yüklenirken hata:", error);
+                tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--accent-red);">Veriler yüklenirken bir hata oluştu.</td></tr>';
+            }
+        }
+
+        async function fetchAndRenderOfficeEmployees() {
+            const agencyName = storedAgencyName || 'Altın Ortak Acente';
+            const tableBody = document.getElementById('officeEmployeesTableBody');
+            const limitEl = document.getElementById('profHeadcountLimitEl');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            
+            if (employeesFetchController) {
+                employeesFetchController.abort();
+            }
+            employeesFetchController = new AbortController();
+            const { signal } = employeesFetchController;
+
+            try {
+                const response = await fetch(`/api/offices/profile?name=${encodeURIComponent(agencyName)}`, { signal });
+                const result = await response.json();
+                if (result.success && result.office) {
+                    const office = result.office;
+                    if (limitEl) {
+                        limitEl.textContent = `${office.count} / ${office.limit}`;
+                    }
+                    tableBody.innerHTML = '';
+                    if (!office.employees || office.employees.length === 0) {
+                        tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px;">Kayıtlı çalışan bulunmamaktadır. Yeni çalışan kaydı oluşturabilirsiniz.</td></tr>`;
+                        return;
+                    }
+                    const fragment = document.createDocumentFragment();
+                    office.employees.forEach(emp => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${emp.name}</strong></td>
+                            <td>${emp.email}</td>
+                            <td>${emp.role}</td>
+                            <td><code style="background: rgba(197, 168, 128, 0.15); padding: 4px 8px; border-radius: 4px; color: #C5A880; font-family: monospace;">${emp.code}</code></td>
+                            <td><span style="font-size:0.8rem; color:var(--text-dark);">${emp.lastActive || '-'}</span></td>
+                        `;
+                        fragment.appendChild(tr);
+                    });
+                    tableBody.appendChild(fragment);
+                } else {
+                    tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px; color:var(--accent-red);">${result.error || 'Ofis profili alınamadı.'}</td></tr>`;
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                console.error("Ofis çalışanları yüklenirken hata:", error);
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px; color:var(--accent-red);">Veriler yüklenirken bir hata oluştu.</td></tr>';
+            }
+        }
+
+        const addEmployeeForm = document.getElementById('addEmployeeForm');
+        if (addEmployeeForm) {
+            addEmployeeForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const agencyName = storedAgencyName || 'Altın Ortak Acente';
+                const name = document.getElementById('aeEmpName').value.trim();
+                const email = document.getElementById('aeEmpEmail').value.trim();
+                const role = document.getElementById('aeEmpRole').value.trim();
+                
+                if (!name || !email || !role) {
+                    alert("Lütfen tüm alanları doldurunuz.");
+                    return;
+                }
+                
+                const submitBtn = addEmployeeForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Kaydediliyor...';
+                submitBtn.disabled = true;
+                
+                try {
+                    const response = await fetch('/api/offices/add-employee', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            officeName: agencyName,
+                            name,
+                            email,
+                            role
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        alert(`Yeni çalışan başarıyla kaydedildi!\n\nÇalışan: ${result.employee.name}\nB2B Giriş Kodu: ${result.employee.code}\n\nBu kod ile sisteme giriş yapabilir.`);
+                        addEmployeeForm.reset();
+                        fetchAndRenderOfficeEmployees();
+                    } else {
+                        alert(result.error || "Çalışan eklenirken bir hata oluştu.");
+                    }
+                } catch (error) {
+                    console.error("Çalışan ekleme hatası:", error);
+                    alert("Sunucuyla bağlantı kurulurken hata oluştu.");
+                } finally {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+
+        // --- SÖZLEŞMELER ORTAK / ACENTE İŞLEMLERİ (AGENCY) ---
+        window.onContractSigned = () => {
+            fetchAndRenderContractsAgency();
+            fetchAndRenderAssignedInvestorContractsAgency();
+        };
+
+        async function fetchAndRenderAssignedInvestorContractsAgency() {
+            const tableBody = document.getElementById('assignedInvestorContractsTableBody');
+            if (!tableBody) return;
+
+            tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+
+            const storedAgencyName = sessionStorage.getItem('b2bAgencyName');
+            const storedOfficeId = sessionStorage.getItem('b2bOfficeId');
+
+            try {
+                const response = await fetch('/api/investor-contracts/all');
+                const data = await response.json();
+
+                if (data.success && data.assignments) {
+                    const filtered = data.assignments.filter(a => {
+                        return (storedOfficeId && a.assignedByOfficeId?.toString() === storedOfficeId.toString()) ||
+                               (storedAgencyName && a.assignedByOfficeName === storedAgencyName);
+                    });
+
+                    renderAssignedInvestorContractsAgency(filtered, data.vestaInfo);
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--accent-red);">Sözleşmeler yüklenemedi.</td></tr>';
+                }
+            } catch (error) {
+                console.error("Yatırımcı sözleşmeleri yüklenirken hata:", error);
+                tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--accent-red);">Sunucu hatası oluştu.</td></tr>';
+            }
+        }
+
+        function renderAssignedInvestorContractsAgency(list, vestaInfo) {
+            const tableBody = document.getElementById('assignedInvestorContractsTableBody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+
+            if (list.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-dark); font-style:italic;">Ofisiniz tarafından atanmış bir yatırımcı sözleşmesi bulunmamaktadır.</td></tr>';
+                return;
+            }
+
+            tableBody.assignmentsData = list;
+            tableBody.vestaInfo = vestaInfo;
+
+            list.forEach(a => {
+                const tr = document.createElement('tr');
+                let statusBadge = '';
+                let actionBtns = '';
+
+                // Durum rengi ve badge'i
+                const statusColorMap = {
+                    'Yürürlükte': { color: '#2ECC71', icon: 'fa-circle-check', bg: 'rgba(46, 204, 113, 0.15)' },
+                    'Yönetici Onayı Bekleniyor': { color: '#C5A880', icon: 'fa-hourglass-half', bg: 'rgba(197, 168, 128, 0.15)' },
+                    'Yatırımcı İmzası Bekleniyor': { color: '#F1C40F', icon: 'fa-signature', bg: 'rgba(241, 196, 15, 0.15)' },
+                    'Ofis İmzası Bekleniyor': { color: '#3498DB', icon: 'fa-building', bg: 'rgba(52, 152, 219, 0.15)' },
+                    'İptal Edildi': { color: '#E74C3C', icon: 'fa-ban', bg: 'rgba(231, 76, 60, 0.15)' }
+                };
+                const style = statusColorMap[a.status] || { color: '#F1C40F', icon: 'fa-clock', bg: 'rgba(241, 196, 15, 0.15)' };
+                statusBadge = `<span class="lead-badge" style="background-color: ${style.bg}; color: ${style.color}; border: 1px solid rgba(197, 168, 128, 0.2); font-weight:600;"><i class="fa-solid ${style.icon}" style="margin-right:4px;"></i>${a.status}</span>`;
+
+                // Aksiyon butonları
+                if (a.status === 'Ofis İmzası Bekleniyor') {
+                    actionBtns = `
+                        <button class="btn btn-success btn-sm sign-office-contract-btn" data-contract-id="${a.contractId}" data-member-id="${a.memberId}" style="padding:6px 12px; font-size:0.7rem; background:#2ECC71; border:none; margin-right:4px; color:#fff;">
+                            <i class="fa-solid fa-signature" style="margin-right:4px;"></i>İmzala
+                        </button>
+                    `;
+                }
+
+                actionBtns += `
+                    <button class="btn btn-secondary btn-sm view-assigned-investor-btn" data-contract-id="${a.contractId}" data-member-id="${a.memberId}" style="padding:6px 12px; font-size:0.7rem;">
+                        <i class="fa-solid fa-eye" style="margin-right:4px;"></i>Görüntüle
+                    </button>
+                `;
+
+                tr.innerHTML = `
+                    <td><strong>#${a.contractId}</strong></td>
+                    <td><strong>${a.memberName}</strong><br><span style="font-size:0.7rem; color:var(--text-dark);">${a.memberEmail}</span></td>
+                    <td><strong>${a.title}</strong></td>
+                    <td><span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${a.type}</span></td>
+                    <td><span style="font-size:0.75rem; color:#fff;">${a.assignedByName}</span></td>
+                    <td>${a.assignDate}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div style="display:flex;">
+                            ${actionBtns}
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            // Event Listeners for sign and view buttons
+            if (!tableBody.dataset.listenersAttached) {
+                tableBody.dataset.listenersAttached = 'true';
+                
+                tableBody.addEventListener('click', async (e) => {
+                    const signBtn = e.target.closest('.sign-office-contract-btn');
+                    const viewBtn = e.target.closest('.view-assigned-investor-btn');
+
+                    if (signBtn) {
+                        const contractId = signBtn.getAttribute('data-contract-id');
+                        const memberId = signBtn.getAttribute('data-member-id');
+                        const storedUserName = sessionStorage.getItem('b2bUserName') || 'Acente Yetkilisi';
+                        const signerName = prompt("İmzalayan Acente/Danışman adını giriniz:", storedUserName);
+                        if (!signerName) return;
+
+                        signBtn.disabled = true;
+                        signBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> İmzalanıyor...';
+
+                        try {
+                            const res = await fetch('/api/investor-contracts/office-sign', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ memberId, contractId, signerName })
+                            });
+                            const result = await res.json();
+                            if (result.success) {
+                                alert("Sözleşme başarıyla imzalandı. Yatırımcı imza aşamasına geçildi.");
+                                fetchAndRenderAssignedInvestorContractsAgency();
+                            } else {
+                                alert(result.error || "İmzalama işlemi başarısız.");
+                                signBtn.disabled = false;
+                                signBtn.innerHTML = '<i class="fa-solid fa-signature" style="margin-right:4px;"></i>İmzala';
+                            }
+                        } catch (err) {
+                            console.error(err);
+                            alert("Bağlantı hatası.");
+                            signBtn.disabled = false;
+                            signBtn.innerHTML = '<i class="fa-solid fa-signature" style="margin-right:4px;"></i>İmzala';
+                        }
+                    }
+
+                    if (viewBtn) {
+                        const contractId = viewBtn.getAttribute('data-contract-id');
+                        const memberId = viewBtn.getAttribute('data-member-id');
+                        const currentList = tableBody.assignmentsData || [];
+                        const assignment = currentList.find(a => a.contractId === contractId && a.memberId === memberId);
+                        if (assignment) {
+                            // Recreate a pseudo-contract structure to match expected format
+                            const contract = {
+                                id: assignment.contractId,
+                                title: assignment.title,
+                                type: assignment.type,
+                                content: assignment.content,
+                                status: assignment.status,
+                                date: assignment.date
+                            };
+                            window.showContractDetailsModal(contract, assignment, tableBody.vestaInfo);
+                        }
+                    }
+                });
+            }
+        }
+
+        async function fetchAndRenderContractsAgency() {
+            const officeName = storedAgencyName || 'Altın Ortak Acente';
+            const tableBody = document.getElementById('contractsTableBody');
+            if (!tableBody) return;
+
+            tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+
+            if (contractsFetchController) {
+                contractsFetchController.abort();
+            }
+            contractsFetchController = new AbortController();
+            const { signal } = contractsFetchController;
+
+            try {
+                const response = await fetch(`/api/contracts?officeName=${encodeURIComponent(officeName)}`, { signal });
+                const result = await response.json();
+                if (result.success && result.contracts) {
+                    renderContractsAgency(result.contracts);
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                console.error("Sözleşmeler yüklenirken hata:", error);
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--accent-red);">Sözleşmeler yüklenirken bir hata oluştu.</td></tr>';
+            }
+        }
+
+        function renderContractsAgency(contractsList) {
+            const tableBody = document.getElementById('contractsTableBody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+
+            // Filter out general B2B stock templates
+            let filtered = (contractsList || []).filter(c => !c.id.startsWith('CON-TR-'));
+
+            // Filter by selected tab category
+            if (b2bContractFilter === 'pending') {
+                filtered = filtered.filter(c => c.status === 'Onay Bekliyor');
+            } else if (b2bContractFilter === 'approved') {
+                filtered = filtered.filter(c => c.status === 'Yürürlükte' || c.status === 'Aktif');
+            } else if (b2bContractFilter === 'expired') {
+                filtered = filtered.filter(c => c.status === 'Süresi Geçti');
+            }
+
+            if (filtered.length === 0) {
+                let emptyMsg = 'Ofisinize ait herhangi bir sözleşme bulunmamaktadır.';
+                if (b2bContractFilter === 'pending') emptyMsg = 'Ofisinize ait onay bekleyen B2B sözleşmesi bulunmamaktadır.';
+                else if (b2bContractFilter === 'approved') emptyMsg = 'Ofisinize ait onaylanmış B2B sözleşmesi bulunmamaktadır.';
+                else if (b2bContractFilter === 'expired') emptyMsg = 'Ofisinize ait süresi geçmiş B2B sözleşmesi bulunmamaktadır.';
+                tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-dark); font-style:italic;">${emptyMsg}</td></tr>`;
+                return;
+            }
+
+            tableBody.contractsData = contractsList;
+            const fragment = document.createDocumentFragment();
+
+            filtered.forEach(contract => {
+                const tr = document.createElement('tr');
+                let statusBadge = '';
+                let actionBtnText = 'Görüntüle';
+                
+                if (contract.status === 'Yürürlükte') {
+                    statusBadge = `<span class="lead-badge kurumsal" style="background-color: rgba(46, 204, 113, 0.15); color: #2ECC71; border: 1px solid rgba(46, 204, 113, 0.2); font-weight:600;">Yürürlükte</span>`;
+                } else {
+                    statusBadge = `<span class="lead-badge" style="background-color: rgba(241, 196, 15, 0.15); color: #F1C40F; border: 1px solid rgba(241, 196, 15, 0.2); font-weight:600;">Onay Bekliyor</span>`;
+                    actionBtnText = 'İmzala & Onayla';
+                }
+
+                tr.innerHTML = `
+                    <td><strong>#${contract.id}</strong></td>
+                    <td><strong>${contract.title}</strong></td>
+                    <td><span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.type}</span></td>
+                    <td>${contract.date}</td>
+                    <td>${contract.signDate || '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm view-contract-btn" data-contract-id="${contract.id}" style="padding: 6px 12px; font-size: 0.7rem;">
+                            ${actionBtnText}
+                        </button>
+                    </td>
+                `;
+                fragment.appendChild(tr);
+            });
+
+            tableBody.appendChild(fragment);
+
+            if (!tableBody.dataset.listenerAttached) {
+                tableBody.dataset.listenerAttached = 'true';
+                tableBody.addEventListener('click', (e) => {
+                    const viewBtn = e.target.closest('.view-contract-btn');
+                    if (viewBtn) {
+                        const contractId = viewBtn.getAttribute('data-contract-id');
+                        const currentList = tableBody.contractsData || [];
+                        const contract = currentList.find(c => c.id === contractId);
+                        if (contract) {
+                            showContractDetailsModal(contract);
+                        }
+                    }
+                });
+            }
+        }
     }
 
     // ==========================================
@@ -1618,6 +3119,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             window.location.href = 'corporate.html';
                         }, 800);
                     } else if (email === 'agency@vestaglobal.com' && pass === 'agency2026') {
+                        sessionStorage.setItem('b2bAgencyName', 'Altın Ortak Acente');
+                        sessionStorage.setItem('b2bIsOwner', 'true');
+                        sessionStorage.setItem('b2bUserName', 'Altın Ortak Acente Yetkilisi');
+                        sessionStorage.setItem('b2bUserRole', 'Gold Partner');
                         submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Giriş Başarılı';
                         setTimeout(() => {
                             window.location.href = 'agency.html';
@@ -1633,7 +3138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Access Key login submit
         if (corpKeyLoginForm) {
-            corpKeyLoginForm.addEventListener('submit', (e) => {
+            corpKeyLoginForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
 
                 const key = document.getElementById('loginKey').value.trim();
@@ -1648,24 +3153,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Doğrulanıyor...';
                 submitBtn.disabled = true;
 
-                // Validate B2B Code
-                setTimeout(() => {
-                    if (key === 'VESTA-2026-B2B') {
+                try {
+                    const response = await fetch('/api/b2b/login-key', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ key })
+                    });
+                    const result = await response.json();
+
+                    if (result.success) {
                         submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Kod Doğrulandı';
-                        setTimeout(() => {
-                            window.location.href = 'corporate.html';
-                        }, 800);
-                    } else if (key === 'VESTA-AGENCY-2026') {
-                        submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Kod Doğrulandı';
-                        setTimeout(() => {
-                            window.location.href = 'agency.html';
-                        }, 800);
+                        
+                        if (result.role === 'admin') {
+                            setTimeout(() => {
+                                window.location.href = 'corporate.html';
+                            }, 800);
+                        } else if (result.role === 'agency') {
+                            sessionStorage.setItem('b2bAgencyName', result.officeName);
+                            sessionStorage.setItem('b2bIsOwner', result.isOwner.toString());
+                            sessionStorage.setItem('b2bUserName', result.userName);
+                            sessionStorage.setItem('b2bUserRole', result.userRole);
+                            sessionStorage.setItem('b2bOfficeId', result.officeId || '');
+                            setTimeout(() => {
+                                window.location.href = 'agency.html';
+                            }, 800);
+                        }
                     } else {
-                        alert("Hatalı B2B Erişim Kodu!\n\nTest için:\nAdmin Kodu: VESTA-2026-B2B\nAcente Kodu: VESTA-AGENCY-2026");
+                        alert(result.error || "Hatalı B2B Erişim Kodu!");
                         submitBtn.innerHTML = originalText;
                         submitBtn.disabled = false;
                     }
-                }, 1000);
+                } catch (err) {
+                    console.error("B2B giriş hatası:", err);
+                    alert("Giriş yapılırken sunucu hatası oluştu.");
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
             });
         }
     }
@@ -1768,6 +3293,28 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!tableBody) return;
 
         try {
+            // Fetch member profile details to get assigned office
+            try {
+                const profileRes = await fetch(`/api/members/profile?email=${encodeURIComponent(investorEmail)}`);
+                const profileResult = await profileRes.json();
+                if (profileResult.success && profileResult.member) {
+                    const member = profileResult.member;
+                    const assignedProfEl = document.getElementById('invAssignedProfessional');
+                    const assignedProfSubEl = document.getElementById('invAssignedProfessionalSubDesc');
+                    if (assignedProfEl) {
+                        if (member.assignedOfficeName) {
+                            assignedProfEl.textContent = member.assignedOfficeName;
+                            if (assignedProfSubEl) assignedProfSubEl.textContent = "Atanan Emlak Ofisi";
+                        } else {
+                            assignedProfEl.textContent = "Ahmet Yılmaz";
+                            if (assignedProfSubEl) assignedProfSubEl.textContent = "Vesta Başdanışmanı";
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Profil bilgisi alınamadı:", err);
+            }
+
             const response = await fetch('/api/leads');
             const result = await response.json();
 
@@ -1798,19 +3345,37 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     // Extract budget/price
-                    const budgetStr = details.alimBudget || details.satimPrice || '';
-                    if (budgetStr.includes('15M - 30M')) {
-                        estimatedSum += 22500000;
-                    } else if (budgetStr.includes('5M - 15M')) {
-                        estimatedSum += 10000000;
-                    } else if (budgetStr.includes('30M+')) {
-                        estimatedSum += 45000000;
-                    } else {
-                        // try to parse number
-                        const cleanNum = parseInt(budgetStr.replace(/[^0-9]/g, ''));
-                        if (!isNaN(cleanNum)) {
-                            estimatedSum += cleanNum;
+                    const budgetStr = (details.alimBudget || details.satimPrice || '').toLowerCase().trim();
+                    if (budgetStr) {
+                        let parsedVal = 0;
+                        if (budgetStr.includes('15m - 30m')) {
+                            parsedVal = 22500000;
+                        } else if (budgetStr.includes('5m - 15m')) {
+                            parsedVal = 10000000;
+                        } else if (budgetStr.includes('30m+')) {
+                            parsedVal = 45000000;
+                        } else if (budgetStr.includes('5m-10m')) {
+                            parsedVal = 7500000;
+                        } else if (budgetStr.includes('10m-25m')) {
+                            parsedVal = 17500000;
+                        } else if (budgetStr.includes('25m-50m')) {
+                            parsedVal = 37500000;
+                        } else if (budgetStr.includes('50m-100m')) {
+                            parsedVal = 75000000;
+                        } else if (budgetStr.includes('100m+')) {
+                            parsedVal = 125000000;
+                        } else {
+                            // try to parse a direct number like "24.500.000 ₺"
+                            const cleanNum = parseInt(budgetStr.replace(/[^0-9]/g, ''));
+                            if (!isNaN(cleanNum)) {
+                                if (cleanNum < 10000 && (budgetStr.includes('m') || budgetStr.includes('M'))) {
+                                    parsedVal = cleanNum * 1000000;
+                                } else {
+                                    parsedVal = cleanNum;
+                                }
+                            }
                         }
+                        estimatedSum += parsedVal;
                     }
                 });
 
@@ -1886,8 +3451,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     // Dynamic stage determination
                     let stageText = 'Ön Analiz';
-                    if (index > 0) stageText = 'Fizibilite Raporu';
-                    if (index > 1) stageText = 'Hukuki Kontrol';
+                    if (index === 1) stageText = 'Fizibilite Raporu';
+                    if (index === 2) stageText = 'Hukuki Kontrol';
+                    if (index >= 3) stageText = 'Yatırım Tamamlandı';
 
                     tr.innerHTML = `
                         <td style="padding:16px 24px; font-size:0.85rem; color:#FFFFFF;">${lead.date}</td>
@@ -1915,15 +3481,39 @@ document.addEventListener('DOMContentLoaded', () => {
                     const step5 = document.getElementById('invStep5Icon');
 
                     if (step1 && step2 && step3 && step4 && step5) {
-                        step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
-                        step2.style.backgroundColor = 'var(--primary-color)'; step2.style.color = '#FFFFFF';
-                        step3.style.backgroundColor = 'rgba(197, 168, 128, 0.2)';
-                        step3.style.color = '#C5A880';
-                        step3.style.border = '2px dashed #C5A880';
-                        step4.style.backgroundColor = 'var(--border-color)'; step4.style.color = 'var(--text-secondary)';
-                        step4.style.border = 'none';
-                        step5.style.backgroundColor = 'var(--border-color)'; step5.style.color = 'var(--text-secondary)';
-                        step5.style.border = 'none';
+                        // Reset all to default (inactive)
+                        const steps = [step1, step2, step3, step4, step5];
+                        steps.forEach(step => {
+                            step.style.backgroundColor = 'var(--border-color)';
+                            step.style.color = 'var(--text-secondary)';
+                            step.style.border = 'none';
+                        });
+
+                        const leadsCount = myLeads.length;
+                        
+                        if (leadsCount === 1) {
+                            // Step 1: Active, Step 2: In-Progress
+                            step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
+                            step2.style.backgroundColor = 'rgba(197, 168, 128, 0.2)'; step2.style.color = '#C5A880'; step2.style.border = '2px dashed #C5A880';
+                        } else if (leadsCount === 2) {
+                            // Step 1 & 2: Active, Step 3: In-Progress
+                            step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
+                            step2.style.backgroundColor = 'var(--primary-color)'; step2.style.color = '#FFFFFF';
+                            step3.style.backgroundColor = 'rgba(197, 168, 128, 0.2)'; step3.style.color = '#C5A880'; step3.style.border = '2px dashed #C5A880';
+                        } else if (leadsCount === 3) {
+                            // Step 1, 2 & 3: Active, Step 4: In-Progress
+                            step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
+                            step2.style.backgroundColor = 'var(--primary-color)'; step2.style.color = '#FFFFFF';
+                            step3.style.backgroundColor = 'var(--primary-color)'; step3.style.color = '#FFFFFF';
+                            step4.style.backgroundColor = 'rgba(197, 168, 128, 0.2)'; step4.style.color = '#C5A880'; step4.style.border = '2px dashed #C5A880';
+                        } else {
+                            // Step 1, 2, 3 & 4: Active, Step 5: In-Progress
+                            step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
+                            step2.style.backgroundColor = 'var(--primary-color)'; step2.style.color = '#FFFFFF';
+                            step3.style.backgroundColor = 'var(--primary-color)'; step3.style.color = '#FFFFFF';
+                            step4.style.backgroundColor = 'var(--primary-color)'; step4.style.color = '#FFFFFF';
+                            step5.style.backgroundColor = 'rgba(197, 168, 128, 0.2)'; step5.style.color = '#C5A880'; step5.style.border = '2px dashed #C5A880';
+                        }
                     }
                 }
             }
@@ -2169,6 +3759,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Investor Logout Handler
+    if (btnInvestorLogout) {
+        btnInvestorLogout.addEventListener('click', (e) => {
+            e.preventDefault();
+            sessionStorage.removeItem('investorName');
+            sessionStorage.removeItem('investorEmail');
+            alert("Oturumunuz güvenli bir şekilde kapatılmıştır.");
+            updateInvestorHeader();
+            window.location.href = 'index.html';
+        });
+    }
+
+    // B2B/B2C Global Logout Handler
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            sessionStorage.removeItem('investorName');
+            sessionStorage.removeItem('investorEmail');
+        });
+    }
+
     // ==========================================
     // 15. B2C INVESTOR DASHBOARD TAB SWITCHING
     // ==========================================
@@ -2218,6 +3829,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         dashboardTitle.textContent = "Hukuki Durum";
                         dashboardDesc.textContent = "Hukuk ekibimiz tarafından gerçekleştirilen tapu ve ruhsat incelemeleri (Due Diligence).";
                         break;
+                    case 'contracts':
+                        dashboardTitle.textContent = "Sözleşmelerim";
+                        dashboardDesc.textContent = "Size atanmış resmi sözleşmeler, protokoller ve onaylı belgeler.";
+                        loadInvestorContracts();
+                        break;
                     case 'portfolios':
                         dashboardTitle.textContent = "Size Özel Portföy";
                         dashboardDesc.textContent = "Yatırım kriterlerinize göre eşleştirilen seçkin gayrimenkul önerileri.";
@@ -2229,6 +3845,211 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         };
+
+        // ---- Investor Contracts Tab Loader ----
+        let _vestaInfo = null;
+        async function getVestaInfo() {
+            if (_vestaInfo) return _vestaInfo;
+            try {
+                const r = await fetch('/api/vesta-info');
+                const d = await r.json();
+                if (d.success) _vestaInfo = d.info;
+            } catch (e) { /* ignore */ }
+            return _vestaInfo || {};
+        }
+
+        async function loadInvestorContracts() {
+            const cardsContainer = document.getElementById('investorContractCards');
+            const emptyEl = document.getElementById('investorContractsEmpty');
+            const badgeEl = document.getElementById('investorContractLoadingBadge');
+            if (!cardsContainer) return;
+
+            const email = sessionStorage.getItem('investorEmail');
+            const memberId = sessionStorage.getItem('investorMemberId');
+
+            if (!email && !memberId) {
+                if (emptyEl) emptyEl.style.display = 'block';
+                if (badgeEl) badgeEl.textContent = '0 Sözleşme';
+                return;
+            }
+
+            try {
+                if (badgeEl) badgeEl.textContent = 'Yükleniyor...';
+                const query = memberId ? `memberId=${memberId}` : `email=${encodeURIComponent(email)}`;
+                const [contractsRes, vestaInfo] = await Promise.all([
+                    fetch(`/api/investor-contracts?${query}`),
+                    getVestaInfo()
+                ]);
+                const data = await contractsRes.json();
+
+                // memberId yoksa sessionStorage'a kaydet
+                if (data.success && data.member && !memberId) {
+                    sessionStorage.setItem('investorMemberId', data.member.id);
+                }
+
+                const list = (data.success && data.contracts) ? data.contracts : [];
+                if (badgeEl) badgeEl.textContent = `${list.length} Sözleşme`;
+
+                if (list.length === 0) {
+                    cardsContainer.innerHTML = '';
+                    if (emptyEl) emptyEl.style.display = 'block';
+                    return;
+                }
+
+                if (emptyEl) emptyEl.style.display = 'none';
+                cardsContainer.innerHTML = '';
+
+                const currentMemberId = sessionStorage.getItem('investorMemberId') || data.member?.id;
+
+                list.forEach(assignment => {
+                    // assignment nesnesi hem contract hem de assignment alanlarını içeriyor
+                    const contract = {
+                        id: assignment.contractId || assignment.id,
+                        title: assignment.title,
+                        type: assignment.type,
+                        content: assignment.content,
+                        status: assignment.status,
+                        date: assignment.date
+                    };
+
+                    const statusColorMap = {
+                        'Yürürlükte': { color: '#2ECC71', icon: 'fa-circle-check' },
+                        'Yönetici Onayı Bekleniyor': { color: '#C5A880', icon: 'fa-hourglass-half' },
+                        'Yatırımcı İmzası Bekleniyor': { color: '#F1C40F', icon: 'fa-signature' },
+                        'Ofis İmzası Bekleniyor': { color: '#3498DB', icon: 'fa-building' },
+                        'İptal Edildi': { color: '#E74C3C', icon: 'fa-ban' }
+                    };
+                    const statusInfo = statusColorMap[assignment.status] || { color: '#F1C40F', icon: 'fa-clock' };
+
+                    // Adım göstergesi
+                    const steps = assignment.signatureFlow === 3
+                        ? [
+                            { label: 'Ofis İmzası', done: assignment.officeSigned },
+                            { label: 'Yatırımcı İmzası', done: assignment.investorSigned },
+                            { label: 'CEO Onayı', done: assignment.adminApproved }
+                          ]
+                        : [
+                            { label: 'Yatırımcı İmzası', done: assignment.investorSigned },
+                            { label: 'CEO Onayı', done: assignment.adminApproved }
+                          ];
+
+                    const stepsHTML = steps.map((s, i) => `
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            <div style="width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.6rem; font-weight:700; flex-shrink:0;
+                                background:${s.done ? '#2ECC71' : 'rgba(197,168,128,0.15)'}; color:${s.done ? '#fff' : 'var(--primary-color)'}; border:1.5px solid ${s.done ? '#2ECC71' : 'rgba(197,168,128,0.4)'};">
+                                ${s.done ? '✓' : (i + 1)}
+                            </div>
+                            <span style="font-size:0.65rem; color:${s.done ? '#2ECC71' : 'var(--text-dark)'};">${s.label}</span>
+                            ${i < steps.length - 1 ? '<span style="color:var(--border-color); margin:0 2px;">→</span>' : ''}
+                        </div>`).join('');
+
+                    const card = document.createElement('div');
+                    card.style.cssText = 'background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; transition: border-color 0.3s ease; display: flex; flex-direction: column; gap: 12px;';
+                    card.onmouseenter = () => card.style.borderColor = 'var(--primary-color)';
+                    card.onmouseleave = () => card.style.borderColor = 'var(--border-color)';
+
+                    // İmzala butonu sadece "Yatırımcı İmzası Bekleniyor" durumunda
+                    const canSign = assignment.status === 'Yatırımcı İmzası Bekleniyor';
+
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <span style="background:rgba(197,168,128,0.15); color:var(--primary-color); font-size:0.68rem; font-weight:600; padding:3px 9px; border-radius:20px;">${assignment.type}</span>
+                            <span style="font-size:0.7rem; font-weight:600; color:${statusInfo.color}; display:flex; align-items:center; gap:4px;">
+                                <i class="fa-solid ${statusInfo.icon}" style="font-size:0.6rem;"></i>${assignment.status}
+                            </span>
+                        </div>
+                        <h4 style="font-size:0.88rem; color:#fff; font-weight:700; margin:0; line-height:1.4;">${assignment.title}</h4>
+                        <div style="font-size:0.7rem; color:var(--text-dark);">
+                            Atayan: <strong style="color:var(--primary-color);">${assignment.assignedByOfficeName || assignment.assignedByName || 'Vesta Global'}</strong> · 
+                            ${assignment.signatureFlow}-İmza Akışı · Atandı: ${assignment.assignDate}
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:8px; background:rgba(7,37,23,0.2); border-radius:6px;">
+                            ${stepsHTML}
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                            ${canSign ? `
+                            <button class="btn btn-primary sign-investor-contract-btn"
+                                data-contract-id="${contract.id}"
+                                data-member-id="${currentMemberId}"
+                                style="padding:8px 16px; font-size:0.78rem; flex:1; background: linear-gradient(135deg, #C5A880, #8B6A3E);">
+                                <i class="fa-solid fa-signature" style="margin-right:6px;"></i>İmzala &amp; Onayla
+                            </button>` : ''}
+                            ${assignment.status === 'Yürürlükte' ? `
+                            <button class="btn btn-success" disabled
+                                style="padding:8px 16px; font-size:0.78rem; flex:1; background:#2ECC71; color:#fff; border:none; cursor:default; opacity:1;">
+                                <i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>Sözleşmeniz Onaylandı
+                            </button>` : ''}
+                            <button class="btn btn-secondary view-investor-contract-btn"
+                                style="padding:7px 12px; font-size:0.75rem; flex:1;">
+                                <i class="fa-solid fa-eye" style="margin-right:5px;"></i>Görüntüle
+                            </button>
+                            <button class="btn btn-secondary dl-pdf-btn"
+                                style="padding:7px 10px; font-size:0.75rem;">
+                                <i class="fa-solid fa-file-pdf" style="color:#E74C3C;"></i>
+                            </button>
+                            <button class="btn btn-secondary dl-word-btn"
+                                style="padding:7px 10px; font-size:0.75rem;">
+                                <i class="fa-solid fa-file-word" style="color:#3498DB;"></i>
+                            </button>
+                        </div>
+                    `;
+
+                    // Event: Görüntüle
+                    card.querySelector('.view-investor-contract-btn').addEventListener('click', () => {
+                        window.showContractDetailsModal(contract, assignment, vestaInfo);
+                    });
+
+                    // Event: PDF
+                    card.querySelector('.dl-pdf-btn').addEventListener('click', () => {
+                        window.downloadContractPDF(contract, assignment, vestaInfo);
+                    });
+
+                    // Event: Word
+                    card.querySelector('.dl-word-btn').addEventListener('click', () => {
+                        window.downloadContractWord(contract, assignment, vestaInfo);
+                    });
+
+                    // Event: İmzala
+                    if (canSign) {
+                        card.querySelector('.sign-investor-contract-btn').addEventListener('click', async (e) => {
+                            const btn = e.currentTarget;
+                            if (!confirm(`"${assignment.title}" sözleşmesini imzalayıp onaylıyor musunuz?\n\nİmzaladıktan sonra sözleşme yönetici onayına gönderilecektir.`)) return;
+                            btn.disabled = true;
+                            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> İmzalanıyor...';
+                            try {
+                                const r = await fetch(`/api/investor-contracts/${contract.id}/investor-sign`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ memberId: currentMemberId })
+                                });
+                                const rd = await r.json();
+                                if (rd.success) {
+                                    card.style.borderColor = '#2ECC71';
+                                    btn.style.background = '#2ECC71';
+                                    btn.innerHTML = '<i class="fa-solid fa-check"></i> İmzalandı!';
+                                    setTimeout(() => loadInvestorContracts(), 1800);
+                                } else {
+                                    alert(rd.error || 'İmzalama başarısız.');
+                                    btn.disabled = false;
+                                    btn.innerHTML = '<i class="fa-solid fa-signature"></i> İmzala & Onayla';
+                                }
+                            } catch (err) {
+                                alert('Bağlantı hatası.');
+                                btn.disabled = false;
+                                btn.innerHTML = '<i class="fa-solid fa-signature"></i> İmzala & Onayla';
+                            }
+                        });
+                    }
+
+                    cardsContainer.appendChild(card);
+                });
+
+            } catch (err) {
+                console.error('Yatırımcı sözleşmeleri yüklenirken hata:', err);
+                if (badgeEl) badgeEl.textContent = 'Hata';
+                cardsContainer.innerHTML = '<p style="color:#E74C3C; font-size:0.82rem;">Sözleşmeler yüklenemedi.</p>';
+            }
+        }
 
         // Attach event listeners to nav links and shortcuts
         document.addEventListener('click', (e) => {
@@ -2273,4 +4094,232 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize Header State on Page Load after tab setup
     updateInvestorHeader();
 
+    // ==========================================
+    // YATIRIMCIya SÖZLEŞME ATAMA MODAL MANTIĞI
+    // ==========================================
+    (function initInvestorContractModal() {
+        const modal = document.getElementById('investorContractAssignModal');
+        if (!modal) return;
+
+        let currentMemberId = null;
+        let currentOfficeId = null;
+        let allContracts = [];
+
+        const closeModal = () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            currentMemberId = null;
+            currentOfficeId = null;
+        };
+
+        document.getElementById('closeInvestorContractAssignModalBtn')?.addEventListener('click', closeModal);
+        document.getElementById('closeInvestorContractAssignModalFooterBtn')?.addEventListener('click', closeModal);
+        modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+        // Expose globally so that agency row button click can trigger it
+        window.openInvestorContractAssignModal = async (memberId, memberName, officeId) => {
+            currentMemberId = memberId;
+            currentOfficeId = officeId;
+
+            const subtitleEl = document.getElementById('investorContractAssignSubtitle');
+            if (subtitleEl) {
+                subtitleEl.textContent = `${memberName} adlı yatırımcıya atanan ve atanabilecek sözleşmeler.`;
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            await loadAssignedContracts(memberId);
+            await loadContractDropdown();
+        };
+
+        // Also keep standard admin document event delegation for corporate page
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.open-investor-contract-modal-btn');
+            if (!btn) return;
+
+            const memberId = btn.getAttribute('data-member-id');
+            const memberName = btn.getAttribute('data-member-name');
+            const officeId = btn.getAttribute('data-office-id') || null;
+
+            window.openInvestorContractAssignModal(memberId, memberName, officeId);
+        });
+
+        async function loadAssignedContracts(memberId) {
+            const listEl = document.getElementById('investorAssignedContractsList');
+            listEl.innerHTML = '<p style="color:var(--text-secondary); font-size:0.82rem;">Yükleniyor...</p>';
+
+            try {
+                const res = await fetch(`/api/investor-contracts?memberId=${memberId}`);
+                const data = await res.json();
+
+                if (!data.success || !data.contracts || data.contracts.length === 0) {
+                    listEl.innerHTML = '<p style="color:var(--text-secondary); font-size:0.82rem; font-style:italic;">Henüz atanmış sözleşme yok.</p>';
+                    return;
+                }
+
+                listEl.innerHTML = '';
+                data.contracts.forEach(c => {
+                    const item = document.createElement('div');
+                    item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border:1px solid var(--border-color); border-radius:6px; margin-bottom:8px; background:rgba(7,37,23,0.15);';
+                    item.innerHTML = `
+                        <div>
+                            <strong style="font-size:0.82rem; color:#fff; display:block;">${c.title}</strong>
+                            <span style="font-size:0.72rem; color:var(--primary-color);">${c.type}</span>
+                            <span style="font-size:0.7rem; color:var(--text-dark); margin-left:10px;">Atandı: ${c.assignDate}</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm remove-investor-contract-btn"
+                            data-contract-id="${c.id}"
+                            style="padding:4px 10px; font-size:0.7rem; color:#E74C3C; border-color:rgba(231,76,60,0.3);">
+                            <i class="fa-solid fa-xmark"></i> Kaldır
+                        </button>
+                    `;
+                    listEl.appendChild(item);
+                });
+
+                // Remove buttons
+                listEl.querySelectorAll('.remove-investor-contract-btn').forEach(removeBtn => {
+                    removeBtn.addEventListener('click', async () => {
+                        const contractId = removeBtn.getAttribute('data-contract-id');
+                        removeBtn.disabled = true;
+                        removeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                        try {
+                            const r = await fetch('/api/investor-contracts/unassign', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ memberId: currentMemberId, contractId })
+                            });
+                            const rd = await r.json();
+                            if (rd.success) {
+                                await loadAssignedContracts(currentMemberId);
+                            } else {
+                                alert(rd.error || 'Kaldırma işlemi başarısız.');
+                                removeBtn.disabled = false;
+                                removeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i> Kaldır';
+                            }
+                        } catch (err) {
+                            alert('Bağlantı hatası.');
+                            removeBtn.disabled = false;
+                            removeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i> Kaldır';
+                        }
+                    });
+                });
+
+            } catch (err) {
+                listEl.innerHTML = '<p style="color:#E74C3C; font-size:0.82rem;">Yüklenirken hata oluştu.</p>';
+            }
+        }
+
+        async function loadContractDropdown() {
+            const sel = document.getElementById('investorContractSelectDropdown');
+            if (!sel) return;
+            try {
+                const storedAgencyName = sessionStorage.getItem('b2bAgencyName');
+                const url = storedAgencyName 
+                    ? `/api/contracts?officeName=${encodeURIComponent(storedAgencyName)}` 
+                    : '/api/contracts';
+                const res = await fetch(url);
+                const data = await res.json();
+                allContracts = (data.success && data.contracts) ? data.contracts : [];
+                sel.innerHTML = '<option value="">-- Sözleşme seçiniz --</option>';
+                allContracts.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${c.title} (${c.type})`;
+                    sel.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Sözleşmeler yüklenemedi:', err);
+            }
+        }
+
+        // Assign button
+        document.getElementById('doInvestorContractAssignBtn')?.addEventListener('click', async () => {
+            const sel = document.getElementById('investorContractSelectDropdown');
+            const note = document.getElementById('investorContractAssignNote');
+            const contractId = sel?.value;
+            if (!contractId) {
+                alert('Lütfen bir sözleşme seçiniz.');
+                return;
+            }
+
+            const assignBtn = document.getElementById('doInvestorContractAssignBtn');
+            assignBtn.disabled = true;
+            assignBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Atandı...';
+
+            // Determine who is assigning from sessionStorage
+            const storedAgencyName = sessionStorage.getItem('b2bAgencyName');
+            const storedUserName = sessionStorage.getItem('b2bUserName');
+            const storedOfficeId = sessionStorage.getItem('b2bOfficeId');
+            const isOwner = sessionStorage.getItem('b2bIsOwner') !== 'false';
+
+            let assignedBy = "admin";
+            let assignedByName = "Vesta Global Admin";
+            let officeId = currentOfficeId || storedOfficeId || null;
+
+            if (storedAgencyName) {
+                assignedBy = isOwner ? "office" : "advisor";
+                assignedByName = storedUserName || storedAgencyName;
+            }
+
+            try {
+                const res = await fetch('/api/investor-contracts/assign', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        memberId: currentMemberId, 
+                        contractId, 
+                        note: note?.value || '',
+                        assignedBy,
+                        assignedByName,
+                        officeId
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    if (note) note.value = '';
+                    if (sel) sel.value = '';
+                    await loadAssignedContracts(currentMemberId);
+                } else {
+                    alert(data.error || 'Atama başarısız.');
+                }
+            } finally {
+                assignBtn.disabled = false;
+                assignBtn.innerHTML = '<i class="fa-solid fa-check" style="margin-right: 6px;"></i>Ata';
+            }
+        });
+    })();
+
+    // Contract Sub-tab Filtering Listeners
+    document.addEventListener('click', (e) => {
+        const subTabBtn = e.target.closest('.contract-sub-tabs .sub-tab-btn');
+        if (subTabBtn) {
+            e.preventDefault();
+            
+            // Highlight clicked button
+            const parent = subTabBtn.parentElement;
+            parent.querySelectorAll('.sub-tab-btn').forEach(btn => {
+                btn.className = 'btn btn-secondary sub-tab-btn';
+                btn.style.background = 'transparent';
+                btn.style.border = '1px solid var(--border-color)';
+                btn.style.color = 'var(--text-secondary)';
+            });
+            subTabBtn.className = 'btn btn-primary sub-tab-btn';
+            subTabBtn.style.background = '';
+            subTabBtn.style.border = '';
+            subTabBtn.style.color = '';
+
+            // Update filter state
+            b2bContractFilter = subTabBtn.getAttribute('data-filter');
+
+            // Refresh view
+            if (isCorporatePage) {
+                fetchAndRenderContractsAdmin();
+            } else if (isAgencyPage) {
+                fetchAndRenderContractsAgency();
+            }
+        }
+    });
+
 });
+

@@ -25,14 +25,19 @@
             <span class="logo-main">VESTA GLOBAL</span>
             <span class="logo-sub">ACENTE PORTALI</span>
         </div>
-        <button class="btn btn-primary btn-sm open-agency-submit-btn" style="padding: 8px 16px; font-size: 0.7rem;">Mülk Ekle</button>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button class="btn btn-primary btn-sm open-agency-submit-btn" style="padding: 8px 16px; font-size: 0.7rem;">Mülk Ekle</button>
+            <button class="theme-toggle-icon-btn" id="mobileHeaderThemeToggleBtn" aria-label="Temayı Değiştir" style="background: rgba(197, 168, 128, 0.1); border: 1px solid var(--border-color); color: var(--primary-color); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; padding: 0;">
+                <i class="fa-solid fa-sun" style="font-size: 0.9rem;"></i>
+            </button>
+        </div>
     </header>
 
     <div class="dashboard-layout">
         <!-- Sidebar Navigation -->
         <aside class="dashboard-sidebar" id="dashboardSidebar">
             <div class="sidebar-brand-wrapper">
-                <a href="index.html" class="logo">
+                <a href="#overview" class="logo" id="sidebarLogo">
                     <span class="logo-main">VESTA GLOBAL</span>
                     <span class="logo-sub">ACENTE PORTALI</span>
                 </a>
@@ -51,8 +56,14 @@
                 <a href="#finance" class="sidebar-link" data-tab="finance">
                     <i class="fa-solid fa-wallet"></i> <span>Komisyon Takibi</span>
                 </a>
-                <a href="#" class="sidebar-link" id="themeToggleBtn">
-                    <i class="fa-solid fa-sun"></i> <span>Temayı Değiştir</span>
+                <a href="#assigned-investors" class="sidebar-link" data-tab="assigned-investors">
+                    <i class="fa-solid fa-users-rectangle"></i> <span>Atanan Yatırımcılar</span>
+                </a>
+                <a href="#office-professionals" class="sidebar-link" id="sidebarLinkProfessionals" data-tab="office-professionals">
+                    <i class="fa-solid fa-id-card-clip"></i> <span>Ofis Profesyonelleri</span>
+                </a>
+                <a href="#contracts" class="sidebar-link" data-tab="contracts">
+                    <i class="fa-solid fa-file-signature"></i> <span>Sözleşmeler</span>
                 </a>
                 <a href="investor.html" class="sidebar-link return-investor">
                     <i class="fa-solid fa-user-tie"></i> <span>Bireysel Portala Geç</span>
@@ -69,7 +80,7 @@
                     </div>
                     <div class="user-details">
                         <span class="user-name" id="agencyNameText">Altın Ortak Acente</span>
-                        <span class="user-role"><span class="status-dot" style="background-color: #F1C40F;"></span> Vesta Partner</span>
+                        <span class="user-role" id="agencyRoleText"><span class="status-dot" style="background-color: #F1C40F;"></span> Vesta Partner</span>
                     </div>
                 </div>
             </div>
@@ -83,9 +94,12 @@
                     <h1 class="dashboard-page-title" id="dashboardPageTitle">Acente Genel Bakış</h1>
                     <p class="dashboard-page-subtitle">Vesta Global iş ortağı emlak ofisleri ortak portföy ve komisyon yönetim arayüzü.</p>
                 </div>
-                <div class="header-right">
+                <div class="header-right" style="display: flex; align-items: center; gap: 15px;">
                     <button class="btn btn-primary open-agency-submit-btn">
                         <i class="fa-solid fa-circle-plus"></i> Yeni Mülk Kaydı Yap
+                    </button>
+                    <button class="theme-toggle-icon-btn" id="headerThemeToggleBtn" aria-label="Temayı Değiştir" style="background: rgba(197, 168, 128, 0.1); border: 1px solid var(--border-color); color: var(--primary-color); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; padding: 0;">
+                        <i class="fa-solid fa-sun"></i>
                     </button>
                 </div>
             </header>
@@ -369,6 +383,149 @@
                                 </tr>
                             </tbody>
                         </table>
+                </section>
+ 
+                <!-- SECTION 5: ASSIGNED INVESTORS -->
+                <section class="dashboard-section" id="sec-assigned-investors">
+                    <div class="pipeline-section-header">
+                        <h2 class="section-title">Atanan Yatırımcılar</h2>
+                        <p class="section-desc">Vesta Global tarafından ofisinize yönlendirilen ve ilgilenmeniz atanan kayıtlı yatırımcılar.</p>
+                    </div>
+
+                    <div class="leads-table-container">
+                        <table class="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>Yatırımcı ID</th>
+                                    <th>Ad Soyad</th>
+                                    <th>E-Posta Adresi</th>
+                                    <th>Telefon Numarası</th>
+                                    <th>Sorumlu Danışman</th>
+                                    <th>Son Aktiflik Tarihi</th>
+                                    <th>Danışman Ata</th>
+                                    <th>Sözleşme Ata</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignedInvestorsTableBody">
+                                <!-- Dinamik veri JS ile yüklenecektir -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SECTION 6: OFFICE PROFESSIONALS (OWNER ONLY) -->
+                <section class="dashboard-section" id="sec-office-professionals">
+                    <div class="pipeline-section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+                        <div>
+                            <h2 class="section-title">Ofis Profesyonelleri & Danışmanlar</h2>
+                            <p class="section-desc">Ofisinize kayıtlı çalışanlar, özel B2B giriş kodları ve aktiflik durumları.</p>
+                        </div>
+                        <div style="background: rgba(197, 168, 128, 0.1); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 6px; text-align: right;">
+                            <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Çalışan Limiti</span>
+                            <div style="font-size: 1.1rem; font-weight: 600; color: #FFFFFF;" id="profHeadcountLimitEl">- / -</div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px; margin-top: 20px; flex-wrap: wrap;">
+                        <!-- Add Employee Form -->
+                        <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 25px; border-radius: var(--border-radius);">
+                            <h3 style="font-size: 0.95rem; color: #FFFFFF; text-transform: uppercase; margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Yeni Çalışan Kaydı</h3>
+                            <form id="addEmployeeForm">
+                                <div class="form-group" style="margin-bottom: 15px;">
+                                    <label for="aeEmpName" style="display: block; margin-bottom: 5px; font-size: 0.8rem; font-weight: 500;">Ad Soyad</label>
+                                    <input type="text" id="aeEmpName" name="name" placeholder="Örn: Caner Korkmaz" style="width: 100%;" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 15px;">
+                                    <label for="aeEmpEmail" style="display: block; margin-bottom: 5px; font-size: 0.8rem; font-weight: 500;">E-Posta Adresi</label>
+                                    <input type="email" id="aeEmpEmail" name="email" placeholder="Örn: caner@ortakofis.com" style="width: 100%;" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 20px;">
+                                    <label for="aeEmpRole" style="display: block; margin-bottom: 5px; font-size: 0.8rem; font-weight: 500;">Rolü / Görevi</label>
+                                    <input type="text" id="aeEmpRole" name="role" placeholder="Örn: Kıdemli Yatırım Danışmanı" style="width: 100%;" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block" style="width: 100%; padding: 10px; font-weight: 600;">Profesyonel Ekle & Kod Üret</button>
+                            </form>
+                        </div>
+
+                        <!-- Employees List Table -->
+                        <div class="leads-table-container" style="margin-top: 0;">
+                            <table class="leads-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ad Soyad</th>
+                                        <th>E-Posta Adresi</th>
+                                        <th>Rol / Görev</th>
+                                        <th>Çalışan B2B Kodu</th>
+                                        <th>Son Aktiflik</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="officeEmployeesTableBody">
+                                    <!-- Dynamic employee lines injected by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                </section>
+
+                <!-- SECTION 7: CONTRACTS -->
+                <section class="dashboard-section" id="sec-contracts">
+                    <div class="pipeline-section-header">
+                        <h2 class="section-title">B2B Sözleşmeler & Protokoller</h2>
+                        <p class="section-desc">Vesta Global ile imzaladığınız veya onay bekleyen iş ortaklığı ve yetki sözleşmeleri.</p>
+                    </div>
+
+                    <!-- Sub-tabs for B2B contract filtering -->
+                    <div class="contract-sub-tabs" style="display: flex; gap: 10px; margin: 25px 0 15px 0; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                        <button class="btn btn-primary sub-tab-btn" data-filter="pending" style="padding: 8px 16px; font-size: 0.75rem;">
+                            <i class="fa-solid fa-hourglass-half" style="margin-right: 6px;"></i> Onay Bekleyen Sözleşmeler
+                        </button>
+                        <button class="btn btn-secondary sub-tab-btn" data-filter="approved" style="padding: 8px 16px; font-size: 0.75rem; background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);">
+                            <i class="fa-solid fa-circle-check" style="margin-right: 6px;"></i> Onaylanan Sözleşmeler
+                        </button>
+                        <button class="btn btn-secondary sub-tab-btn" data-filter="expired" style="padding: 8px 16px; font-size: 0.75rem; background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);">
+                            <i class="fa-solid fa-calendar-times" style="margin-right: 6px;"></i> Süresi Geçen Sözleşmeler
+                        </button>
+                    </div>
+
+                    <div class="leads-table-container">
+                        <table class="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>Sözleşme ID</th>
+                                    <th>Sözleşme Başlığı</th>
+                                    <th>Türü</th>
+                                    <th>Tarih</th>
+                                    <th>İmza Tarihi</th>
+                                    <th>Durum</th>
+                                    <th>Aksiyonlar</th>
+                                </tr>
+                            </thead>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ASSIGNED INVESTOR CONTRACTS FOR AGENCY VIEW -->
+                    <div class="pipeline-section-header" style="margin-top: 40px;">
+                        <h2 class="section-title">Yatırımcılara Atanan Sözleşmeler & İmza Durumları</h2>
+                        <p class="section-desc">Ofisiniz veya danışmanlarınız tarafından yatırımcılara atanan sözleşmelerin anlık imza ve CEO onay takibi.</p>
+                    </div>
+                    <div class="leads-table-container">
+                        <table class="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>Sözleşme ID</th>
+                                    <th>Yatırımcı Adı</th>
+                                    <th>Sözleşme Başlığı</th>
+                                    <th>Türü</th>
+                                    <th>Sorumlu Danışman</th>
+                                    <th>Tarih</th>
+                                    <th>Durum</th>
+                                    <th>Aksiyonlar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignedInvestorContractsTableBody">
+                                <!-- Dinamik veri JS ile yüklenecektir -->
+                            </tbody>
+                        </table>
                     </div>
                 </section>
 
@@ -419,6 +576,77 @@
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- INVESTOR CONTRACT ASSIGNMENT MODAL -->
+    <div class="modal-overlay" id="investorContractAssignModal">
+        <div class="modal-card" style="max-width: 640px;">
+            <button class="modal-close" id="closeInvestorContractAssignModalBtn" aria-label="Kapat">&times;</button>
+            <div class="modal-header">
+                <span class="modal-welcome">YATIRIMCIYA SÖZLEŞME ATA</span>
+                <h2 class="modal-title">Sözleşme <span class="highlight">Atama Paneli</span></h2>
+                <p class="modal-subtitle" id="investorContractAssignSubtitle">Seçili yatırımcıya atanacak sözleşmeleri yönetin.</p>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <!-- Atanmış Sözleşmeler Listesi -->
+                <div style="margin-bottom: 20px;">
+                    <h4 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary-color); margin-bottom: 12px;"><i class="fa-solid fa-file-circle-check" style="margin-right: 6px;"></i>Atanmış Sözleşmeler</h4>
+                    <div id="investorAssignedContractsList" style="min-height: 60px;">
+                        <p style="color: var(--text-secondary); font-size: 0.82rem; font-style: italic;">Yükleniyor...</p>
+                    </div>
+                </div>
+                <hr style="border-color: var(--border-color); margin: 20px 0;">
+                <!-- Yeni Sözleşme Atama -->
+                <div>
+                    <h4 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary-color); margin-bottom: 12px;"><i class="fa-solid fa-plus" style="margin-right: 6px;"></i>Yeni Sözleşme Ata</h4>
+                    <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label style="display: block; font-size: 0.78rem; margin-bottom: 6px; color: var(--text-secondary);">Sözleşme Seç</label>
+                            <select id="investorContractSelectDropdown" style="width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: var(--text-primary); font-size: 0.82rem;">
+                                <option value="">-- Sözleşme seçiniz --</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1; min-width: 160px;">
+                            <label style="display: block; font-size: 0.78rem; margin-bottom: 6px; color: var(--text-secondary);">Not (İsteğe Bağlı)</label>
+                            <input type="text" id="investorContractAssignNote" placeholder="Atama notu..." style="width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: var(--text-primary); font-size: 0.82rem; box-sizing: border-box;">
+                        </div>
+                        <button class="btn btn-primary" id="doInvestorContractAssignBtn" style="padding: 9px 18px; font-size: 0.8rem; white-space: nowrap;">
+                            <i class="fa-solid fa-check" style="margin-right: 6px;"></i>Ata
+                        </button>
+                    </div>
+                </div>
+                <!-- Footer -->
+                <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                    <button class="btn btn-secondary" id="closeInvestorContractAssignModalFooterBtn" style="padding: 8px 20px;">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW CONTRACT DETAILS MODAL -->
+    <div class="modal-overlay" id="viewContractModal">
+        <div class="modal-card" style="max-width: 600px;">
+            <button class="modal-close" id="closeViewContractModalBtn" aria-label="Kapat">&times;</button>
+            <div class="modal-header">
+                <span class="modal-welcome" id="vcModalId">-</span>
+                <h2 class="modal-title" id="vcModalTitle">-</h2>
+                <p class="modal-subtitle" id="vcModalSubtitle">-</p>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <div style="background: rgba(197, 168, 128, 0.05); border: 1px solid var(--border-color); padding: 20px; border-radius: 6px; margin-bottom: 20px; max-height: 250px; overflow-y: auto;">
+                    <p id="vcModalContent" style="margin: 0; line-height: 1.6; font-size: 0.85rem; white-space: pre-wrap; color: var(--text-secondary);"></p>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <div>
+                        <span style="font-size: 0.75rem; color: var(--text-dark); display: block;">Sözleşme Durumu</span>
+                        <span id="vcModalStatusBadge" style="font-weight: 600; font-size: 0.85rem;">-</span>
+                    </div>
+                    <div style="display: flex; gap: 10px;" id="vcModalActionsContainer">
+                        <button class="btn btn-secondary" id="closeViewContractBtn" style="padding: 8px 20px;">Kapat</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
