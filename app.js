@@ -2,12 +2,51 @@ document.addEventListener('DOMContentLoaded', () => {
     const isCorporatePage = document.body.classList.contains('dashboard-body');
     const isAgencyPage = document.body.classList.contains('agency-body');
 
+    // Helper function to format price values to Turkish Lira currency format
+    function formatPriceCurrency(value) {
+        if (value === null || value === undefined) return '';
+        const trimmed = String(value).trim();
+        if (!trimmed) return '';
+        
+        // If it contains % symbol, it's a percentage, preserve it
+        if (trimmed.includes('%')) {
+            return trimmed;
+        }
+        
+        // Strip dots, commas, spaces, TL, and ₺
+        const cleanNumber = trimmed.replace(/[\.,\s\u20BA]/g, '').replace(/TL/gi, '');
+        if (cleanNumber && /^\d+$/.test(cleanNumber)) {
+            const num = parseInt(cleanNumber, 10);
+            return `${num.toLocaleString('tr-TR')} ₺`;
+        }
+        return trimmed;
+    }
+
+    // Automatically format prices on blur (capture phase to handle dynamic elements)
+    document.addEventListener('blur', (e) => {
+        if (e.target && (e.target.id === 'paramPrice' || e.target.id === 'propYetBedel' || e.target.id === 'wSatimPrice' || e.target.id === 'asPrice')) {
+            e.target.value = formatPriceCurrency(e.target.value);
+        }
+    }, true);
+
     // AbortControllers for preventing overlapping network requests
     let officesFetchController = null;
     let employeesFetchController = null;
     let assignedInvestorsFetchController = null;
     let contractsFetchController = null;
     let b2bContractFilter = 'pending';
+    let investorContractSortOrder = 'none';
+    let investorContractStatusFilter = 'all';
+    let investorContractsCache = null;
+    let vestaInfoCache = null;
+    let applyInvestorContractsFilterAndRender = null;
+    let applyInvestorContractsFilterAndRenderAgency = null;
+
+    // Optimized client-side caching
+    let officesCache = null;
+    let membersCache = null;
+    let leadsCache = null;
+    let b2bContractsCache = null;
 
     // Early binding for global modals to avoid undefined errors
     window.openInvestorContractAssignModal = () => {
@@ -123,6 +162,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         resetWizard(targetType);
+
+        // Pre-populate fields with logged-in user details if available
+        const nameVal = sessionStorage.getItem('investorName');
+        const emailVal = sessionStorage.getItem('investorEmail');
+        const phoneVal = sessionStorage.getItem('investorPhone');
+
+        const wNameInput = document.getElementById('wName');
+        const wEmailInput = document.getElementById('wEmail');
+        const wPhoneInput = document.getElementById('wPhone');
+
+        if (wNameInput && nameVal) wNameInput.value = nameVal;
+        if (wEmailInput && emailVal) wEmailInput.value = emailVal;
+        if (wPhoneInput && phoneVal) wPhoneInput.value = phoneVal;
     };
 
     const closeModal = () => {
@@ -425,7 +477,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const formData = new FormData(wizardForm);
             const data = {};
             formData.forEach((value, key) => {
-                data[key] = value;
+                if (key === 'satimPrice') {
+                    data[key] = formatPriceCurrency(value);
+                } else {
+                    data[key] = value;
+                }
             });
 
             // Boş veya seçilmeyen alan kontrolü
@@ -526,6 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 goToStep('3'); // Başarı ekranına yönlendir
                 if (sessionStorage.getItem('investorName')) {
                     fetchAndRenderInvestorDashboard();
+                    loadInvestorSales();
                 }
             } else {
                 alert("Talebiniz e-posta ile gönderilirken bir sorun oluştu. Lütfen tekrar deneyiniz.");
@@ -1036,6 +1093,106 @@ document.addEventListener('DOMContentLoaded', () => {
      * contract: temel sözleşme şablonu
      * vestaInfo: Vesta Global firma bilgileri
      */
+    function generatePropertyTableHTML(propertyText, contractId) {
+        if (!propertyText || propertyText === '—') return '—';
+        const cleanVal = (val) => {
+            if (!val) return '';
+            if (val.includes('....')) return '';
+            return val.trim();
+        };
+
+        if (contractId === 'CON-TR-203') {
+            const match1 = propertyText.match(/1\.\s*Taşınmaz Adresi\/Tapu:\s*(.*?)\s*Gösterim Tarihi:\s*(.*)/) || [];
+            const match2 = propertyText.match(/2\.\s*Taşınmaz Adresi\/Tapu:\s*(.*?)\s*Gösterim Tarihi:\s*(.*)/) || [];
+            const match3 = propertyText.match(/3\.\s*Taşınmaz Adresi\/Tapu:\s*(.*?)\s*Gösterim Tarihi:\s*(.*)/) || [];
+            
+            let html = `
+            <table class="meta-table" style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:15px;">
+                <thead>
+                    <tr style="background-color:#F7F4EE; color:#0B3B24; font-weight:700;">
+                        <th style="padding:8px 12px; border:1px solid #E5E5E5; text-align:left; width:10%;">Sıra</th>
+                        <th style="padding:8px 12px; border:1px solid #E5E5E5; text-align:left;">Taşınmaz Adresi / Tapu Bilgisi</th>
+                        <th style="padding:8px 12px; border:1px solid #E5E5E5; text-align:left; width:25%;">Gösterim Tarihi</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+            const val1 = cleanVal(match1[1]);
+            const val2 = cleanVal(match2[1]);
+            const val3 = cleanVal(match3[1]);
+            
+            if (val1) {
+                html += `
+                    <tr>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5; font-weight:bold;">1</td>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5;">${val1}</td>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5;">${cleanVal(match1[2])}</td>
+                    </tr>`;
+            }
+            if (val2) {
+                html += `
+                    <tr>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5; font-weight:bold;">2</td>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5;">${val2}</td>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5;">${cleanVal(match2[2])}</td>
+                    </tr>`;
+            }
+            if (val3) {
+                html += `
+                    <tr>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5; font-weight:bold;">3</td>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5;">${val3}</td>
+                        <td style="padding:8px 12px; border:1px solid #E5E5E5;">${cleanVal(match3[2])}</td>
+                    </tr>`;
+            }
+            if (!val1 && !val2 && !val3) {
+                html += `
+                    <tr>
+                        <td colspan="3" style="padding:15px; text-align:center; color:#999; font-style:italic;">Gösterilen taşınmaz bulunmamaktadır.</td>
+                    </tr>`;
+            }
+            html += `</tbody></table>`;
+            return html;
+        }
+
+        const lines = propertyText.split('\n').map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) return '—';
+
+        const isKeyValue = lines.every(line => line.includes(':'));
+        if (!isKeyValue) {
+            return propertyText.replace(/\n/g, '<br>');
+        }
+
+        const pairs = [];
+        lines.forEach(line => {
+            const parts = line.split(':');
+            if (parts.length >= 2) {
+                pairs.push({
+                    key: parts[0].trim(),
+                    value: cleanVal(parts.slice(1).join(':').trim())
+                });
+            }
+        });
+
+        let html = `<table class="meta-table" style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:15px;">`;
+        for (let i = 0; i < pairs.length; i += 2) {
+            const p1 = pairs[i];
+            const p2 = pairs[i + 1];
+
+            html += `<tr>`;
+            html += `<td class="label" style="font-weight:700; background-color:#F7F4EE; width:20%; color:#0B3B24; padding:8px 12px; border:1px solid #E5E5E5;">${p1.key}</td>`;
+            if (p2) {
+                html += `<td style="padding:8px 12px; border:1px solid #E5E5E5; width:30%;">${p1.value || '—'}</td>`;
+                html += `<td class="label" style="font-weight:700; background-color:#F7F4EE; width:20%; color:#0B3B24; padding:8px 12px; border:1px solid #E5E5E5;">${p2.key}</td>`;
+                html += `<td style="padding:8px 12px; border:1px solid #E5E5E5; width:30%;">${p2.value || '—'}</td>`;
+            } else {
+                html += `<td colspan="3" style="padding:8px 12px; border:1px solid #E5E5E5;">${p1.value || '—'}</td>`;
+            }
+            html += `</tr>`;
+        }
+        html += `</table>`;
+        return html;
+    }
+
     function buildContractDocHTML(assignment, contract, vestaInfo = {}) {
         const v = vestaInfo || {};
         const isThreeStep = assignment && assignment.signatureFlow === 3;
@@ -1066,15 +1223,64 @@ document.addEventListener('DOMContentLoaded', () => {
         const investorName = assignment ? (assignment.investorName || '—') : '—';
         const investorEmail = assignment ? (assignment.investorEmail || '—') : '—';
         const investorPhone = assignment ? (assignment.investorPhone || '—') : '—';
+        const investorIdentity = assignment ? (assignment.investorIdentity || '—') : '—';
+        const investorBirthDate = assignment ? (assignment.investorBirthDate || '—') : '—';
+        const investorAddress = assignment ? (assignment.investorAddress || '—') : '—';
+
+        let contractContent = contract.content || '';
+        const propertyVal = (assignment && assignment.parameters && assignment.parameters.property)
+            || (contract.parameters && contract.parameters.property)
+            || '';
+        const formattedProperty = generatePropertyTableHTML(propertyVal, contract.id);
+        contractContent = contractContent.replace('[Gayrimenkul Detayları]', formattedProperty);
+
+        const priceVal = (assignment && assignment.parameters && assignment.parameters.price)
+            || (contract.parameters && contract.parameters.price)
+            || '....................';
+        const penaltyVal = (assignment && assignment.parameters && assignment.parameters.penalty)
+            || (contract.parameters && contract.parameters.penalty)
+            || '....................';
+        const durationVal = (assignment && assignment.parameters && assignment.parameters.duration)
+            || (contract.parameters && contract.parameters.duration)
+            || '....................';
+        const partiesVal = (assignment && assignment.parameters && assignment.parameters.parties)
+            || (contract.parameters && contract.parameters.parties)
+            || '....................';
+
+        contractContent = contractContent
+            .replace(/\[Sözleşme Bedeli\]/g, priceVal)
+            .replace(/\[Cezai Şartlar\]/g, penaltyVal)
+            .replace(/\[Sözleşme Süresi\]/g, durationVal)
+            .replace(/\[Taraflar\]/g, partiesVal);
+
+        if (assignment) {
+            if (contract.type === 'Kira Sözleşmesi') {
+                contractContent = contractContent
+                    .replace('[Kiraya Veren Adı Soyadı / Firma Unvanı]', investorName)
+                    .replace('[TC/Vergi No]', investorIdentity)
+                    .replace('[Adres]', investorAddress)
+                    .replace('[Telefon]', investorPhone);
+            } else if (contract.type === 'Yetki Belgesi') {
+                contractContent = contractContent
+                    .replace('[Mülk Sahibi Adı Soyadı / Unvanı]', investorName)
+                    .replace('[TC/Vergi No]', investorIdentity)
+                    .replace('[Tebligat Adresi]', investorAddress)
+                    .replace('[Telefon]', investorPhone);
+            }
+        }
+
         partiesHTML += `
             <h3 style="font-size:13px; color:#0B3B24; margin:20px 0 8px 0; text-transform:uppercase; letter-spacing:1px;">
                 ${partyIndex++}. TARAF — YATIRIMCI
             </h3>
             <table class="meta-table" style="margin-bottom:16px;">
                 <tr><td class="label">Ad Soyad</td><td>${investorName}</td>
-                    <td class="label">İmzalama Tarihi</td><td>${assignment ? (assignment.investorSignedDate || '—') : '—'}</td></tr>
+                    <td class="label">T.C. / Pasaport No</td><td>${investorIdentity}</td></tr>
                 <tr><td class="label">E-Posta</td><td>${investorEmail}</td>
                     <td class="label">Telefon</td><td>${investorPhone}</td></tr>
+                <tr><td class="label">Doğum Tarihi</td><td>${investorBirthDate}</td>
+                    <td class="label">İmzalama Tarihi</td><td>${assignment ? (assignment.investorSignedDate || 'İmza Bekleniyor') : '—'}</td></tr>
+                <tr><td class="label">Tebligat Adresi</td><td colspan="3">${investorAddress}</td></tr>
             </table>`;
 
         // TARAF — Vesta Global (her zaman)
@@ -1084,11 +1290,11 @@ document.addEventListener('DOMContentLoaded', () => {
             </h3>
             <table class="meta-table" style="margin-bottom:16px;">
                 <tr><td class="label">Unvan</td><td colspan="3">${v.name || 'VESTA GLOBAL GAYRİMENKUL VE YATIRIM A.Ş.'}</td></tr>
-                <tr><td class="label">Adres</td><td colspan="3">${v.address || 'Esentepe Mah. Büyükdere Cad. No:127 K:5, Şişli / İstanbul'}</td></tr>
-                <tr><td class="label">Telefon</td><td>${v.phone || '+90 212 999 88 77'}</td>
+                <tr><td class="label">Adres</td><td colspan="3">${v.address || 'Alpaslan Mah. Aşık Veysel Blv. No:12, Melikgazi / Kayseri'}</td></tr>
+                <tr><td class="label">Telefon</td><td>${v.phone || '+90 535 044 70 05'}</td>
                     <td class="label">E-Posta</td><td>${v.email || 'info@vestaglobal.com'}</td></tr>
                 <tr><td class="label">Vergi Dairesi</td><td colspan="3">${v.taxId || 'İstanbul V.D. – 1234567890'}</td></tr>
-                <tr><td class="label">Yetkili</td><td>${v.authorizedPerson || 'Ahmet Vesta'}</td>
+                <tr><td class="label">Yetkili</td><td>${v.authorizedPerson || 'Mahmutcan Özyurt'}</td>
                     <td class="label">Görevi</td><td>${v.authorizedTitle || 'Yönetim Kurulu Başkanı & CEO'}</td></tr>
             </table>`;
 
@@ -1187,12 +1393,28 @@ document.addEventListener('DOMContentLoaded', () => {
             </table>
 
             <hr class="section-divider">
+            <h3 style="font-size:13px; color:#0B3B24; text-transform:uppercase; letter-spacing:2px; margin-bottom:16px;">Sözleşme Özel Şartları</h3>
+            <table class="meta-table">
+                <tr>
+                    <td class="label">Taraflar</td><td>${(assignment && assignment.parameters && assignment.parameters.parties) || (contract.parameters && contract.parameters.parties) || '—'}</td>
+                    <td class="label">Bedel / Komisyon</td><td>${(assignment && assignment.parameters && assignment.parameters.price) || (contract.parameters && contract.parameters.price) || '—'}</td>
+                </tr>
+                <tr>
+                    <td class="label">Sözleşme Süresi</td><td>${(assignment && assignment.parameters && assignment.parameters.duration) || (contract.parameters && contract.parameters.duration) || '—'}</td>
+                    <td class="label">Cezai Şartlar / Diğer</td><td>${(assignment && assignment.parameters && assignment.parameters.penalty) || (contract.parameters && contract.parameters.penalty) || '—'}</td>
+                </tr>
+            </table>
+
+            <h3 style="font-size:13px; color:#0B3B24; text-transform:uppercase; letter-spacing:2px; margin-top:20px; margin-bottom:10px;">Gayrimenkul Detayları</h3>
+            ${generatePropertyTableHTML(propertyVal, contract.id)}
+
+            <hr class="section-divider">
             <h3 style="font-size:13px; color:#0B3B24; text-transform:uppercase; letter-spacing:2px; margin-bottom:20px;">TARAFLAR</h3>
             ${partiesHTML}
 
             <hr class="section-divider">
             <h3 style="font-size:13px; color:#0B3B24; text-transform:uppercase; letter-spacing:2px; margin-bottom:16px;">SÖZLEŞME METNİ</h3>
-            <div class="content">${contract.content}</div>
+            <div class="content">${contractContent}</div>
 
             <div class="signatures">
                 ${sigBlocksHTML}
@@ -1706,11 +1928,22 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const fetchAndRenderLeads = async () => {
+            const tableBody = document.getElementById('leadsTableBody');
+            if (tableBody && !leadsCache) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            }
+            if (leadsCache) {
+                renderLeads(leadsCache);
+            }
             try {
                 const response = await fetch('/api/leads');
                 const result = await response.json();
                 if (result.success && result.leads) {
-                    renderLeads(result.leads);
+                    const isChanged = JSON.stringify(leadsCache) !== JSON.stringify(result.leads);
+                    leadsCache = result.leads;
+                    if (isChanged || !document.getElementById('leadsTableBody')?.children.length) {
+                        renderLeads(leadsCache);
+                    }
                 }
             } catch (error) {
                 console.error("Gelen talepler yüklenirken hata oluştu:", error);
@@ -1792,6 +2025,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const data = await res.json();
                         if (data.success) {
                             alert("Yatırımcı ofis ataması başarıyla güncellendi.");
+                            membersCache = null;
                             fetchAndRenderInvestors();
                         } else {
                             alert(data.error || "Atama sırasında bir hata oluştu.");
@@ -1809,16 +2043,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         async function fetchAndRenderInvestors() {
+            const tableBody = document.getElementById('investorsTableBody');
+            if (tableBody && !membersCache) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            }
+            if (membersCache && officesCache) {
+                renderInvestors(membersCache, officesCache);
+            }
             try {
-                // Fetch offices first to populate dropdowns
-                const officesResponse = await fetch('/api/offices');
-                const officesResult = await officesResponse.json();
-                const officesList = (officesResult.success && officesResult.offices) ? officesResult.offices : [];
-
+                if (!officesCache) {
+                    const officesResponse = await fetch('/api/offices');
+                    const officesResult = await officesResponse.json();
+                    officesCache = (officesResult.success && officesResult.offices) ? officesResult.offices : [];
+                }
                 const response = await fetch('/api/members');
                 const result = await response.json();
                 if (result.success && result.members) {
-                    renderInvestors(result.members, officesList);
+                    const isChanged = JSON.stringify(membersCache) !== JSON.stringify(result.members);
+                    membersCache = result.members;
+                    if (isChanged || !document.getElementById('investorsTableBody')?.children.length) {
+                        renderInvestors(membersCache, officesCache);
+                    }
                 }
             } catch (error) {
                 console.error("Kayıtlı yatırımcılar yüklenirken hata oluştu:", error);
@@ -1828,6 +2073,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
         async function fetchAndRenderOffices() {
+            const tableBody = document.getElementById('officesTableBody');
+            if (tableBody && !officesCache) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            }
+            if (officesCache) {
+                renderOffices(officesCache);
+            }
             if (officesFetchController) {
                 officesFetchController.abort();
             }
@@ -1838,7 +2090,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const response = await fetch('/api/offices', { signal });
                 const result = await response.json();
                 if (result.success && result.offices) {
-                    renderOffices(result.offices);
+                    const isChanged = JSON.stringify(officesCache) !== JSON.stringify(result.offices);
+                    officesCache = result.offices;
+                    if (isChanged || !document.getElementById('officesTableBody')?.children.length) {
+                        renderOffices(officesCache);
+                    }
                 }
             } catch (error) {
                 if (error.name === 'AbortError') return;
@@ -2003,6 +2259,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (result.success) {
                         alert(`Yeni emlak ofisi başarıyla kaydedildi!\n\nOfis Adı: ${result.office.name}\nB2B Erişim Kodu: ${result.office.code}`);
                         closeAddOfficeModal();
+                        officesCache = null;
                         fetchAndRenderOffices();
                     } else {
                         alert(result.error || "Ofis kaydedilirken bir hata oluştu.");
@@ -2070,6 +2327,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (result.success) {
                         alert("Emlak ofisi başarıyla güncellendi!");
                         closeEditOfficeModal();
+                        officesCache = null;
                         fetchAndRenderOffices();
                     } else {
                         alert(result.error || "Ofis güncellenirken bir hata oluştu.");
@@ -2167,6 +2425,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (result.success) {
                         alert("Yeni sözleşme başarıyla yüklendi ve yayınlandı!");
                         closeAddContractModal();
+                        b2bContractsCache = null;
                         fetchAndRenderContractsAdmin();
                     } else {
                         alert(result.error || "Sözleşme yüklenirken bir hata oluştu.");
@@ -2182,6 +2441,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         async function fetchAndRenderContractsAdmin() {
+            const tableBody = document.getElementById('contractsTableBody');
+            if (tableBody && !b2bContractsCache) {
+                tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            }
+            if (b2bContractsCache && officesCache) {
+                renderContractsAdmin(b2bContractsCache, officesCache);
+            }
             if (contractsFetchController) {
                 contractsFetchController.abort();
             }
@@ -2189,15 +2455,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const { signal } = contractsFetchController;
 
             try {
-                // Fetch offices list first to pass to renderer
-                const officesRes = await fetch('/api/offices', { signal });
-                const officesData = await officesRes.json();
-                const officesList = (officesData.success && officesData.offices) ? officesData.offices : [];
-
+                if (!officesCache) {
+                    const officesRes = await fetch('/api/offices', { signal });
+                    const officesData = await officesRes.json();
+                    officesCache = (officesData.success && officesData.offices) ? officesData.offices : [];
+                }
                 const response = await fetch('/api/contracts', { signal });
                 const result = await response.json();
                 if (result.success && result.contracts) {
-                    renderContractsAdmin(result.contracts, officesList);
+                    const isChanged = JSON.stringify(b2bContractsCache) !== JSON.stringify(result.contracts);
+                    b2bContractsCache = result.contracts;
+                    if (isChanged || !document.getElementById('contractsTableBody')?.children.length) {
+                        renderContractsAdmin(b2bContractsCache, officesCache);
+                    }
                 }
             } catch (error) {
                 if (error.name === 'AbortError') return;
@@ -2205,83 +2475,308 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+                applyInvestorContractsFilterAndRender = () => {
+            if (investorContractsCache) {
+                renderPendingInvestorContracts(investorContractsCache, vestaInfoCache);
+            }
+        };
+
         async function fetchAndRenderPendingInvestorContracts() {
             const tableBody = document.getElementById('pendingInvestorContractsTableBody');
             if (!tableBody) return;
-            tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            if (!investorContractsCache) {
+                tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            }
             try {
-                const res = await fetch('/api/investor-contracts/pending-approval');
+                const res = await fetch('/api/investor-contracts/all?t=' + Date.now());
                 const data = await res.json();
-                if (data.success && data.pending) {
-                    renderPendingInvestorContracts(data.pending);
+                if (data.success && data.assignments) {
+                    investorContractsCache = data.assignments;
+                    vestaInfoCache = data.vestaInfo;
+                    applyInvestorContractsFilterAndRender();
                 } else {
-                    tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#E74C3C;">Veriler yüklenemedi.</td></tr>';
+                    if (!investorContractsCache) {
+                        tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#E74C3C;">Veriler yüklenemedi.</td></tr>';
+                    }
                 }
             } catch (err) {
-                console.error("Onay bekleyen sözleşmeler yüklenirken hata:", err);
-                tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#E74C3C;">Ağ hatası oluştu.</td></tr>';
+                console.error("Yatırımcı sözleşmeleri yüklenirken hata:", err);
+                if (!investorContractsCache) {
+                    tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#E74C3C;">Ağ hatası oluştu.</td></tr>';
+                }
             }
         }
 
-        function renderPendingInvestorContracts(list) {
+        function renderPendingInvestorContracts(list, vestaInfo) {
             const tableBody = document.getElementById('pendingInvestorContractsTableBody');
             if (!tableBody) return;
             tableBody.innerHTML = '';
 
-            if (list.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-dark); font-style:italic;">Yönetici (CEO) onayı bekleyen aktif imza süreci bulunmamaktadır.</td></tr>';
+            function isApproved(c) {
+                const status = (c.status || '').trim().toLowerCase();
+                return status === 'yürürlükte' || 
+                       status === 'yururlukte' || 
+                       status === 'aktif' || 
+                       status === 'active' || 
+                       status === 'approved' || 
+                       c.adminApproved === true || 
+                       c.adminApproved === 'true';
+            }
+
+            function isExpired(c) {
+                const status = (c.status || '').trim().toLowerCase();
+                
+                if (status === 'süresi geçti' || 
+                    status === 'suresi gecti' || 
+                    status === 'iptal edildi' || 
+                    status === 'iptal' || 
+                    status === 'cancel' || 
+                    status === 'expired') {
+                    return true;
+                }
+                
+                if (!c.assignDate || c.assignDate === '-') return false;
+                const parts = c.assignDate.split('.');
+                if (parts.length !== 3) return false;
+                const day = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10) - 1;
+                const year = parseInt(parts[2], 10);
+                if (isNaN(day) || isNaN(month) || isNaN(year)) return false;
+                
+                const assignDate = new Date(year, month, day);
+                
+                const durationStr = c.parameters && c.parameters.duration ? c.parameters.duration : '';
+                let months = 6;
+                const str = durationStr.toLowerCase();
+                if (str.includes('2 yıl') || str.includes('2 yil')) {
+                    months = 24;
+                } else if (str.includes('1 yıl') || str.includes('1 yil')) {
+                    months = 12;
+                } else if (str.includes('12 ay')) {
+                    months = 12;
+                } else if (str.includes('6 ay')) {
+                    months = 6;
+                } else if (str.includes('3 ay')) {
+                    months = 3;
+                } else {
+                    const t = (c.type || '').toLowerCase();
+                    if (t.includes('gösterme') || t.includes('gosterme')) months = 24;
+                    if (t.includes('kira')) months = 12;
+                    if (t.includes('franchise') || t.includes('ortaklık') || t.includes('ortaklik')) months = 12;
+                    if (t.includes('satış') || t.includes('satis')) months = 3;
+                }
+                
+                const expiryDate = new Date(assignDate);
+                expiryDate.setMonth(expiryDate.getMonth() + months);
+                
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                expiryDate.setHours(0, 0, 0, 0);
+                
+                const isDatePassed = expiryDate < today;
+                
+                return isDatePassed && !isApproved(c);
+            }
+
+            // Display all contracts (flat list) and sort if requested
+            let filtered = [...list];
+            
+            function getContractStatusText(c) {
+                if (isExpired(c)) {
+                    const statusLower = (c.status || '').trim().toLowerCase();
+                    return (statusLower === 'iptal edildi' || statusLower === 'iptal') ? 'İptal Edildi' : 'Süresi Geçti';
+                }
+                if (isApproved(c)) {
+                    return 'Yürürlükte';
+                }
+                return c.status || 'Bilinmiyor';
+            }
+
+            // Dynamically set select value
+            const selectEl = document.getElementById('statusFilterSelect');
+            if (selectEl) {
+                selectEl.value = investorContractStatusFilter;
+            }
+
+            // Filter by status if not 'all'
+            if (investorContractStatusFilter !== 'all') {
+                filtered = filtered.filter(c => {
+                    const statusText = getContractStatusText(c);
+                    if (investorContractStatusFilter === 'pending-approval') {
+                        return statusText === 'Yönetici Onayı Bekliyor' ||
+                               statusText === 'Ofis İmzası Bekleniyor' ||
+                               statusText === 'Yatırımcı İmzası Bekleniyor';
+                    }
+                    if (investorContractStatusFilter === 'ceo-pending') {
+                        return statusText === 'Yönetici Onayı Bekliyor';
+                    }
+                    if (investorContractStatusFilter === 'approved') {
+                        return statusText === 'Yürürlükte';
+                    }
+                    if (investorContractStatusFilter === 'expired') {
+                        return statusText === 'Süresi Geçti' || statusText === 'İptal Edildi';
+                    }
+                    if (investorContractStatusFilter === 'office-pending') {
+                        return statusText === 'Ofis İmzası Bekleniyor';
+                    }
+                    if (investorContractStatusFilter === 'investor-pending') {
+                        return statusText === 'Yatırımcı İmzası Bekleniyor';
+                    }
+                    return true;
+                });
+            }
+
+            if (investorContractSortOrder === 'asc') {
+                filtered.sort((a, b) => getContractStatusText(a).localeCompare(getContractStatusText(b), 'tr'));
+            } else if (investorContractSortOrder === 'desc') {
+                filtered.sort((a, b) => getContractStatusText(b).localeCompare(getContractStatusText(a), 'tr'));
+            }
+
+            // Dynamically update the sorting header icon
+            const sortBtn = document.getElementById('sortInvestorContractsBtn');
+            if (sortBtn) {
+                const icon = sortBtn.querySelector('i');
+                if (icon) {
+                    if (investorContractSortOrder === 'asc') {
+                        icon.className = 'fa-solid fa-sort-up';
+                        icon.style.opacity = '1';
+                    } else if (investorContractSortOrder === 'desc') {
+                        icon.className = 'fa-solid fa-sort-down';
+                        icon.style.opacity = '1';
+                    } else {
+                        icon.className = 'fa-solid fa-sort';
+                        icon.style.opacity = '0.8';
+                    }
+                }
+            }
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-dark); font-style:italic;">Gösterilecek yatırımcı sözleşmesi bulunmamaktadır.</td></tr>`;
                 return;
             }
 
-            list.forEach(c => {
+            filtered.forEach(c => {
                 const tr = document.createElement('tr');
+                
+                // Status badge styling and row class mapping
+                let badgeClass = 'status-badge-pending';
+                let rowClass = 'contract-row-pending';
+                let icon = 'fa-hourglass-half';
+                
+                const statusLower = (c.status || '').trim().toLowerCase();
+                const isApprovedVal = isApproved(c);
+                const isExpiredVal = isExpired(c);
+                let displayText = c.status;
+                
+                if (isExpiredVal) {
+                    badgeClass = 'status-badge-expired';
+                    rowClass = 'contract-row-expired';
+                    icon = 'fa-calendar-times';
+                    displayText = (statusLower === 'iptal edildi' || statusLower === 'iptal') ? 'İptal Edildi' : 'Süresi Geçti';
+                } else if (isApprovedVal) {
+                    badgeClass = 'status-badge-approved';
+                    rowClass = 'contract-row-approved';
+                    icon = 'fa-circle-check';
+                    displayText = 'Yürürlükte';
+                } else if (statusLower === 'yatırımcı imzası bekleniyor' || statusLower === 'yatirimci imzasi bekleniyor') {
+                    icon = 'fa-signature';
+                } else if (statusLower === 'ofis imzası bekleniyor' || statusLower === 'ofis imzasi bekleniyor') {
+                    icon = 'fa-building';
+                }
+                
+                tr.className = rowClass;
+                const badgeHTML = `<span class="${badgeClass}"><i class="fa-solid ${icon}" style="margin-right:4px;"></i>${displayText}</span>`;
+
+                // Actions: if status is CEO pending approval, show "Onayla" button, otherwise show "Görüntüle" button
+                let actionBtnHTML = '';
+                if (c.status === 'Yönetici Onayı Bekleniyor') {
+                    actionBtnHTML = `
+                        <button class="btn btn-primary btn-sm approve-contract-ceo-btn" data-contract-id="${c.contractId}" data-member-id="${c.memberId}" style="padding:6px 12px; font-size:0.72rem; background:linear-gradient(135deg, #2ECC71, #27AE60);">
+                            <i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Onayla
+                        </button>
+                    `;
+                } else {
+                    actionBtnHTML = `
+                        <button class="btn btn-secondary btn-sm view-ceo-investor-contract-btn" data-contract-id="${c.contractId}" data-member-id="${c.memberId}" style="padding:6px 12px; font-size:0.72rem;">
+                            <i class="fa-solid fa-eye" style="margin-right:4px;"></i>Görüntüle
+                        </button>
+                    `;
+                }
+
                 tr.innerHTML = `
                     <td><strong>#${c.contractId}</strong></td>
                     <td><strong>${c.memberName}</strong><br><span style="font-size:0.72rem; color:var(--text-dark);">${c.memberEmail}</span></td>
-                    <td><strong>${c.contractTitle}</strong></td>
-                    <td><span class="lead-badge kurumsal" style="font-size:0.7rem;">${c.contractType}</span></td>
+                    <td><strong>${c.title}</strong></td>
+                    <td><span class="lead-badge kurumsal" style="font-size:0.7rem;">${c.type}</span></td>
                     <td><span style="font-size:0.75rem; font-weight:600; color:var(--primary-color);">${c.signatureFlow}-Aşamalı</span></td>
                     <td><span style="font-size:0.75rem; color:#fff;">${c.assignedByOfficeName || 'Admin / Merkez'}</span></td>
                     <td>${c.assignDate}</td>
-                    <td><span style="font-size:0.72rem; font-weight:600; color:#F1C40F;"><i class="fa-solid fa-hourglass-half" style="margin-right:4px;"></i>CEO Onayı Bekliyor</span></td>
+                    <td>${badgeHTML}</td>
                     <td>
-                        <button class="btn btn-primary btn-sm approve-contract-ceo-btn" data-contract-id="${c.contractId}" data-member-id="${c.memberId}" style="padding:6px 12px; font-size:0.72rem; background:linear-gradient(135deg, #2ECC71, #27AE60);">
-                            <i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Onayla &amp; Yürürlüğe Al
-                        </button>
+                        ${actionBtnHTML}
                     </td>
                 `;
 
-                tr.querySelector('.approve-contract-ceo-btn').addEventListener('click', async (e) => {
-                    const btn = e.currentTarget;
-                    const contractId = btn.getAttribute('data-contract-id');
-                    const memberId = btn.getAttribute('data-member-id');
-                    const ceoName = prompt("Sözleşmeyi onaylayan yönetici/CEO ismi giriniz:", "Vesta Global CEO");
-                    if (!ceoName) return;
+                // Bind approve listener
+                const approveBtn = tr.querySelector('.approve-contract-ceo-btn');
+                if (approveBtn) {
+                    approveBtn.addEventListener('click', async (e) => {
+                        const btn = e.currentTarget;
+                        const contractId = btn.getAttribute('data-contract-id');
+                        const memberId = btn.getAttribute('data-member-id');
+                        const defaultName = (vestaInfo && vestaInfo.authorizedPerson) || "Mahmutcan Özyurt";
+                        const defaultTitle = (vestaInfo && vestaInfo.authorizedTitle) || "Yönetim Kurulu Başkanı & CEO";
+                        const ceoName = prompt("Sözleşmeyi onaylayan yönetici/CEO ismi giriniz:", defaultName);
+                        if (!ceoName) return;
 
-                    btn.disabled = true;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Onaylanıyor...';
+                        btn.disabled = true;
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Onaylanıyor...';
 
-                    try {
-                        const res = await fetch(`/api/investor-contracts/${contractId}/admin-approve`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ memberId, adminName: ceoName, adminTitle: 'CEO / Yönetici' })
-                        });
-                        const data = await res.json();
-                        if (data.success) {
-                            alert("Sözleşme CEO tarafından başarıyla onaylandı ve YÜRÜRLÜĞE GİRDİ!");
-                            fetchAndRenderPendingInvestorContracts();
-                        } else {
-                            alert(data.error || "Onaylama başarısız.");
+                        try {
+                            const res = await fetch(`/api/investor-contracts/${contractId}/admin-approve`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ memberId, adminName: ceoName, adminTitle: defaultTitle })
+                            });
+                            const data = await res.json();
+                            if (data.success) {
+                                alert("Sözleşme CEO tarafından başarıyla onaylandı ve YÜRÜRLÜĞE GİRDİ!");
+                                investorContractsCache = null;
+                                fetchAndRenderPendingInvestorContracts();
+                            } else {
+                                alert(data.error || "Onaylama başarısız.");
+                                btn.disabled = false;
+                                btn.innerHTML = '<i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Onayla';
+                            }
+                        } catch (err) {
+                            alert("Bağlantı hatası oluştu.");
                             btn.disabled = false;
                             btn.innerHTML = '<i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Onayla';
                         }
-                    } catch (err) {
-                        alert("Bağlantı hatası oluştu.");
-                        btn.disabled = false;
-                        btn.innerHTML = '<i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Onayla';
-                    }
-                });
+                    });
+                }
+
+                // Bind view listener
+                const viewBtn = tr.querySelector('.view-ceo-investor-contract-btn');
+                if (viewBtn) {
+                    viewBtn.addEventListener('click', (e) => {
+                        const contractId = e.currentTarget.getAttribute('data-contract-id');
+                        const memberId = e.currentTarget.getAttribute('data-member-id');
+                        const currentList = investorContractsCache || [];
+                        const assignment = currentList.find(a => a.contractId === contractId && a.memberId === memberId);
+                        if (assignment) {
+                            const contract = {
+                                id: assignment.contractId,
+                                title: assignment.title,
+                                type: assignment.type,
+                                content: assignment.content,
+                                status: assignment.status,
+                                date: assignment.date
+                            };
+                            window.showContractDetailsModal(contract, assignment, vestaInfo);
+                        }
+                    });
+                }
 
                 tableBody.appendChild(tr);
             });
@@ -2398,6 +2893,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             const result = await res.json();
                             if (result.success) {
                                 alert("Sözleşme ataması başarıyla güncellendi!");
+                                b2bContractsCache = null;
                                 fetchAndRenderContractsAdmin();
                             } else {
                                 alert(result.error || "Atama yapılırken hata oluştu.");
@@ -2555,7 +3051,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const formData = new FormData(agencySubmitForm);
                 const data = {};
                 formData.forEach((value, key) => {
-                    data[key] = value;
+                    if (key === 'price') {
+                        data[key] = formatPriceCurrency(value);
+                    } else {
+                        data[key] = value;
+                    }
                 });
 
                 const submitBtn = agencySubmitForm.querySelector('button[type="submit"]');
@@ -2814,32 +3314,47 @@ document.addEventListener('DOMContentLoaded', () => {
             fetchAndRenderAssignedInvestorContractsAgency();
         };
 
+                applyInvestorContractsFilterAndRenderAgency = () => {
+            if (investorContractsCache) {
+                const storedAgencyName = sessionStorage.getItem('b2bAgencyName');
+                const storedOfficeId = sessionStorage.getItem('b2bOfficeId');
+                const filtered = investorContractsCache.filter(a => {
+                    const isAssignedByThisOffice = storedOfficeId && a.assignedByOfficeId?.toString() === storedOfficeId.toString();
+                    const isInvestorOfThisOffice = storedOfficeId && a.memberAssignedOfficeId?.toString() === storedOfficeId.toString();
+                    const isAssignedByNameThisOffice = storedAgencyName && a.assignedByOfficeName === storedAgencyName;
+                    const isInvestorByNameThisOffice = storedAgencyName && a.memberAssignedOfficeName === storedAgencyName;
+                    return isAssignedByThisOffice || isInvestorOfThisOffice || isAssignedByNameThisOffice || isInvestorByNameThisOffice;
+                });
+                renderAssignedInvestorContractsAgency(filtered, vestaInfoCache);
+            }
+        };
+
         async function fetchAndRenderAssignedInvestorContractsAgency() {
             const tableBody = document.getElementById('assignedInvestorContractsTableBody');
             if (!tableBody) return;
 
-            tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
-
-            const storedAgencyName = sessionStorage.getItem('b2bAgencyName');
-            const storedOfficeId = sessionStorage.getItem('b2bOfficeId');
+            if (!investorContractsCache) {
+                tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            }
 
             try {
-                const response = await fetch('/api/investor-contracts/all');
+                const response = await fetch('/api/investor-contracts/all?t=' + Date.now());
                 const data = await response.json();
 
                 if (data.success && data.assignments) {
-                    const filtered = data.assignments.filter(a => {
-                        return (storedOfficeId && a.assignedByOfficeId?.toString() === storedOfficeId.toString()) ||
-                               (storedAgencyName && a.assignedByOfficeName === storedAgencyName);
-                    });
-
-                    renderAssignedInvestorContractsAgency(filtered, data.vestaInfo);
+                    investorContractsCache = data.assignments;
+                    vestaInfoCache = data.vestaInfo;
+                    applyInvestorContractsFilterAndRenderAgency();
                 } else {
-                    tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--accent-red);">Sözleşmeler yüklenemedi.</td></tr>';
+                    if (!investorContractsCache) {
+                        tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--accent-red);">Sözleşmeler yüklenemedi.</td></tr>';
+                    }
                 }
             } catch (error) {
                 console.error("Yatırımcı sözleşmeleri yüklenirken hata:", error);
-                tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--accent-red);">Sunucu hatası oluştu.</td></tr>';
+                if (!investorContractsCache) {
+                    tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--accent-red);">Sunucu hatası oluştu.</td></tr>';
+                }
             }
         }
 
@@ -2848,29 +3363,181 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!tableBody) return;
             tableBody.innerHTML = '';
 
-            if (list.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-dark); font-style:italic;">Ofisiniz tarafından atanmış bir yatırımcı sözleşmesi bulunmamaktadır.</td></tr>';
+            function isApproved(c) {
+                const status = (c.status || '').trim().toLowerCase();
+                return status === 'yürürlükte' || 
+                       status === 'yururlukte' || 
+                       status === 'aktif' || 
+                       status === 'active' || 
+                       status === 'approved' || 
+                       c.adminApproved === true || 
+                       c.adminApproved === 'true';
+            }
+
+            function isExpired(c) {
+                const status = (c.status || '').trim().toLowerCase();
+                
+                if (status === 'süresi geçti' || 
+                    status === 'suresi gecti' || 
+                    status === 'iptal edildi' || 
+                    status === 'iptal' || 
+                    status === 'cancel' || 
+                    status === 'expired') {
+                    return true;
+                }
+                
+                if (!c.assignDate || c.assignDate === '-') return false;
+                const parts = c.assignDate.split('.');
+                if (parts.length !== 3) return false;
+                const day = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10) - 1;
+                const year = parseInt(parts[2], 10);
+                if (isNaN(day) || isNaN(month) || isNaN(year)) return false;
+                
+                const assignDate = new Date(year, month, day);
+                
+                const durationStr = c.parameters && c.parameters.duration ? c.parameters.duration : '';
+                let months = 6;
+                const str = durationStr.toLowerCase();
+                if (str.includes('2 yıl') || str.includes('2 yil')) {
+                    months = 24;
+                } else if (str.includes('1 yıl') || str.includes('1 yil')) {
+                    months = 12;
+                } else if (str.includes('12 ay')) {
+                    months = 12;
+                } else if (str.includes('6 ay')) {
+                    months = 6;
+                } else if (str.includes('3 ay')) {
+                    months = 3;
+                } else {
+                    const t = (c.type || '').toLowerCase();
+                    if (t.includes('gösterme') || t.includes('gosterme')) months = 24;
+                    if (t.includes('kira')) months = 12;
+                    if (t.includes('franchise') || t.includes('ortaklık') || t.includes('ortaklik')) months = 12;
+                    if (t.includes('satış') || t.includes('satis')) months = 3;
+                }
+                
+                const expiryDate = new Date(assignDate);
+                expiryDate.setMonth(expiryDate.getMonth() + months);
+                
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                expiryDate.setHours(0, 0, 0, 0);
+                
+                const isDatePassed = expiryDate < today;
+                
+                return isDatePassed && !isApproved(c);
+            }
+
+            // Display all contracts (flat list) and sort if requested
+            let filtered = [...list];
+            
+            function getContractStatusText(c) {
+                if (isExpired(c)) {
+                    const statusLower = (c.status || '').trim().toLowerCase();
+                    return (statusLower === 'iptal edildi' || statusLower === 'iptal') ? 'İptal Edildi' : 'Süresi Geçti';
+                }
+                if (isApproved(c)) {
+                    return 'Yürürlükte';
+                }
+                return c.status || 'Bilinmiyor';
+            }
+
+            // Dynamically set select value
+            const selectElAgency = document.getElementById('statusFilterSelectAgency');
+            if (selectElAgency) {
+                selectElAgency.value = investorContractStatusFilter;
+            }
+
+            // Filter by status if not 'all'
+            if (investorContractStatusFilter !== 'all') {
+                filtered = filtered.filter(c => {
+                    const statusText = getContractStatusText(c);
+                    if (investorContractStatusFilter === 'pending-approval') {
+                        return statusText === 'Yönetici Onayı Bekliyor' ||
+                               statusText === 'Ofis İmzası Bekleniyor' ||
+                               statusText === 'Yatırımcı İmzası Bekleniyor';
+                    }
+                    if (investorContractStatusFilter === 'ceo-pending') {
+                        return statusText === 'Yönetici Onayı Bekliyor';
+                    }
+                    if (investorContractStatusFilter === 'approved') {
+                        return statusText === 'Yürürlükte';
+                    }
+                    if (investorContractStatusFilter === 'expired') {
+                        return statusText === 'Süresi Geçti' || statusText === 'İptal Edildi';
+                    }
+                    if (investorContractStatusFilter === 'office-pending') {
+                        return statusText === 'Ofis İmzası Bekleniyor';
+                    }
+                    if (investorContractStatusFilter === 'investor-pending') {
+                        return statusText === 'Yatırımcı İmzası Bekleniyor';
+                    }
+                    return true;
+                });
+            }
+
+            if (investorContractSortOrder === 'asc') {
+                filtered.sort((a, b) => getContractStatusText(a).localeCompare(getContractStatusText(b), 'tr'));
+            } else if (investorContractSortOrder === 'desc') {
+                filtered.sort((a, b) => getContractStatusText(b).localeCompare(getContractStatusText(a), 'tr'));
+            }
+
+            // Dynamically update the sorting header icon
+            const sortBtnAgency = document.getElementById('sortInvestorContractsBtnAgency');
+            if (sortBtnAgency) {
+                const icon = sortBtnAgency.querySelector('i');
+                if (icon) {
+                    if (investorContractSortOrder === 'asc') {
+                        icon.className = 'fa-solid fa-sort-up';
+                        icon.style.opacity = '1';
+                    } else if (investorContractSortOrder === 'desc') {
+                        icon.className = 'fa-solid fa-sort-down';
+                        icon.style.opacity = '1';
+                    } else {
+                        icon.className = 'fa-solid fa-sort';
+                        icon.style.opacity = '0.8';
+                    }
+                }
+            }
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-dark); font-style:italic;">Ofisiniz tarafından atanmış bir yatırımcı sözleşmesi bulunmamaktadır.</td></tr>`;
                 return;
             }
 
-            tableBody.assignmentsData = list;
+            tableBody.assignmentsData = filtered;
             tableBody.vestaInfo = vestaInfo;
 
-            list.forEach(a => {
+            filtered.forEach(a => {
                 const tr = document.createElement('tr');
                 let statusBadge = '';
                 let actionBtns = '';
+                let rowClass = 'contract-row-pending';
 
-                // Durum rengi ve badge'i
-                const statusColorMap = {
-                    'Yürürlükte': { color: '#2ECC71', icon: 'fa-circle-check', bg: 'rgba(46, 204, 113, 0.15)' },
-                    'Yönetici Onayı Bekleniyor': { color: '#C5A880', icon: 'fa-hourglass-half', bg: 'rgba(197, 168, 128, 0.15)' },
-                    'Yatırımcı İmzası Bekleniyor': { color: '#F1C40F', icon: 'fa-signature', bg: 'rgba(241, 196, 15, 0.15)' },
-                    'Ofis İmzası Bekleniyor': { color: '#3498DB', icon: 'fa-building', bg: 'rgba(52, 152, 219, 0.15)' },
-                    'İptal Edildi': { color: '#E74C3C', icon: 'fa-ban', bg: 'rgba(231, 76, 60, 0.15)' }
-                };
-                const style = statusColorMap[a.status] || { color: '#F1C40F', icon: 'fa-clock', bg: 'rgba(241, 196, 15, 0.15)' };
-                statusBadge = `<span class="lead-badge" style="background-color: ${style.bg}; color: ${style.color}; border: 1px solid rgba(197, 168, 128, 0.2); font-weight:600;"><i class="fa-solid ${style.icon}" style="margin-right:4px;"></i>${a.status}</span>`;
+                const statusLower = (a.status || '').trim().toLowerCase();
+                const isApprovedVal = isApproved(a);
+                const isExpiredVal = isExpired(a);
+
+                if (isExpiredVal) {
+                    const displayText = (statusLower === 'iptal edildi' || statusLower === 'iptal') ? 'İptal Edildi' : 'Süresi Geçti';
+                    statusBadge = `<span class="status-badge-expired"><i class="fa-solid fa-calendar-times"></i>${displayText}</span>`;
+                    rowClass = 'contract-row-expired';
+                } else if (isApprovedVal) {
+                    statusBadge = `<span class="status-badge-approved"><i class="fa-solid fa-circle-check"></i>Yürürlükte</span>`;
+                    rowClass = 'contract-row-approved';
+                } else {
+                    let icon = 'fa-hourglass-half';
+                    if (statusLower === 'yatırımcı imzası bekleniyor' || statusLower === 'yatirimci imzasi bekleniyor') {
+                        icon = 'fa-signature';
+                    } else if (statusLower === 'ofis imzası bekleniyor' || statusLower === 'ofis imzasi bekleniyor') {
+                        icon = 'fa-building';
+                    }
+                    statusBadge = `<span class="status-badge-pending"><i class="fa-solid ${icon}"></i>${a.status}</span>`;
+                    rowClass = 'contract-row-pending';
+                }
+
+                tr.className = rowClass;
 
                 // Aksiyon butonları
                 if (a.status === 'Ofis İmzası Bekleniyor') {
@@ -2931,6 +3598,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             const result = await res.json();
                             if (result.success) {
                                 alert("Sözleşme başarıyla imzalandı. Yatırımcı imza aşamasına geçildi.");
+                                investorContractsCache = null;
                                 fetchAndRenderAssignedInvestorContractsAgency();
                             } else {
                                 alert(result.error || "İmzalama işlemi başarısız.");
@@ -2948,10 +3616,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (viewBtn) {
                         const contractId = viewBtn.getAttribute('data-contract-id');
                         const memberId = viewBtn.getAttribute('data-member-id');
-                        const currentList = tableBody.assignmentsData || [];
+                        const currentList = investorContractsCache || [];
                         const assignment = currentList.find(a => a.contractId === contractId && a.memberId === memberId);
                         if (assignment) {
-                            // Recreate a pseudo-contract structure to match expected format
                             const contract = {
                                 id: assignment.contractId,
                                 title: assignment.title,
@@ -2960,7 +3627,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 status: assignment.status,
                                 date: assignment.date
                             };
-                            window.showContractDetailsModal(contract, assignment, tableBody.vestaInfo);
+                            window.showContractDetailsModal(contract, assignment, vestaInfoCache);
                         }
                     }
                 });
@@ -2972,7 +3639,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const tableBody = document.getElementById('contractsTableBody');
             if (!tableBody) return;
 
-            tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            if (b2bContractsCache) {
+                const filtered = b2bContractsCache.filter(c => c.officeName === officeName || c.officeId === 'all');
+                renderContractsAgency(filtered);
+            } else {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+            }
 
             if (contractsFetchController) {
                 contractsFetchController.abort();
@@ -2984,12 +3656,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const response = await fetch(`/api/contracts?officeName=${encodeURIComponent(officeName)}`, { signal });
                 const result = await response.json();
                 if (result.success && result.contracts) {
-                    renderContractsAgency(result.contracts);
+                    const isChanged = JSON.stringify(b2bContractsCache) !== JSON.stringify(result.contracts);
+                    b2bContractsCache = result.contracts;
+                    if (isChanged || !document.getElementById('contractsTableBody')?.children.length) {
+                        const filtered = result.contracts.filter(c => c.officeName === officeName || c.officeId === 'all');
+                        renderContractsAgency(filtered);
+                    }
                 }
             } catch (error) {
                 if (error.name === 'AbortError') return;
                 console.error("Sözleşmeler yüklenirken hata:", error);
-                tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--accent-red);">Sözleşmeler yüklenirken bir hata oluştu.</td></tr>';
+                if (!b2bContractsCache) {
+                    tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--accent-red);">Sözleşmeler yüklenirken bir hata oluştu.</td></tr>';
+                }
             }
         }
 
@@ -3111,22 +3790,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Doğrulanıyor...';
                 submitBtn.disabled = true;
 
+                // --- Client-side offline veri deposu (backend olmadan da çalışır) ---
+                const OFFLINE_OFFICES = [
+                    { email: 'admin@vestaglobal.com', password: 'vesta2026', role: 'admin' },
+                    { email: 'agency@vestaglobal.com', password: 'agency2026', role: 'agency', id: '1', officeName: 'Altın Ortak Acente', userName: 'Altın Ortak Acente Yetkilisi', userRole: 'Gold Partner', isOwner: true },
+                    { email: 'bodrum@vestapartner.com', password: 'bodrum2026', role: 'agency', id: '2', officeName: 'Bodrum Lüks Emlak', userName: 'Bodrum Lüks Emlak Yetkilisi', userRole: 'Silver Partner', isOwner: true },
+                    { email: 'ege@vestapartner.com', password: 'ege2026', role: 'agency', id: '3', officeName: 'Ege Gayrimenkul Yatırım', userName: 'Ege Gayrimenkul Yatırım Yetkilisi', userRole: 'Bronz Partner', isOwner: true }
+                ];
+
                 // Validate credentials
                 setTimeout(() => {
-                    if (email === 'admin@vestaglobal.com' && pass === 'vesta2026') {
+                    const matched = OFFLINE_OFFICES.find(o => o.email.toLowerCase() === email.toLowerCase() && o.password === pass);
+                    if (matched) {
                         submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Giriş Başarılı';
-                        setTimeout(() => {
-                            window.location.href = 'corporate.html';
-                        }, 800);
-                    } else if (email === 'agency@vestaglobal.com' && pass === 'agency2026') {
-                        sessionStorage.setItem('b2bAgencyName', 'Altın Ortak Acente');
-                        sessionStorage.setItem('b2bIsOwner', 'true');
-                        sessionStorage.setItem('b2bUserName', 'Altın Ortak Acente Yetkilisi');
-                        sessionStorage.setItem('b2bUserRole', 'Gold Partner');
-                        submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Giriş Başarılı';
-                        setTimeout(() => {
-                            window.location.href = 'agency.html';
-                        }, 800);
+                        if (matched.role === 'admin') {
+                            setTimeout(() => { window.location.href = 'corporate.html'; }, 800);
+                        } else {
+                            sessionStorage.setItem('b2bAgencyName', matched.officeName);
+                            sessionStorage.setItem('b2bIsOwner', matched.isOwner.toString());
+                            sessionStorage.setItem('b2bUserName', matched.userName);
+                            sessionStorage.setItem('b2bUserRole', matched.userRole);
+                            sessionStorage.setItem('b2bOfficeId', matched.id);
+                            setTimeout(() => { window.location.href = 'agency.html'; }, 800);
+                        }
                     } else {
                         alert("Hatalı kurumsal e-posta veya şifre!\n\nTest için:\nAdmin E-posta: admin@vestaglobal.com\nAdmin Şifre: vesta2026\n\nAcente E-posta: agency@vestaglobal.com\nAcente Şifre: agency2026");
                         submitBtn.innerHTML = originalText;
@@ -3153,15 +3839,43 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Doğrulanıyor...';
                 submitBtn.disabled = true;
 
+                // --- Client-side offline B2B anahtar veritabanı ---
+                const OFFLINE_B2B_KEYS = [
+                    { key: 'VESTA-2026-B2B', role: 'admin' },
+                    { key: 'VESTA-AGENCY-2026', role: 'agency', id: '1', officeName: 'Altın Ortak Acente', userName: 'Altın Ortak Acente Yetkilisi', userRole: 'Gold Partner', isOwner: true },
+                    { key: 'VESTA-BODRUM-2026', role: 'agency', id: '2', officeName: 'Bodrum Lüks Emlak', userName: 'Bodrum Lüks Emlak Yetkilisi', userRole: 'Silver Partner', isOwner: true },
+                    { key: 'VESTA-EGE-2026', role: 'agency', id: '3', officeName: 'Ege Gayrimenkul Yatırım', userName: 'Ege Gayrimenkul Yatırım Yetkilisi', userRole: 'Bronz Partner', isOwner: true },
+                    { key: 'VESTA-ALTIN-CANER-8811', role: 'agency', id: '1', officeName: 'Altın Ortak Acente', userName: 'Caner Yılmaz', userRole: 'Lüks Konut Uzmanı', isOwner: false },
+                    { key: 'VESTA-ALTIN-ELIF-5522', role: 'agency', id: '1', officeName: 'Altın Ortak Acente', userName: 'Elif Demir', userRole: 'Ticari Gayrimenkul Danışmanı', isOwner: false },
+                    { key: 'VESTA-ALTIN-HAKAN-3344', role: 'agency', id: '1', officeName: 'Altın Ortak Acente', userName: 'Hakan Kaya', userRole: 'Arsa Yatırım Uzmanı', isOwner: false },
+                    { key: 'VESTA-BODRUM-MURAT-4411', role: 'agency', id: '2', officeName: 'Bodrum Lüks Emlak', userName: 'Murat Koç', userRole: 'Bodrum Bölge Danışmanı', isOwner: false },
+                    { key: 'VESTA-BODRUM-ZEYNEP-2233', role: 'agency', id: '2', officeName: 'Bodrum Lüks Emlak', userName: 'Zeynep Arslan', userRole: 'Lüks Portföy Yöneticisi', isOwner: false },
+                    { key: 'VESTA-BODRUM-BURAK-6677', role: 'agency', id: '2', officeName: 'Bodrum Lüks Emlak', userName: 'Burak Çelik', userRole: 'Gayrimenkul Yatırım Danışmanı', isOwner: false },
+                    { key: 'VESTA-EGE-ASLI-1122', role: 'agency', id: '3', officeName: 'Ege Gayrimenkul Yatırım', userName: 'Aslı Tandoğan', userRole: 'Çeşme Bölge Sorumlusu', isOwner: false },
+                    { key: 'VESTA-EGE-GOKHAN-9988', role: 'agency', id: '3', officeName: 'Ege Gayrimenkul Yatırım', userName: 'Gökhan Avcı', userRole: 'Yatırım Finansman Danışmanı', isOwner: false },
+                    { key: 'VESTA-EGE-MERVE-7766', role: 'agency', id: '3', officeName: 'Ege Gayrimenkul Yatırım', userName: 'Merve Bulut', userRole: 'Konut ve Ticari Satış Danışmanı', isOwner: false }
+                ];
+
+                const offlineB2bLogin = (keyVal) => {
+                    const matched = OFFLINE_B2B_KEYS.find(k => k.key.toUpperCase() === keyVal.toUpperCase().trim());
+                    if (!matched) return null;
+                    return { success: true, role: matched.role, officeName: matched.officeName, userName: matched.userName, userRole: matched.userRole, isOwner: matched.isOwner, officeId: matched.id };
+                };
+
                 try {
-                    const response = await fetch('/api/b2b/login-key', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ key })
-                    });
-                    const result = await response.json();
+                    let result;
+                    try {
+                        const response = await fetch('/api/b2b/login-key', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ key })
+                        });
+                        result = await response.json();
+                    } catch (fetchErr) {
+                        // Backend çevrimdışı - client-side doğrulama kullan
+                        console.warn('Backend çevrimdışı, client-side B2B key doğrulaması kullanılıyor.');
+                        result = offlineB2bLogin(key) || { success: false, error: 'Hatalı B2B Erişim Kodu!' };
+                    }
 
                     if (result.success) {
                         submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Kod Doğrulandı';
@@ -3187,7 +3901,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 } catch (err) {
                     console.error("B2B giriş hatası:", err);
-                    alert("Giriş yapılırken sunucu hatası oluştu.");
+                    alert("Giriş yapılırken bir hata oluştu.");
                     submitBtn.innerHTML = originalText;
                     submitBtn.disabled = false;
                 }
@@ -3251,6 +3965,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (investorDashboard) {
                 investorDashboard.style.display = 'block';
                 fetchAndRenderInvestorDashboard();
+                loadInvestorSales();
                 if (window.switchInvestorTab) {
                     window.switchInvestorTab('summary');
                 }
@@ -3299,6 +4014,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const profileResult = await profileRes.json();
                 if (profileResult.success && profileResult.member) {
                     const member = profileResult.member;
+                    if (member.phone) sessionStorage.setItem('investorPhone', member.phone);
+                    if (member.name) sessionStorage.setItem('investorName', member.name);
                     const assignedProfEl = document.getElementById('invAssignedProfessional');
                     const assignedProfSubEl = document.getElementById('invAssignedProfessionalSubDesc');
                     if (assignedProfEl) {
@@ -3522,6 +4239,160 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    async function loadInvestorSales() {
+        const gridContainer = document.getElementById('investorSalesGrid');
+        const emptyEl = document.getElementById('investorSalesEmpty');
+        const badgeEl = document.getElementById('investorSalesLoadingBadge');
+        if (!gridContainer) return;
+
+        const email = sessionStorage.getItem('investorEmail');
+        if (!email) {
+            if (emptyEl) emptyEl.style.display = 'block';
+            if (badgeEl) badgeEl.textContent = '0 Başvuru';
+            return;
+        }
+
+        try {
+            if (badgeEl) badgeEl.textContent = 'Yükleniyor...';
+            gridContainer.innerHTML = '';
+            
+            const response = await fetch('/api/leads');
+            const result = await response.json();
+
+            if (result.success && result.leads) {
+                const mySales = result.leads.filter(lead => {
+                    const details = lead.details || {};
+                    const isEmailMatch = lead.email && lead.email.toLowerCase() === email.toLowerCase();
+                    const isSatim = details.transactionType === 'satim' || (lead.subject && lead.subject.toLowerCase().includes('satim'));
+                    return isEmailMatch && isSatim;
+                });
+
+                if (badgeEl) badgeEl.textContent = `${mySales.length} Başvuru`;
+
+                if (mySales.length === 0) {
+                    if (emptyEl) emptyEl.style.display = 'block';
+                    gridContainer.style.display = 'none';
+                    return;
+                }
+
+                if (emptyEl) emptyEl.style.display = 'none';
+                gridContainer.style.display = 'grid';
+
+                const typeMap = {
+                    konut: 'Konut (Daire/Rezidans)',
+                    villa: 'Lüks Villa / Müstakil Ev',
+                    arsa: 'Arsa / Arazi',
+                    ticari: 'Ticari Mülk (Ofis/Mağaza)',
+                    sanayi: 'Sanayi Tesisi / Fabrika',
+                    otel: 'Turistik Tesis / Otel'
+                };
+                const titleMap = {
+                    kat_mulkiyeti: 'Kat Mülkiyeti',
+                    kat_irtifaki: 'Kat İrtifakı',
+                    mustakil: 'Müstakil Parsel',
+                    hisseli: 'Hisseli Tapu'
+                };
+
+                mySales.forEach((sale, index) => {
+                    const details = sale.details || {};
+                    const card = document.createElement('div');
+                    card.style.background = 'rgba(7, 37, 23, 0.2)';
+                    card.style.border = '1px solid var(--border-color)';
+                    card.style.borderRadius = '8px';
+                    card.style.padding = '20px';
+                    card.style.transition = 'all 0.3s ease';
+                    card.style.display = 'flex';
+                    card.style.flexDirection = 'column';
+                    card.style.justifyContent = 'space-between';
+
+                    // Hover effect dynamically
+                    card.addEventListener('mouseenter', () => {
+                        card.style.borderColor = 'var(--primary-color)';
+                        card.style.boxShadow = '0 4px 15px rgba(39, 174, 96, 0.1)';
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.style.borderColor = 'var(--border-color)';
+                        card.style.boxShadow = 'none';
+                    });
+
+                    const typeText = typeMap[details.satimType] || details.satimType || 'Belirtilmedi';
+                    const titleText = titleMap[details.satimTitle] || details.satimTitle || 'Belirtilmedi';
+                    const cityText = details.satimCity ? (details.satimCity.charAt(0).toUpperCase() + details.satimCity.slice(1)) : '';
+                    const distText = details.satimDistrict ? (details.satimDistrict.charAt(0).toUpperCase() + details.satimDistrict.slice(1)) : '';
+                    const locationText = cityText && distText ? `${cityText} / ${distText}` : (cityText || distText || 'Belirtilmedi');
+                    const priceText = details.satimPrice || 'Belirtilmedi';
+
+                    // Icon selection
+                    let iconClass = 'fa-building';
+                    if (details.satimType === 'villa') iconClass = 'fa-house-chimney';
+                    else if (details.satimType === 'arsa') iconClass = 'fa-tree';
+                    else if (details.satimType === 'ticari') iconClass = 'fa-shop';
+                    else if (details.satimType === 'sanayi') iconClass = 'fa-industry';
+                    else if (details.satimType === 'otel') iconClass = 'fa-hotel';
+
+                    // Stage
+                    let stageText = 'Ön Analiz';
+                    let stageColor = '#C5A880';
+                    if (index === 1) {
+                        stageText = 'Fizibilite Raporu Hazırlanıyor';
+                        stageColor = 'var(--primary-color)';
+                    } else if (index >= 2) {
+                        stageText = 'Aktif Pazarlamada';
+                        stageColor = '#2ECC71';
+                    }
+
+                    card.innerHTML = `
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px;">
+                                <span style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: #FFFFFF;">
+                                    <i class="fa-solid ${iconClass}" style="color: var(--primary-color); font-size: 1rem;"></i>
+                                    ${typeText}
+                                </span>
+                                <span style="font-size: 0.65rem; text-transform: uppercase; background: rgba(197, 168, 128, 0.15); color: #C5A880; padding: 2px 8px; border-radius: 4px; font-weight: 500;">
+                                    ${sale.date.split(' ')[0]}
+                                </span>
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 15px;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>Konum:</span>
+                                    <strong style="color: #FFFFFF;">${locationText}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>Tapu Durumu:</span>
+                                    <strong style="color: #FFFFFF;">${titleText}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>Ada / Parsel:</span>
+                                    <strong style="color: #FFFFFF;">${details.satimAda || '-'} / ${details.satimParsel || '-'}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>Yüzölçümü:</span>
+                                    <strong style="color: #FFFFFF;">${details.satimArea ? `${details.satimArea} m²` : 'Belirtilmedi'}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>Talep Edilen Fiyat:</span>
+                                    <strong style="color: var(--primary-color); font-size: 0.82rem;">${priceText}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.72rem; color: var(--text-secondary);">Durum:</span>
+                            <span style="font-size: 0.72rem; font-weight: 600; color: ${stageColor};">
+                                <i class="fa-solid fa-circle-dot" style="font-size: 0.55rem; margin-right: 4px;"></i>${stageText}
+                            </span>
+                        </div>
+                    `;
+                    gridContainer.appendChild(card);
+                });
+            }
+        } catch (err) {
+            console.error("Satış başvuruları yüklenemedi:", err);
+            if (badgeEl) badgeEl.textContent = 'Hata';
+        }
+    }
+
     // Initialize Header State on Page Load
     updateInvestorHeader();
 
@@ -3633,19 +4504,35 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Giriş Yapılıyor...';
             submitBtn.disabled = true;
 
+            // --- Client-side offline yatırımcı üye veritabanı ---
+            const OFFLINE_MEMBERS = [
+                { id: '1', name: 'Mehmet Can', email: 'investor@vestaglobal.com', password: 'investor2026', phone: '+90 555 444 3322' },
+                { id: '2', name: 'Murat Yılmaz', email: 'murat.investor@gmail.com', password: 'investor2026', phone: '+90 532 999 8877' },
+                { id: '3', name: 'Selin Demir', email: 'selin.investor@gmail.com', password: 'investor2026', phone: '+90 544 888 7766' }
+            ];
+
             try {
-                const response = await fetch('/api/members/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ email, password })
-                });
-                const result = await response.json();
+                let result;
+                try {
+                    const response = await fetch('/api/members/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password })
+                    });
+                    result = await response.json();
+                } catch (fetchErr) {
+                    // Backend çevrimdışı - client-side doğrulama kullan
+                    console.warn('Backend çevrimdışı, client-side üye doğrulaması kullanılıyor.');
+                    const found = OFFLINE_MEMBERS.find(m => m.email.toLowerCase() === email.toLowerCase() && m.password === password);
+                    result = found
+                        ? { success: true, member: { name: found.name, email: found.email, phone: found.phone } }
+                        : { success: false, error: 'Hatalı e-posta veya şifre!' };
+                }
 
                 if (result.success && result.member) {
                     sessionStorage.setItem('investorName', result.member.name);
                     sessionStorage.setItem('investorEmail', result.member.email);
+                    sessionStorage.setItem('investorPhone', result.member.phone || '');
                     updateInvestorHeader();
                     toggleModalEl(loginModal, false);
                     investorLoginForm.reset();
@@ -3655,7 +4542,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch (err) {
                 console.error("Giriş hatası:", err);
-                alert("Giriş yapılırken sunucu hatası oluştu.");
+                alert("Giriş yapılırken bir hata oluştu.");
             } finally {
                 submitBtn.innerHTML = originalText;
                 submitBtn.disabled = false;
@@ -3679,19 +4566,33 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Doğrulanıyor...';
             submitBtn.disabled = true;
 
+            // --- Client-side offline yatırımcı erişim kodu kontrolü ---
+            const OFFLINE_INVESTOR_KEYS = [
+                { key: 'VESTA-INVESTOR-2026', name: 'Mehmet Can', email: 'investor@vestaglobal.com', phone: '+90 555 444 3322' }
+            ];
+
             try {
-                const response = await fetch('/api/members/login-key', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ key })
-                });
-                const result = await response.json();
+                let result;
+                try {
+                    const response = await fetch('/api/members/login-key', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ key })
+                    });
+                    result = await response.json();
+                } catch (fetchErr) {
+                    // Backend çevrimdışı - client-side doğrulama kullan
+                    console.warn('Backend çevrimdışı, client-side investor key doğrulaması kullanılıyor.');
+                    const found = OFFLINE_INVESTOR_KEYS.find(k => k.key.toUpperCase() === key.toUpperCase().trim());
+                    result = found
+                        ? { success: true, member: { name: found.name, email: found.email, phone: found.phone } }
+                        : { success: false, error: 'Hatalı Yatırımcı Erişim Kodu!' };
+                }
 
                 if (result.success && result.member) {
                     sessionStorage.setItem('investorName', result.member.name);
                     sessionStorage.setItem('investorEmail', result.member.email);
+                    sessionStorage.setItem('investorPhone', result.member.phone || '');
                     updateInvestorHeader();
                     toggleModalEl(loginModal, false);
                     investorKeyLoginForm.reset();
@@ -3704,7 +4605,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch (err) {
                 console.error("Giriş hatası:", err);
-                alert("Giriş yapılırken sunucu hatası oluştu.");
+                alert("Giriş yapılırken bir hata oluştu.");
             } finally {
                 submitBtn.innerHTML = originalText;
                 submitBtn.disabled = false;
@@ -3765,6 +4666,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             sessionStorage.removeItem('investorName');
             sessionStorage.removeItem('investorEmail');
+            sessionStorage.removeItem('investorPhone');
             alert("Oturumunuz güvenli bir şekilde kapatılmıştır.");
             updateInvestorHeader();
             window.location.href = 'index.html';
@@ -3777,6 +4679,7 @@ document.addEventListener('DOMContentLoaded', () => {
         logoutBtn.addEventListener('click', () => {
             sessionStorage.removeItem('investorName');
             sessionStorage.removeItem('investorEmail');
+            sessionStorage.removeItem('investorPhone');
         });
     }
 
@@ -3841,6 +4744,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     case 'support':
                         dashboardTitle.textContent = "Uzman Desteği";
                         dashboardDesc.textContent = "Yatırım danışmanınızla canlı iletişim ve yapay zeka destek asistanı.";
+                        break;
+                    case 'sales':
+                        dashboardTitle.textContent = "Satılacak Mülklerim";
+                        dashboardDesc.textContent = "Satış başvurusunda bulunduğunuz mülkleriniz ve bildirdiğiniz detaylar.";
+                        loadInvestorSales();
+                        break;
+                    case 'profile':
+                        dashboardTitle.textContent = "Profil Bilgilerim";
+                        dashboardDesc.textContent = "Gayrimenkul ve yatırım işlemlerinizde kullanılacak resmi ve kişisel profil verileriniz.";
+                        loadInvestorProfile();
                         break;
                 }
             }
@@ -4084,6 +4997,153 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        // ---- Investor Profile Loader & Saver ----
+        async function loadInvestorProfile() {
+            const email = sessionStorage.getItem('investorEmail');
+            if (!email) return;
+            try {
+                const res = await fetch(`/api/members/profile?email=${encodeURIComponent(email)}`);
+                const data = await res.json();
+                if (data.success && data.member) {
+                    const m = data.member;
+                    document.getElementById('profName').value = m.name || '';
+                    document.getElementById('profEmail').value = m.email || '';
+                    document.getElementById('profPhone').value = m.phone || '';
+                    
+                    const p = m.profile || {};
+                    document.getElementById('profIdentity').value = p.identityNumber || '';
+                    document.getElementById('profBirthDate').value = p.birthDate || '';
+                    document.getElementById('profAddress').value = p.address || '';
+                    document.getElementById('profBudget').value = p.budget || '';
+                    document.getElementById('profPurpose').value = p.purpose || '';
+                    document.getElementById('profRegions').value = p.regions || '';
+                    document.getElementById('profTitleType').value = p.titleType || 'individual';
+                    document.getElementById('profPoa').value = p.powerOfAttorney || 'no';
+                    document.getElementById('profBankName').value = p.bankName || '';
+                    document.getElementById('profBankIban').value = p.bankIban || '';
+                    document.getElementById('profTaxOffice').value = p.companyTaxOffice || '';
+                    document.getElementById('profTaxNumber').value = p.companyTaxNumber || '';
+
+                    // Trigger change on titleType to show/hide corporate fields
+                    const titleTypeSelect = document.getElementById('profTitleType');
+                    if (titleTypeSelect) {
+                        titleTypeSelect.dispatchEvent(new Event('change'));
+                    }
+
+                    // Check property types checkboxes
+                    const checkedTypes = p.propertyTypes || [];
+                    const checkboxes = document.querySelectorAll('input[name="profPropType"]');
+                    checkboxes.forEach(cb => {
+                        cb.checked = checkedTypes.includes(cb.value);
+                    });
+                }
+            } catch (err) {
+                console.error('Profil yüklenirken hata:', err);
+            }
+        }
+
+        // Profile Form Setup
+        const profileForm = document.getElementById('investorProfileForm');
+        if (profileForm) {
+            // Title type change listener
+            const titleTypeSelect = document.getElementById('profTitleType');
+            const corporateFields = document.getElementById('profCorporateFields');
+            if (titleTypeSelect && corporateFields) {
+                titleTypeSelect.addEventListener('change', () => {
+                    if (titleTypeSelect.value === 'corporate') {
+                        corporateFields.style.display = 'grid';
+                    } else {
+                        corporateFields.style.display = 'none';
+                    }
+                });
+            }
+
+            profileForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = sessionStorage.getItem('investorEmail');
+                if (!email) return;
+
+                const name = document.getElementById('profName').value;
+                const phone = document.getElementById('profPhone').value;
+                const identityNumber = document.getElementById('profIdentity').value;
+                const birthDate = document.getElementById('profBirthDate').value;
+                const address = document.getElementById('profAddress').value;
+                const budget = document.getElementById('profBudget').value;
+                const purpose = document.getElementById('profPurpose').value;
+                const regions = document.getElementById('profRegions').value;
+                const titleType = document.getElementById('profTitleType').value;
+                const powerOfAttorney = document.getElementById('profPoa').value;
+                const bankName = document.getElementById('profBankName').value;
+                const bankIban = document.getElementById('profBankIban').value;
+                const companyTaxOffice = document.getElementById('profTaxOffice').value;
+                const companyTaxNumber = document.getElementById('profTaxNumber').value;
+
+                // Property types checkboxes
+                const propertyTypes = [];
+                const checkboxes = document.querySelectorAll('input[name="profPropType"]:checked');
+                checkboxes.forEach(cb => {
+                    propertyTypes.push(cb.value);
+                });
+
+                const saveBtn = document.getElementById('saveProfileBtn');
+                const origText = saveBtn.innerHTML;
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Kaydediliyor...';
+
+                try {
+                    const res = await fetch('/api/members/profile/update', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email,
+                            profileData: {
+                                name,
+                                phone,
+                                identityNumber,
+                                birthDate,
+                                address,
+                                budget,
+                                purpose,
+                                regions,
+                                titleType,
+                                powerOfAttorney,
+                                bankName,
+                                bankIban,
+                                companyTaxOffice,
+                                companyTaxNumber,
+                                propertyTypes
+                            }
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        alert('Profil bilgileriniz başarıyla güncellendi!');
+                        // Update sessionStorage name/phone in case they changed
+                        if (data.member) {
+                            if (data.member.name) {
+                                sessionStorage.setItem('investorName', data.member.name);
+                                const nameDisplay = document.getElementById('investorUserNameDisplay');
+                                if (nameDisplay) nameDisplay.textContent = data.member.name;
+                            }
+                            if (data.member.phone) {
+                                sessionStorage.setItem('investorPhone', data.member.phone);
+                            }
+                        }
+                    } else {
+                        alert(data.error || 'Profil güncellenirken bir hata oluştu.');
+                    }
+                } catch (err) {
+                    console.error('Profil güncelleme hatası:', err);
+                    alert('Bir ağ hatası oluştu.');
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = origText;
+                }
+            });
+        }
+
         // Expose switchTab globally
         window.switchInvestorTab = switchTab;
     };
@@ -4104,6 +5164,207 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentMemberId = null;
         let currentOfficeId = null;
         let allContracts = [];
+
+        function parsePropertyText(text) {
+            const result = {};
+            if (!text) return result;
+            const lines = text.split('\n');
+            lines.forEach(line => {
+                const parts = line.split(':');
+                if (parts.length >= 2) {
+                    const key = parts[0].trim();
+                    const value = parts.slice(1).join(':').trim();
+                    result[key] = value;
+                }
+            });
+            return result;
+        }
+
+        function renderPropertyFields(contractId, propertyVal = '') {
+            const container = document.getElementById('paramPropertyFieldsContainer');
+            if (!container) return;
+
+            const clean = (val) => {
+                if (!val) return '';
+                if (val.includes('....')) return '';
+                return val;
+            };
+
+            const parsed = parsePropertyText(propertyVal);
+
+            let html = '';
+            if (contractId === 'CON-TR-201') {
+                html = `
+                    <div style="grid-column: span 2; display: block; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                        <h6 style="font-size:0.75rem; text-transform:uppercase; color:var(--primary-color); margin:0 0 10px 0;">Gayrimenkul Detayları</h6>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">İl / İlçe</label>
+                                <input type="text" id="propSatilIlce" value="${clean(parsed['İl/İlçe'])}" placeholder="Örn: İstanbul / Beşiktaş" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Mahalle / Köy</label>
+                                <input type="text" id="propSatMahalle" value="${clean(parsed['Mahalle/Köy'])}" placeholder="Örn: Levent" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Ada / Parsel</label>
+                                <input type="text" id="propSatAdaParsel" value="${clean(parsed['Ada/Parsel'])}" placeholder="Örn: 123 / 45" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Bağımsız Bölüm No</label>
+                                <input type="text" id="propSatBagimsiz" value="${clean(parsed['Bağımsız Bölüm No'])}" placeholder="Örn: 12" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Kat / Blok</label>
+                                <input type="text" id="propSatKatBlok" value="${clean(parsed['Kat/Blok'])}" placeholder="Örn: 3 / A" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Yüzölçümü (m²)</label>
+                                <input type="text" id="propSatAlan" value="${clean(parsed['Yüzölçümü'])}" placeholder="Örn: 120 m²" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Tapu Niteliği</label>
+                                <input type="text" id="propSatNitelik" value="${clean(parsed['Tapu Niteliği (Mesken/Ofis/Arsa)'] || parsed['Tapu Niteliği'])}" placeholder="Örn: Mesken" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                        </div>
+                    </div>`;
+            } else if (contractId === 'CON-TR-202') {
+                html = `
+                    <div style="grid-column: span 2; display: block; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                        <h6 style="font-size:0.75rem; text-transform:uppercase; color:var(--primary-color); margin:0 0 10px 0;">Gayrimenkul Detayları</h6>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">İl / İlçe</label>
+                                <input type="text" id="propYetIlIlce" value="${clean(parsed['İl/İlçe'])}" placeholder="Örn: İstanbul / Beşiktaş" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Mahalle / Köy</label>
+                                <input type="text" id="propYetMahalle" value="${clean(parsed['Mahalle/Köy'])}" placeholder="Örn: Levent" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Ada / Parsel</label>
+                                <input type="text" id="propYetAdaParsel" value="${clean(parsed['Ada/Parsel'])}" placeholder="Örn: 123 / 45" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Kullanım Alanı</label>
+                                <input type="text" id="propYetAlan" value="${clean(parsed['Net/Brüt Kullanım Alanı'] || parsed['Kullanım Alanı'])}" placeholder="Örn: 120 m²" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Hedeflenen Bedel</label>
+                                <input type="text" id="propYetBedel" value="${clean(parsed['Hedeflenen Satış / Kiralama Bedeli'] || parsed['Hedeflenen Bedel'])}" placeholder="Örn: 25.000.000 TL" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                        </div>
+                    </div>`;
+            } else if (contractId === 'CON-TR-203') {
+                const match1 = propertyVal.match(/1\.\s*Taşınmaz Adresi\/Tapu:\s*(.*?)\s*Gösterim Tarihi:\s*(.*)/) || [];
+                const match2 = propertyVal.match(/2\.\s*Taşınmaz Adresi\/Tapu:\s*(.*?)\s*Gösterim Tarihi:\s*(.*)/) || [];
+                const match3 = propertyVal.match(/3\.\s*Taşınmaz Adresi\/Tapu:\s*(.*?)\s*Gösterim Tarihi:\s*(.*)/) || [];
+
+                html = `
+                    <div style="grid-column: span 2; display: block; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                        <h6 style="font-size:0.75rem; text-transform:uppercase; color:var(--primary-color); margin:0 0 10px 0;">Yer Gösterilen Taşınmazlar</h6>
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 10px;">
+                            <div style="display: flex; gap: 10px;">
+                                <div style="flex: 2;">
+                                    <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">1. Taşınmaz Adresi / Tapu Bilgisi</label>
+                                    <input type="text" id="propYgM1" value="${clean(match1[1])}" placeholder="Örn: Barbaros Bulvarı No:45 Beşiktaş/İstanbul" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Gösterim Tarihi</label>
+                                    <input type="text" id="propYgD1" value="${clean(match1[2])}" placeholder="Örn: 24.06.2026" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <div style="flex: 2;">
+                                    <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">2. Taşınmaz Adresi / Tapu Bilgisi</label>
+                                    <input type="text" id="propYgM2" value="${clean(match2[1])}" placeholder="Örn: Nispetiye Cad. No:12 Beşiktaş/İstanbul" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Gösterim Tarihi</label>
+                                    <input type="text" id="propYgD2" value="${clean(match2[2])}" placeholder="Örn: 24.06.2026" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <div style="flex: 2;">
+                                    <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">3. Taşınmaz Adresi / Tapu Bilgisi</label>
+                                    <input type="text" id="propYgM3" value="${clean(match3[1])}" placeholder="Örn: Levent Büyükdere Cad. No:185 Beşiktaş/İstanbul" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Gösterim Tarihi</label>
+                                    <input type="text" id="propYgD3" value="${clean(match3[2])}" placeholder="Örn: 24.06.2026" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            } else if (contractId === 'CON-TR-204') {
+                html = `
+                    <div style="grid-column: span 2; display: block; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                        <h6 style="font-size:0.75rem; text-transform:uppercase; color:var(--primary-color); margin:0 0 10px 0;">Kiralanan Taşınmaz Bilgileri</h6>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                            <div style="grid-column: span 2;">
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Taşınmazın Adresi</label>
+                                <input type="text" id="propKiraAdres" value="${clean(parsed['Taşınmazın Adresi'])}" placeholder="Örn: Nispetiye Cad. No:12 D:4 Etiler, Beşiktaş / İstanbul" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Nitelik / Cinsi</label>
+                                <input type="text" id="propKiraCinsi" value="${clean(parsed['Nitelik / Cinsi (Konut/Ofis/Dükkan)'] || parsed['Nitelik / Cinsi'])}" placeholder="Örn: Konut" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Tapu Detayları (Ada/Parsel/Daire No)</label>
+                                <input type="text" id="propKiraAdaParselDaire" value="${clean(parsed['Tapu Detayları (Ada/Parsel/Daire No)'] || parsed['Tapu Detayları'])}" placeholder="Örn: 123 / 45 / Daire 4" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                        </div>
+                    </div>`;
+            } else if (contractId === 'CON-TR-205') {
+                const match = propertyVal.match(/Franchisee'nin yetkilendirildiği özel faaliyet alanı (.*?) sınırlarıdır\./) || [];
+                html = `
+                    <div style="grid-column: span 2; display: block; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                        <h6 style="font-size:0.75rem; text-transform:uppercase; color:var(--primary-color); margin:0 0 10px 0;">Acentelik Bölge Detayları</h6>
+                        <div>
+                            <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Özel Yetkili Faaliyet Bölgesi</label>
+                            <input type="text" id="propFranAlan" value="${clean(match[1] || parsed['Franchisee\'nin yetkilendirildiği özel faaliyet alanı'])}" placeholder="Örn: Kadıköy / İstanbul" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                        </div>
+                    </div>`;
+            } else if (contractId === 'CON-TR-206') {
+                html = `
+                    <div style="grid-column: span 2; display: block; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                        <h6 style="font-size:0.75rem; text-transform:uppercase; color:var(--primary-color); margin:0 0 10px 0;">İnşaat Yapılacak Taşınmaz Tapu Detayları</h6>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">İl / İlçe</label>
+                                <input type="text" id="propKatIlIlce" value="${clean(parsed['İl/İlçe'])}" placeholder="Örn: Ankara / Çankaya" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Mahalle / Köy</label>
+                                <input type="text" id="propKatMahalle" value="${clean(parsed['Mahalle/Köy'])}" placeholder="Örn: Ümitköy" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Ada / Parsel</label>
+                                <input type="text" id="propKatAdaParsel" value="${clean(parsed['Ada/Parsel'])}" placeholder="Örn: 987 / 12" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Mevcut Alan</label>
+                                <input type="text" id="propKatAlan" value="${clean(parsed['Mevcut Alan'])}" placeholder="Örn: 1500 m²" style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">İmar Durumu</label>
+                                <input type="text" id="propKatImar" value="${clean(parsed['İmar Durumu'])}" placeholder="Örn: Konut / Ticari imarlı inşaat arazisi." style="width:100%; padding:6px 8px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.75rem;">
+                            </div>
+                        </div>
+                    </div>`;
+            } else {
+                html = `
+                    <div style="grid-column: span 2; display: block; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px;">
+                        <h6 style="font-size:0.75rem; text-transform:uppercase; color:var(--primary-color); margin:0 0 10px 0;">Gayrimenkul / Bölge Detayları</h6>
+                        <div>
+                            <label style="display:block; font-size:0.68rem; margin-bottom:4px; color:var(--text-secondary);">Açıklama veya Detaylar</label>
+                            <textarea id="propGenericDesc" placeholder="Gayrimenkul bilgileri veya bölge sınırları..." style="width:100%; padding:8px 10px; border-radius:4px; border:1px solid var(--border-color); background:var(--card-bg); color:#fff; font-size:0.78rem; height:70px; resize:vertical; box-sizing:border-box; font-family:inherit;">${propertyVal}</textarea>
+                        </div>
+                    </div>`;
+            }
+
+            container.innerHTML = html;
+        }
 
         const closeModal = () => {
             modal.classList.remove('active');
@@ -4228,6 +5489,40 @@ document.addEventListener('DOMContentLoaded', () => {
                     opt.textContent = `${c.title} (${c.type})`;
                     sel.appendChild(opt);
                 });
+
+                // Attach change listener to pre-fill parameters dynamically
+                if (!sel.dataset.changeBound) {
+                    sel.dataset.changeBound = 'true';
+                    sel.addEventListener('change', () => {
+                        const contractId = sel.value;
+                        const container = document.getElementById('investorContractParamsContainer');
+                        if (!container) return;
+
+                        if (!contractId) {
+                            container.style.display = 'none';
+                            const fieldsContainer = document.getElementById('paramPropertyFieldsContainer');
+                            if (fieldsContainer) fieldsContainer.innerHTML = '';
+                            return;
+                        }
+
+                        const contract = allContracts.find(c => c.id === contractId);
+                        if (contract && contract.parameters) {
+                            container.style.display = 'block';
+                            document.getElementById('paramParties').value = contract.parameters.parties || '';
+                            document.getElementById('paramPrice').value = contract.parameters.price || '';
+                            document.getElementById('paramDuration').value = contract.parameters.duration || '';
+                            document.getElementById('paramPenalty').value = contract.parameters.penalty || '';
+                            renderPropertyFields(contractId, contract.parameters.property || '');
+                        } else {
+                            container.style.display = 'block';
+                            document.getElementById('paramParties').value = '';
+                            document.getElementById('paramPrice').value = '';
+                            document.getElementById('paramDuration').value = '';
+                            document.getElementById('paramPenalty').value = '';
+                            renderPropertyFields(contractId, '');
+                        }
+                    });
+                }
             } catch (err) {
                 console.error('Sözleşmeler yüklenemedi:', err);
             }
@@ -4262,6 +5557,57 @@ document.addEventListener('DOMContentLoaded', () => {
                 assignedByName = storedUserName || storedAgencyName;
             }
 
+            // Gather custom parameters
+            const parties = document.getElementById('paramParties')?.value || '';
+            const price = formatPriceCurrency(document.getElementById('paramPrice')?.value || '');
+            const duration = document.getElementById('paramDuration')?.value || '';
+            const penalty = document.getElementById('paramPenalty')?.value || '';
+            
+            let property = '';
+            if (contractId === 'CON-TR-201') {
+                const ilIlce = document.getElementById('propSatilIlce')?.value || '.................... / ....................';
+                const mahalle = document.getElementById('propSatMahalle')?.value || '....................';
+                const adaParsel = document.getElementById('propSatAdaParsel')?.value || '.................... / ....................';
+                const bagimsiz = document.getElementById('propSatBagimsiz')?.value || '....................';
+                const katBlok = document.getElementById('propSatKatBlok')?.value || '.................... / ....................';
+                const alan = document.getElementById('propSatAlan')?.value || '.................... m²';
+                const nitelik = document.getElementById('propSatNitelik')?.value || '....................';
+                property = `İl/İlçe: ${ilIlce}\nMahalle/Köy: ${mahalle}\nAda/Parsel: ${adaParsel}\nBağımsız Bölüm No: ${bagimsiz}\nKat/Blok: ${katBlok}\nYüzölçümü: ${alan}\nTapu Niteliği (Mesken/Ofis/Arsa): ${nitelik}`;
+            } else if (contractId === 'CON-TR-202') {
+                const ilIlce = document.getElementById('propYetIlIlce')?.value || '.................... / ....................';
+                const mahalle = document.getElementById('propYetMahalle')?.value || '....................';
+                const adaParsel = document.getElementById('propYetAdaParsel')?.value || '.................... / ....................';
+                const alan = document.getElementById('propYetAlan')?.value || '.................... m²';
+                const bedelInput = document.getElementById('propYetBedel')?.value;
+                const bedel = bedelInput ? formatPriceCurrency(bedelInput) : '.................... TL';
+                property = `İl/İlçe: ${ilIlce}\nMahalle/Köy: ${mahalle}\nAda/Parsel: ${adaParsel}\nNet/Brüt Kullanım Alanı: ${alan}\nHedeflenen Satış / Kiralama Bedeli: ${bedel}`;
+            } else if (contractId === 'CON-TR-203') {
+                const m1 = document.getElementById('propYgM1')?.value || '................................................................';
+                const d1 = document.getElementById('propYgD1')?.value || '....................';
+                const m2 = document.getElementById('propYgM2')?.value || '................................................................';
+                const d2 = document.getElementById('propYgD2')?.value || '....................';
+                const m3 = document.getElementById('propYgM3')?.value || '................................................................';
+                const d3 = document.getElementById('propYgD3')?.value || '....................';
+                property = `1. Taşınmaz Adresi/Tapu: ${m1} Gösterim Tarihi: ${d1}\n2. Taşınmaz Adresi/Tapu: ${m2} Gösterim Tarihi: ${d2}\n3. Taşınmaz Adresi/Tapu: ${m3} Gösterim Tarihi: ${d3}`;
+            } else if (contractId === 'CON-TR-204') {
+                const adres = document.getElementById('propKiraAdres')?.value || '........................................................................................';
+                const cinsi = document.getElementById('propKiraCinsi')?.value || '....................';
+                const adaParselDaire = document.getElementById('propKiraAdaParselDaire')?.value || '.................... / .................... / ....................';
+                property = `Taşınmazın Adresi: ${adres}\nNitelik / Cinsi (Konut/Ofis/Dükkan): ${cinsi}\nTapu Detayları (Ada/Parsel/Daire No): ${adaParselDaire}`;
+            } else if (contractId === 'CON-TR-205') {
+                const alan = document.getElementById('propFranAlan')?.value || '....................';
+                property = `Franchisee'nin yetkilendirildiği özel faaliyet alanı ${alan} sınırlarıdır.`;
+            } else if (contractId === 'CON-TR-206') {
+                const ilIlce = document.getElementById('propKatIlIlce')?.value || '.................... / ....................';
+                const mahalle = document.getElementById('propKatMahalle')?.value || '....................';
+                const adaParsel = document.getElementById('propKatAdaParsel')?.value || '.................... / ....................';
+                const alan = document.getElementById('propKatAlan')?.value || '.................... m²';
+                const imar = document.getElementById('propKatImar')?.value || 'Konut / Ticari imarlı inşaat arazisi.';
+                property = `İl/İlçe: ${ilIlce}\nMahalle/Köy: ${mahalle}\nAda/Parsel: ${adaParsel}\nMevcut Alan: ${alan}\nİmar Durumu: ${imar}`;
+            } else {
+                property = document.getElementById('propGenericDesc')?.value || '';
+            }
+
             try {
                 const res = await fetch('/api/investor-contracts/assign', {
                     method: 'POST',
@@ -4272,13 +5618,30 @@ document.addEventListener('DOMContentLoaded', () => {
                         note: note?.value || '',
                         assignedBy,
                         assignedByName,
-                        officeId
+                        officeId,
+                        parameters: { parties, price, duration, penalty, property }
                     })
                 });
                 const data = await res.json();
                 if (data.success) {
                     if (note) note.value = '';
                     if (sel) sel.value = '';
+                    
+                    // Reset parameters fields
+                    const partiesInput = document.getElementById('paramParties');
+                    const priceInput = document.getElementById('paramPrice');
+                    const durationInput = document.getElementById('paramDuration');
+                    const penaltyInput = document.getElementById('paramPenalty');
+                    const fieldsContainer = document.getElementById('paramPropertyFieldsContainer');
+                    const container = document.getElementById('investorContractParamsContainer');
+                    
+                    if (partiesInput) partiesInput.value = '';
+                    if (priceInput) priceInput.value = '';
+                    if (durationInput) durationInput.value = '';
+                    if (penaltyInput) penaltyInput.value = '';
+                    if (fieldsContainer) fieldsContainer.innerHTML = '';
+                    if (container) container.style.display = 'none';
+
                     await loadAssignedContracts(currentMemberId);
                 } else {
                     alert(data.error || 'Atama başarısız.');
@@ -4317,6 +5680,52 @@ document.addEventListener('DOMContentLoaded', () => {
                 fetchAndRenderContractsAdmin();
             } else if (isAgencyPage) {
                 fetchAndRenderContractsAgency();
+            }
+        }
+    });
+
+    // Investor Contract (B2C) Sort Listeners
+    document.addEventListener('click', (e) => {
+        const sortBtn = e.target.closest('#sortInvestorContractsBtn, #sortInvestorContractsBtnAgency');
+        if (sortBtn) {
+            e.preventDefault();
+            
+            if (investorContractSortOrder === 'none' || investorContractSortOrder === 'desc') {
+                investorContractSortOrder = 'asc';
+            } else {
+                investorContractSortOrder = 'desc';
+            }
+            
+            // Refresh view instantly from cache
+            if (isCorporatePage) {
+                if (applyInvestorContractsFilterAndRender) applyInvestorContractsFilterAndRender();
+                else fetchAndRenderPendingInvestorContracts();
+            } else if (isAgencyPage) {
+                if (applyInvestorContractsFilterAndRenderAgency) applyInvestorContractsFilterAndRenderAgency();
+                else fetchAndRenderAssignedInvestorContractsAgency();
+            }
+        }
+    });
+
+    // Investor Contract (B2C) Filter Change Listeners
+    document.addEventListener('change', (e) => {
+        const selectFilter = e.target.closest('#statusFilterSelect, #statusFilterSelectAgency');
+        if (selectFilter) {
+            investorContractStatusFilter = selectFilter.value;
+            
+            // Sync values if both exist in DOM
+            const otherSelect = document.getElementById(selectFilter.id === 'statusFilterSelect' ? 'statusFilterSelectAgency' : 'statusFilterSelect');
+            if (otherSelect) {
+                otherSelect.value = investorContractStatusFilter;
+            }
+            
+            // Refresh view instantly from cache
+            if (isCorporatePage) {
+                if (applyInvestorContractsFilterAndRender) applyInvestorContractsFilterAndRender();
+                else fetchAndRenderPendingInvestorContracts();
+            } else if (isAgencyPage) {
+                if (applyInvestorContractsFilterAndRenderAgency) applyInvestorContractsFilterAndRenderAgency();
+                else fetchAndRenderAssignedInvestorContractsAgency();
             }
         }
     });

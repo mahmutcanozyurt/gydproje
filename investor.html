@@ -37,11 +37,13 @@
                 <div id="investorNavLinks" style="display: none;">
                     <a href="#tab-summary" class="nav-link active" data-tab="summary">Genel Bakış</a>
                     <a href="#tab-processes" class="nav-link" data-tab="processes">Süreçlerim</a>
+                    <a href="#tab-sales" class="nav-link" data-tab="sales">Satılacak Mülklerim</a>
                     <a href="#tab-feasibility" class="nav-link" data-tab="feasibility">Fizibilite Raporları</a>
                     <a href="#tab-legal" class="nav-link" data-tab="legal">Hukuki Durum</a>
                     <a href="#tab-contracts" class="nav-link" data-tab="contracts">Sözleşmelerim</a>
                     <a href="#tab-portfolios" class="nav-link" data-tab="portfolios">Size Özel Portföy</a>
                     <a href="#tab-support" class="nav-link" data-tab="support">Uzman Desteği</a>
+                    <a href="#tab-profile" class="nav-link" data-tab="profile">Profilim</a>
                 </div>
             </nav>
 
@@ -1097,6 +1099,182 @@
                 </div>
             </div>
 
+            <!-- TAB: SATILACAK MÜLKLERİM -->
+            <div id="tab-sales" class="investor-tab-content" style="display: none;">
+                <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 30px;">
+                    <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                        <div>
+                            <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #FFFFFF; margin: 0 0 6px 0;">
+                                <i class="fa-solid fa-house-laptop" style="color: var(--primary-color); margin-right: 8px;"></i>Satılık Gayrimenkul Başvurularım
+                            </h3>
+                            <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0;">Sistem üzerinden satış başvurusu (Satım Talebi) yaptığınız mülkleriniz ve güncel analiz/pazarlama durumları.</p>
+                        </div>
+                        <span id="investorSalesLoadingBadge" style="font-size: 0.7rem; font-weight: 600; padding: 4px 10px; background: rgba(197,168,128,0.1); border: 1px solid rgba(197,168,128,0.25); color: #C5A880; border-radius: 20px;">0 Başvuru</span>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="investorSalesEmpty" style="display: none; text-align: center; padding: 50px 20px; border: 1px dashed var(--border-color); border-radius: 8px;">
+                        <i class="fa-solid fa-house-chimney-crack" style="font-size: 2.5rem; color: var(--text-secondary); margin-bottom: 15px; display: block;"></i>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px;">Henüz satış başvurusunda bulunduğunuz bir gayrimenkul bulunmamaktadır.</p>
+                        <button class="btn btn-primary open-modal-btn" data-type="satim" style="font-size: 0.75rem; padding: 8px 16px;">Mülk Satış Başvurusu Yap</button>
+                    </div>
+
+                    <!-- Sales Grid -->
+                    <div id="investorSalesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;"></div>
+                </div>
+            </div>
+
+            <!-- TAB: PROFİLİM (GAYRİMENKUL DETAYLARI) -->
+            <div id="tab-profile" class="investor-tab-content" style="display: none;">
+                <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 30px;">
+                    <div style="margin-bottom: 24px;">
+                        <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #FFFFFF; margin: 0 0 6px 0;">
+                            <i class="fa-solid fa-user-gear" style="color: var(--primary-color); margin-right: 8px;"></i>Yatırımcı Profil Bilgileri
+                        </h3>
+                        <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0;">Gayrimenkul ve yatırım işlemlerinizde kullanılmak üzere yasal ve tercihe bağlı bilgilerinizi eksiksiz doldurunuz.</p>
+                    </div>
+
+                    <form id="investorProfileForm" style="display: flex; flex-direction: column; gap: 20px;">
+                        <!-- Bölüm 1: İletişim ve Kimlik Bilgileri -->
+                        <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+                            <h4 style="font-size: 0.82rem; color: var(--primary-color); text-transform: uppercase; margin: 0 0 15px 0; letter-spacing: 0.5px;">
+                                <i class="fa-solid fa-address-card" style="margin-right: 6px;"></i> Kişisel ve İletişim Bilgileri
+                            </h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                                <div class="form-group">
+                                    <label for="profName" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Ad Soyad</label>
+                                    <input type="text" id="profName" required style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profEmail" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">E-Posta Adresi</label>
+                                    <input type="email" id="profEmail" readonly style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.07); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-dark); font-size: 0.8rem; cursor: not-allowed;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profPhone" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Telefon Numarası</label>
+                                    <input type="text" id="profPhone" required style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profIdentity" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">T.C. Kimlik / Pasaport No</label>
+                                    <input type="text" id="profIdentity" placeholder="Resmi işlemlerde zorunludur" style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profBirthDate" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Doğum Tarihi</label>
+                                    <input type="date" id="profBirthDate" style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-top: 16px;">
+                                <label for="profAddress" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Tebligat Adresi</label>
+                                <textarea id="profAddress" rows="2" placeholder="Resmi sözleşmelerde kullanılacak yasal tebligat adresi" style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem; resize: vertical; font-family: inherit;"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Bölüm 2: Gayrimenkul Tercihleri -->
+                        <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+                            <h4 style="font-size: 0.82rem; color: var(--primary-color); text-transform: uppercase; margin: 0 0 15px 0; letter-spacing: 0.5px;">
+                                <i class="fa-solid fa-house-chimney-user" style="margin-right: 6px;"></i> Yatırım ve Gayrimenkul Tercihleri
+                            </h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                                <div class="form-group">
+                                    <label for="profBudget" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Yatırım Bütçesi</label>
+                                    <select id="profBudget" style="width:100%; padding: 10px 14px; background: #072517; border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                        <option value="">Seçiniz...</option>
+                                        <option value="low">5 Milyon TL'ye kadar</option>
+                                        <option value="medium">5 - 15 Milyon TL</option>
+                                        <option value="high">15 - 50 Milyon TL</option>
+                                        <option value="very_high">50 Milyon TL ve üzeri</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profPurpose" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Yatırım Amacı</label>
+                                    <select id="profPurpose" style="width:100%; padding: 10px 14px; background: #072517; border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                        <option value="">Seçiniz...</option>
+                                        <option value="kira">Yüksek Kira Geliri (Kira Çarpanı)</option>
+                                        <option value="sermaye">Sermaye Kazancı (Değer Artışı)</option>
+                                        <option value="kullanim">Kişisel Kullanım / Yazlık / Oturum</option>
+                                        <option value="vatandaslik">Vatandaşlık / Oturum İzni Başvurusu</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profRegions" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Tercih Edilen Bölgeler / İller</label>
+                                    <input type="text" id="profRegions" placeholder="Örn: Bodrum, Çeşme, Beşiktaş" style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group" style="margin-top: 16px;">
+                                <label style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 10px; display: block;">Tercih Edilen Mülk Tipleri</label>
+                                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #FFFFFF; cursor: pointer;">
+                                        <input type="checkbox" name="profPropType" value="konut" style="accent-color: var(--primary-color);"> Konut (Daire, Rezidans)
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #FFFFFF; cursor: pointer;">
+                                        <input type="checkbox" name="profPropType" value="luks" style="accent-color: var(--primary-color);"> Lüks Konut / Villa
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #FFFFFF; cursor: pointer;">
+                                        <input type="checkbox" name="profPropType" value="ticari" style="accent-color: var(--primary-color);"> Ticari Mülk (Ofis, Dükkan)
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #FFFFFF; cursor: pointer;">
+                                        <input type="checkbox" name="profPropType" value="arsa" style="accent-color: var(--primary-color);"> Arsa / Arazi
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #FFFFFF; cursor: pointer;">
+                                        <input type="checkbox" name="profPropType" value="otel" style="accent-color: var(--primary-color);"> Turistik Tesis / Otel
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bölüm 3: Yasal ve Banka Bilgileri -->
+                        <div>
+                            <h4 style="font-size: 0.82rem; color: var(--primary-color); text-transform: uppercase; margin: 0 0 15px 0; letter-spacing: 0.5px;">
+                                <i class="fa-solid fa-scale-balanced" style="margin-right: 6px;"></i> Resmi, Hukuki ve Finansal Bilgiler
+                            </h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                                <div class="form-group">
+                                    <label for="profTitleType" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Tapu Sahibi Unvan Türü</label>
+                                    <select id="profTitleType" style="width:100%; padding: 10px 14px; background: #072517; border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                        <option value="individual">Bireysel / Gerçek Kişi</option>
+                                        <option value="corporate">Kurumsal / Tüzel Kişi (Şirket)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profPoa" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Vekaletname ile İşlem Yetkisi</label>
+                                    <select id="profPoa" style="width:100%; padding: 10px 14px; background: #072517; border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                        <option value="no">Vekaletname Kullanılmayacak (Kişisel İşlem)</option>
+                                        <option value="yes">Evet, Yasal Temsilci/Vekil Aracılığıyla</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profBankName" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Banka Adı</label>
+                                    <input type="text" id="profBankName" placeholder="Kapora iadeleri & kira ödemeleri için" style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                </div>
+                                <div class="form-group" style="grid-column: span 2;">
+                                    <label for="profBankIban" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">IBAN Numarası</label>
+                                    <input type="text" id="profBankIban" placeholder="TR00 0000 0000 0000 0000 0000 00" style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem; font-family: monospace;">
+                                </div>
+                            </div>
+
+                            <!-- Şirket Detayları (Sadece Kurumsal seçildiğinde JS ile gösterilecek) -->
+                            <div id="profCorporateFields" style="display: none; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); padding: 16px; border-radius: 6px;">
+                                <div class="form-group">
+                                    <label for="profTaxOffice" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Vergi Dairesi</label>
+                                    <input type="text" id="profTaxOffice" style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profTaxNumber" style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; display: block;">Vergi Numarası</label>
+                                    <input type="text" id="profTaxNumber" style="width:100%; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 6px; color: #FFFFFF; font-size: 0.8rem;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kaydet Butonu -->
+                        <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                            <button type="submit" id="saveProfileBtn" class="btn btn-primary" style="padding: 10px 24px;">
+                                <i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Değişiklikleri Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
             <!-- TAB 6: SİZE ÖZEL PORTFÖY -->
     </section>
 
@@ -1413,8 +1591,9 @@
             <div class="login-info-box" style="margin-top: 20px; font-size: 0.7rem; padding: 12px; border-radius: 4px;">
                 <h5 style="font-size: 0.75rem; color: var(--primary-color); margin-bottom: 4px; font-weight: 600;">YATIRIMCI TEST GİRİŞLERİ</h5>
                 <ul style="list-style: none; padding: 0; margin: 0; color: var(--text-secondary);">
-                    <li>E-posta: <strong>investor@vestaglobal.com</strong> / Şifre: <strong>investor2026</strong></li>
-                    <li>Erişim Kodu: <strong>VESTA-INVESTOR-2026</strong></li>
+                    <li>1. Mehmet Can: <strong>investor@vestaglobal.com</strong> / <strong>investor2026</strong> (Kod: <strong>VESTA-INVESTOR-2026</strong>)</li>
+                    <li>2. Murat Yılmaz: <strong>murat.investor@gmail.com</strong> / <strong>investor2026</strong></li>
+                    <li>3. Selin Demir: <strong>selin.investor@gmail.com</strong> / <strong>investor2026</strong></li>
                 </ul>
             </div>
         </div>

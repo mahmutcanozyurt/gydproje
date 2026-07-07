@@ -1,34 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Josefin+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap');
 
-/* 
+/*
  * Vesta Global | Yatırım & Gayrimenkul Tasarım Sistemi
- * Concept: "Quiet Luxury" (Premium Minimalist & Sophisticated)
+ * Concept: "Obsidian Luxury" — Deep Obsidian + Liquid Gold + Electric Lavender
+ * UI UX Pro Max: Finance × Real Estate Premium Dark
  */
 
 :root {
-    /* Renk Paleti (Koyu Çam/Orman Yeşili & Şampanya Altını - Quiet Luxury) */
-    --bg-color: #0A1813;          /* Derin Orman Yeşili */
-    --card-bg: #12261E;           /* Koyu Çam Yeşili */
-    --primary-color: #C5A880;     /* Şampanya Altını */
-    --primary-hover: #D6BA91;     /* Açık Şampanya */
-    --accent-color: #FFFFFF;      /* Beyaz */
-    
-    --text-color: #FFFFFF;        /* Beyaz */
-    --text-secondary: #8DA396;    /* Yumuşak Adaçayı Yeşili */
-    --text-dark: #64756B;         /* Koyu Adaçayı Yeşili */
-    
-    /* Çerçeveler ve Gölgeler */
-    --border-color: rgba(197, 168, 128, 0.15);
-    --border-hover: rgba(197, 168, 128, 0.35);
-    --glow-color: rgba(255, 255, 255, 0.02);
-    
-    /* Geçişler ve Sınırlar */
-    --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    --border-radius: 6px;         /* Hafif yumuşak köşeler */
-    
-    /* Tipografi */
-    --font-title: 'Playfair Display', serif;
-    --font-body: 'Plus Jakarta Sans', sans-serif;
+    /* ── Ana Palet: Baselayer (High-contrast Slate & Brand Blue) ── */
+    --bg-color:        #080B10;                    /* Baselayer Koyu Lacivert/Siyah */
+    --surface:         #0F131A;                    /* Kart / Birincil Yüzey */
+    --surface-2:       #141A24;                    /* Sidebar / İkincil Yüzey */
+    --card-bg:         #0F131A;                    /* Kart Zemini */
+
+    /* Marka Mavisi Sistemi (Electric Brand Blue) */
+    --primary-color:   #0052FF;                    /* Marka Mavisi */
+    --primary-hover:   #0043D0;                    /* Koyu marka mavisi */
+    --primary-dim:     rgba(0, 82, 255, 0.10);    /* Hafif mavi yansıması */
+    --primary-glow:    rgba(0, 82, 255, 0.22);    /* Mavi Işıltısı */
+
+    /* Vurgu / İnovasyon Aksanı (Bright Teal / Sky Blue) */
+    --accent-color:    #00F2FE;                    /* Turkuaz / Zümrüt */
+    --accent-dim:      rgba(0, 242, 254, 0.12);
+
+    /* Metin Sistemi (Slate White & Cool Grays) */
+    --text-color:      #F8FAFC;                    /* Slate Beyaz */
+    --text-secondary:  #94A3B8;                    /* Slate Grisi */
+    --text-muted:      #64748B;                    /* Koyu Slate Grisi */
+    --text-dark:       #334155;                    /* Çok koyu slate grisi */
+
+    /* Çerçeve Sistemi (Baselayer sharp layouts) */
+    --border-color:    rgba(255, 255, 255, 0.10);
+    --border-hover:    rgba(255, 255, 255, 0.25);
+    --border-subtle:   rgba(255, 255, 255, 0.05);
+    --glow-color:      rgba(0, 82, 255, 0.02);
+
+    /* Durum Renkleri */
+    --success:         #10B981;
+    --danger:          #EF4444;
+    --warning:         #F59E0B;
+    --info:            #00AEFF;
+
+    /* Geçişler & Şekil (Sharp slightly rounded corners 4px) */
+    --transition:      all 0.225s cubic-bezier(0.16, 1, 0.3, 1);
+    --border-radius:   4px;                        /* Sharp button/inputs */
+    --border-radius-lg: 6px;                       /* Cards and standard containers */
+    --border-radius-xl: 8px;                       /* Modals and panels */
+
+    /* Tipografi (Modern Unified Sans-serif) */
+    --font-title: 'Plus Jakarta Sans', sans-serif;
+    --font-body:  'Plus Jakarta Sans', sans-serif;
+
+    /* Gölgeler */
+    --shadow-sm:   0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md:   0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-lg:   0 10px 30px rgba(0, 0, 0, 0.25);
+    --shadow-gold: 0 4px 20px rgba(0, 82, 255, 0.12);
 }
 
 /* Sıfırlamalar ve Temel Stiller */
@@ -48,10 +75,24 @@ body {
     color: var(--text-color);
     font-family: var(--font-body);
     line-height: 1.75;
-    letter-spacing: 0.015em;
+    letter-spacing: -0.01em;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    /* Baselayer micro-grid doku */
+    background-image:
+        linear-gradient(rgba(248, 250, 252, 0.008) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(248, 250, 252, 0.008) 1px, transparent 1px);
+    background-size: 48px 48px;
 }
+
+/* Özel scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-color); }
+::-webkit-scrollbar-thumb {
+    background: rgba(248, 250, 252, 0.1);
+    border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 82, 255, 0.4); }
 
 .container {
     width: 100%;
@@ -99,15 +140,16 @@ a {
 
 .btn-primary {
     background-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
     border: 1px solid var(--primary-color);
 }
 
 .btn-primary:hover {
     background-color: var(--primary-hover);
     border-color: var(--primary-hover);
-    color: #0B0C0C;
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
+    color: #080A0F;
+    box-shadow: var(--shadow-gold);
+    transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -123,14 +165,14 @@ a {
 
 .btn-gold {
     background-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
     border: 1px solid var(--primary-color);
 }
 
 .btn-gold:hover {
     background-color: transparent;
     color: var(--primary-color);
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-gold);
 }
 
 .btn-outline {
@@ -165,19 +207,20 @@ a {
     color: var(--primary-color);
 }
 
-/* Üst Bilgi / Header (Light Glass) */
+/* Üst Bilgi / Header — Obsidian Glassmorphism */
 .site-header {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     z-index: 1000;
-    background-color: rgba(10, 24, 19, 0.95); /* Koyu yeşil yarı saydam */
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(8, 10, 15, 0.88);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
     border-bottom: 1px solid var(--border-color);
     transition: var(--transition);
     padding: 10px 0;
+    box-shadow: 0 1px 0 rgba(201, 169, 110, 0.06);
 }
 
 .site-header.scrolled {
@@ -273,11 +316,11 @@ a {
     transition: var(--transition);
 }
 
-/* Hero Bölümü (Roofstock Inspired Horizontal Layout - Infinite Screen Mod) */
+/* Hero Bölümü — Obsidian Premium */
 .hero-section {
     position: relative;
     padding: 160px 0 0 0;
-    background-color: #0B0C0C;
+    background-color: var(--bg-color);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -546,8 +589,8 @@ a {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(135deg, #121414 0%, #0B0C0C 100%);
-    border: 1px dashed var(--primary-color);
+    background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 100%);
+    border: 1px dashed rgba(201, 169, 110, 0.4);
     padding: 48px;
     gap: 40px;
 }
@@ -567,13 +610,23 @@ a {
     box-shadow: 0 4px 15px rgba(255, 255, 255, 0.08);
 }
 
-/* İstatistik Şeridi (Quiet Luxury Contrast Section) */
+/* İstatistik Şeridi — Obsidian Surface */
 .stats-banner {
-    background-color: #071511; /* Koyu Çam Yeşili */
-    color: #FFFFFF;
+    background-color: var(--surface);
+    color: var(--text-color);
     padding: 100px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.03);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 100%, rgba(201, 169, 110, 0.05) 0%, transparent 70%);
+    pointer-events: none;
 }
 
 .stats-container {
@@ -950,18 +1003,18 @@ input:focus,
 select:focus,
 textarea:focus {
     border-color: var(--primary-color);
-    background-color: #1A1D1D; /* Açık koyu zemin */
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+    background-color: var(--surface-2);
+    box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.12);
 }
 
 select option {
-    background-color: #121414;
+    background-color: var(--surface);
     color: var(--text-color);
 }
 
-/* Footer */
+/* Footer — Obsidian Deep */
 .site-footer {
-    background-color: #050B08; /* Derin Orman Yeşili */
+    background-color: #050609;
     color: var(--text-color);
     padding: 100px 0 0 0;
     border-top: 1px solid var(--border-color);
@@ -1235,7 +1288,7 @@ select option {
 
 .tab-btn.active {
     background-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
     box-shadow: 0 4px 12px rgba(255, 255, 255, 0.08);
 }
 
@@ -1565,23 +1618,23 @@ select option {
 .widget-link:hover {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
     padding-left: 24px;
 }
 
 .widget-link:hover i {
-    color: #0B0C0C;
+    color: #080A0F;
     transform: translateX(4px);
 }
 
 .widget-link.active {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
 }
 
 .widget-link.active i {
-    color: #0B0C0C;
+    color: #080A0F;
 }
 
 /* Danışmanlık Alım Widget (CTA) */
@@ -1638,12 +1691,12 @@ select option {
 
 .brochure-btn:hover {
     background-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
     border-color: var(--primary-color);
 }
 
 .brochure-btn:hover i {
-    color: #0B0C0C;
+    color: #080A0F;
 }
 
 /* Skip/Geç Butonlarını Gizleme */
@@ -2020,7 +2073,7 @@ select option {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background-color: #0B0C0C;
+    background-color: #080A0F;
     border: 1px solid var(--primary-color);
     color: var(--primary-color);
     font-family: var(--font-title);
@@ -2337,7 +2390,7 @@ select option {
 
 .chat-msg.user {
     background-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
     align-self: flex-end;
     border-top-right-radius: 2px;
     font-weight: 500;
@@ -2494,7 +2547,7 @@ select option {
 
 .suggestion-btn:hover {
     background-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
     border-color: var(--primary-color);
 }
 
@@ -2526,7 +2579,7 @@ select option {
 
 .chatbot-send-btn {
     background-color: var(--primary-color);
-    color: #0B0C0C;
+    color: #080A0F;
     border: none;
     width: 38px;
     height: 38px;
@@ -2552,34 +2605,282 @@ select option {
     }
 }
 
-/* ==========================================
-   GATEWAY (GİRİŞ GEÇİDİ) STİLLERİ
-   ========================================== */
+/* ============================================================
+   GATEWAY — UI UX PRO MAX REDESIGN
+   Style: Liquid Glass + Enterprise Gateway
+   Fonts: Cinzel (heading) · Josefin Sans (body)
+   Palette: Deep Obsidian · Liquid Gold · Iridescent Glass
+   ============================================================ */
+
+/* Google Fonts — Cinzel & Josefin Sans */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Josefin+Sans:wght@300;400;500;600;700&display=swap');
+
+/* ── Design tokens (gateway-scoped) ── */
+.gateway-body {
+    --gw-bg:           #07090E;
+    --gw-surface:      rgba(255,255,255,0.04);
+    --gw-surface-2:    rgba(255,255,255,0.07);
+    --gw-gold:         #C9A96E;
+    --gw-gold-light:   #E8CFA0;
+    --gw-gold-glow:    rgba(201,169,110,0.28);
+    --gw-border:       rgba(201,169,110,0.16);
+    --gw-border-hover: rgba(201,169,110,0.45);
+    --gw-text:         #F0ECE5;
+    --gw-text-muted:   rgba(190,185,175,0.65);
+    --gw-glass-bg:     rgba(8,10,15,0.52);
+    --gw-ease:         cubic-bezier(0.16,1,0.3,1);
+    --gw-ease-back:    cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ── Keyframes ── */
+@keyframes gw-mesh-shift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes gw-orb-float {
+    0%,100% { transform: translate(0,0) scale(1);    opacity: 0.55; }
+    33%      { transform: translate(28px,-38px) scale(1.09); opacity: 0.72; }
+    66%      { transform: translate(-18px,22px) scale(0.94); opacity: 0.48; }
+}
+@keyframes gw-orb-float-r {
+    0%,100% { transform: translate(0,0) scale(1);    opacity: 0.42; }
+    33%      { transform: translate(-22px,30px) scale(1.07); opacity: 0.58; }
+    66%      { transform: translate(16px,-18px) scale(0.96); opacity: 0.38; }
+}
+@keyframes gw-orb-center {
+    0%,100% { transform: translate(-50%,-50%) scale(1);   opacity: 0.18; }
+    50%      { transform: translate(-50%,-50%) scale(1.15); opacity: 0.28; }
+}
+@keyframes gw-logo-reveal {
+    from { opacity:0; letter-spacing: 0.6em; filter: blur(8px); }
+    to   { opacity:1; letter-spacing: 0.22em; filter: blur(0); }
+}
+@keyframes gw-logo-glow {
+    0%,100% { text-shadow: 0 0 24px rgba(201,169,110,0.28); }
+    50%      { text-shadow: 0 0 48px rgba(201,169,110,0.62), 0 0 96px rgba(201,169,110,0.18); }
+}
+@keyframes gw-sub-reveal {
+    from { opacity:0; transform: translateY(8px); }
+    to   { opacity:1; transform: translateY(0); }
+}
+@keyframes gw-card-in {
+    from { opacity:0; transform: translateY(28px) scale(0.97); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+}
+@keyframes gw-icon-levitate {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-7px) rotate(3deg); }
+}
+@keyframes gw-divider-breathe {
+    0%,100% { opacity:0.55; box-shadow: 0 0 10px rgba(201,169,110,0.2); }
+    50%      { opacity:1;    box-shadow: 0 0 28px rgba(201,169,110,0.55); }
+}
+@keyframes gw-scanline {
+    0%   { transform: translateY(-100%); opacity: 0.08; }
+    100% { transform: translateY(200vh);  opacity: 0.04; }
+}
+@keyframes gw-noise {
+    0%,100% { background-position: 0 0; }
+    20%      { background-position: -5% -10%; }
+    40%      { background-position: -15% 5%; }
+    60%      { background-position: 7% -25%; }
+    80%      { background-position: 20% 10%; }
+}
+@keyframes gw-particle-drift {
+    0%   { transform: translateY(0)    scale(0);   opacity:0; }
+    10%  { opacity:0.7; }
+    90%  { opacity:0.4; }
+    100% { transform: translateY(-80px) scale(1.5); opacity:0; }
+}
+@keyframes gw-shimmer-sweep {
+    0%   { transform: translateX(-100%) skewX(-15deg); }
+    100% { transform: translateX(400%)  skewX(-15deg); }
+}
+@keyframes gw-badge-pop {
+    from { opacity:0; transform: scale(0.7) translateY(6px); }
+    to   { opacity:1; transform: scale(1) translateY(0); }
+}
+@keyframes gw-progress-fill {
+    from { width: 0%; }
+    to   { width: 100%; }
+}
+@keyframes gw-footer-glow {
+    0%,100% { border-color: rgba(201,169,110,0.08); }
+    50%      { border-color: rgba(201,169,110,0.22); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; }
+}
+
+/* ── Body shell ── */
 .gateway-body {
     height: 100vh;
+    min-height: 600px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background-color: #0A1813;
-    font-family: var(--font-body);
+    background-color: var(--gw-bg);
+    font-family: 'Josefin Sans', 'Plus Jakarta Sans', sans-serif;
+    position: relative;
+    isolation: isolate;
 }
 
+/* Animated mesh gradient background */
+.gateway-body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(201,169,110,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 70%, rgba(30,60,45,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 50% at 50% 100%, rgba(123,97,255,0.04) 0%, transparent 50%),
+        #07090E;
+    background-size: 200% 200%;
+    animation: gw-mesh-shift 18s ease infinite;
+}
+
+/* Floating aurora orb — left */
+.gateway-body::after {
+    content: '';
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.1) 0%, transparent 70%);
+    top: -150px;
+    left: -180px;
+    filter: blur(90px);
+    z-index: 0;
+    pointer-events: none;
+    animation: gw-orb-float 14s ease-in-out infinite;
+}
+
+/* Right aurora orb (via JS-less trick: extra element not available so use a real element in the HTML)
+   We'll handle this in CSS using gateway-container's pseudo */
+
+/* ── Header ── */
 .gateway-header {
-    background-color: #050B08;
-    border-bottom: 1px solid var(--border-color);
-    padding: 20px 0;
+    position: relative;
+    z-index: 20;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    padding: 28px 0 24px;
+    background: rgba(7,9,14,0.80);
+    backdrop-filter: blur(32px) saturate(160%);
+    -webkit-backdrop-filter: blur(32px) saturate(160%);
+    border-bottom: 1px solid var(--gw-border);
 }
 
+.gateway-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(201,169,110,0.03) 40%,
+        rgba(201,169,110,0.06) 50%,
+        rgba(201,169,110,0.03) 60%,
+        transparent 100%
+    );
+    pointer-events: none;
+}
+
+/* Animated underline */
+.gateway-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent,
+        var(--gw-gold) 30%,
+        var(--gw-gold-light) 50%,
+        var(--gw-gold) 70%,
+        transparent
+    );
+    animation: gw-divider-breathe 3.5s ease-in-out infinite;
+}
+
+/* Logo typography — Cinzel */
+.gateway-header .logo-main {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gw-gold-light);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    display: block;
+    line-height: 1;
+    animation:
+        gw-logo-reveal 1.2s var(--gw-ease) both,
+        gw-logo-glow   5s ease-in-out 1.2s infinite;
+}
+
+.gateway-header .logo-sub {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 300;
+    color: var(--gw-gold);
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 5px;
+    opacity: 0.75;
+    animation: gw-sub-reveal 0.8s var(--gw-ease) 0.6s both;
+}
+
+/* ── Gateway container ── */
 .gateway-container {
     display: flex;
     flex: 1;
     width: 100%;
     overflow: hidden;
+    position: relative;
+    z-index: 5;
 }
 
+/* Right aurora orb */
+.gateway-container::before {
+    content: '';
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(30,90,55,0.22) 0%, transparent 70%);
+    bottom: -100px;
+    right: -120px;
+    filter: blur(80px);
+    z-index: 0;
+    pointer-events: none;
+    animation: gw-orb-float-r 17s ease-in-out infinite;
+}
+
+/* Central pulse orb */
+.gateway-container::after {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.09) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    filter: blur(40px);
+    z-index: 6;
+    pointer-events: none;
+    animation: gw-orb-center 8s ease-in-out infinite;
+}
+
+/* ── Individual panel ── */
 .gateway-panel {
     flex: 1;
     position: relative;
@@ -2587,143 +2888,414 @@ select option {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    transition: var(--transition);
-    border-right: 1px solid var(--border-color);
+    transition: flex 0.7s var(--gw-ease);
+    cursor: pointer;
 }
 
-.gateway-panel:last-child {
-    border-right: none;
-}
-
+/* Scanline texture */
 .gateway-panel::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(10, 24, 19, 0.75);
+    inset: 0;
     z-index: 2;
-    transition: var(--transition);
+    pointer-events: none;
+    transition: all 0.7s var(--gw-ease);
 }
 
+/* Shimmer sweep on hover */
+.gateway-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: linear-gradient(
+        105deg,
+        transparent 40%,
+        rgba(255,255,255,0.04) 50%,
+        transparent 60%
+    );
+    transform: translateX(-100%) skewX(-15deg);
+    transition: none;
+}
+
+.gateway-panel:hover::after {
+    animation: gw-shimmer-sweep 0.9s var(--gw-ease) forwards;
+}
+
+/* Investor panel gradient veil */
+.panel-investor::before {
+    background:
+        linear-gradient(165deg, rgba(4,12,8,0.88) 0%, rgba(8,24,14,0.65) 55%, rgba(201,169,110,0.04) 100%);
+}
+.panel-investor:hover::before {
+    background:
+        linear-gradient(165deg, rgba(4,12,8,0.65) 0%, rgba(8,24,14,0.42) 55%, rgba(201,169,110,0.06) 100%);
+}
+
+/* Corporate panel gradient veil */
+.panel-corporate::before {
+    background:
+        linear-gradient(195deg, rgba(4,8,14,0.88) 0%, rgba(6,12,20,0.65) 55%, rgba(201,169,110,0.04) 100%);
+}
+.panel-corporate:hover::before {
+    background:
+        linear-gradient(195deg, rgba(4,8,14,0.65) 0%, rgba(6,12,20,0.42) 55%, rgba(201,169,110,0.06) 100%);
+}
+
+/* Vertical gold separator */
+.panel-investor {
+    border-right: 1px solid var(--gw-border);
+}
+
+/* ── Background image ── */
 .panel-overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background-size: cover;
     background-position: center;
     z-index: 1;
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+        transform 1s var(--gw-ease),
+        filter 0.7s ease;
+    filter: brightness(0.55) saturate(0.8) contrast(1.05);
+}
+.panel-investor .panel-overlay  { background-image: url('assets/luxury_villa_hero.png'); }
+.panel-corporate .panel-overlay { background-image: url('assets/corporate_cover.png'); }
+
+.gateway-panel:hover .panel-overlay {
+    transform: scale(1.08);
+    filter: brightness(0.72) saturate(1.1) contrast(1.0);
 }
 
-.panel-investor .panel-overlay {
-    background-image: url('assets/luxury_villa_hero.png');
-}
-
-.panel-corporate .panel-overlay {
-    background-image: url('assets/corporate_cover.png');
-}
-
+/* ── Glass card ── */
 .panel-content {
     position: relative;
-    z-index: 3;
-    max-width: 480px;
-    padding: 40px;
+    z-index: 10;
+    width: min(480px, 88%);
+    padding: 48px 52px;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+    background: var(--gw-glass-bg);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--gw-border);
+    border-radius: 20px;
+    box-shadow:
+        0 0 0 1px rgba(201,169,110,0.05),
+        0 8px 40px rgba(0,0,0,0.55),
+        0 2px 0 rgba(201,169,110,0.08) inset,
+        0 -1px 0 rgba(0,0,0,0.4) inset;
+    animation: gw-card-in 0.9s var(--gw-ease) both;
+    transition:
+        border-color  0.45s ease,
+        box-shadow    0.45s ease,
+        transform     0.45s var(--gw-ease),
+        background    0.45s ease;
 }
 
+/* Top shimmer line inside card */
+.panel-content::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 12%; right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(201,169,110,0.5) 30%,
+        rgba(255,240,200,0.7) 50%,
+        rgba(201,169,110,0.5) 70%,
+        transparent
+    );
+    border-radius: 1px;
+    pointer-events: none;
+}
+
+.gateway-panel:hover .panel-content {
+    border-color: var(--gw-border-hover);
+    background: rgba(8,10,15,0.62);
+    box-shadow:
+        0 0 0 1px rgba(201,169,110,0.1),
+        0 20px 60px rgba(0,0,0,0.65),
+        0 0 48px rgba(201,169,110,0.08),
+        0 2px 0 rgba(201,169,110,0.18) inset;
+    transform: translateY(-6px);
+}
+
+/* ── Icon ring ── */
 .panel-icon {
-    font-size: 3rem;
-    color: var(--primary-color);
-    margin-bottom: 20px;
-    transition: var(--transition);
-}
-
-.panel-tagline {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 3px;
-    color: var(--primary-color);
-    margin-bottom: 12px;
-    text-transform: uppercase;
-}
-
-.panel-title {
-    font-family: var(--font-title);
-    font-size: 2.2rem;
-    font-weight: 400;
-    color: #FFFFFF;
-    margin-bottom: 16px;
-    line-height: 1.2;
-}
-
-.panel-desc {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    margin-bottom: 30px;
-    line-height: 1.6;
-}
-
-.panel-btn {
-    display: inline-flex;
+    position: relative;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 14px 28px;
-    border: 1px solid var(--primary-color);
-    color: var(--primary-color);
-    font-size: 0.8rem;
-    font-weight: 500;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    border-radius: var(--border-radius);
-    background: transparent;
-    transition: var(--transition);
+    justify-content: center;
+    font-size: 1.75rem;
+    color: var(--gw-gold);
+    background: radial-gradient(circle at 40% 35%, rgba(201,169,110,0.14), rgba(201,169,110,0.04));
+    border: 1px solid rgba(201,169,110,0.25);
+    margin-bottom: 28px;
+    transition: all 0.45s var(--gw-ease-back);
+    animation: gw-icon-levitate 5s ease-in-out infinite;
+    box-shadow:
+        0 0 24px rgba(201,169,110,0.1),
+        inset 0 1px 0 rgba(255,240,200,0.12);
 }
 
-/* Gateway Hover Effects */
-.gateway-panel:hover {
-    flex: 1.25;
-}
-
-.gateway-panel:hover::before {
-    background-color: rgba(10, 24, 19, 0.55);
-}
-
-.gateway-panel:hover .panel-overlay {
-    transform: scale(1.05);
+/* Outer ring pulse */
+.panel-icon::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,169,110,0.12);
+    transition: all 0.45s ease;
 }
 
 .gateway-panel:hover .panel-icon {
+    animation-play-state: paused;
+    color: var(--gw-gold-light);
+    background: radial-gradient(circle at 40% 35%, rgba(201,169,110,0.22), rgba(201,169,110,0.08));
+    border-color: rgba(201,169,110,0.55);
+    box-shadow:
+        0 0 40px rgba(201,169,110,0.28),
+        0 8px 24px rgba(0,0,0,0.3),
+        inset 0 1px 0 rgba(255,240,200,0.25);
     transform: translateY(-8px) scale(1.1);
-    color: #FFFFFF;
+}
+
+.gateway-panel:hover .panel-icon::before {
+    inset: -10px;
+    border-color: rgba(201,169,110,0.2);
+}
+
+/* ── Typography ── */
+.panel-tagline {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    color: var(--gw-gold);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    font-weight: 500;
+    color: var(--gw-text);
+    margin-bottom: 18px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    transition: color 0.35s ease;
+}
+
+.gateway-panel:hover .panel-title {
+    color: #fff;
+}
+
+.panel-desc {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--gw-text-muted);
+    margin-bottom: 36px;
+    line-height: 1.8;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    transition: color 0.35s ease;
+}
+
+.gateway-panel:hover .panel-desc {
+    color: rgba(210,205,195,0.8);
+}
+
+/* ── CTA Button ── */
+.panel-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 36px;
+    border: 1px solid rgba(201,169,110,0.45);
+    color: var(--gw-gold);
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    border-radius: 10px;
+    background: rgba(201,169,110,0.05);
+    transition: all 0.35s var(--gw-ease);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+/* Inner liquid fill */
+.panel-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+        rgba(201,169,110,0.0) 0%,
+        rgba(201,169,110,0.12) 100%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+/* Arrow icon */
+.panel-btn i {
+    transition: transform 0.35s var(--gw-ease-back);
+    font-size: 0.75em;
 }
 
 .gateway-panel:hover .panel-btn {
-    background-color: var(--primary-color);
-    color: #0A1813;
-    box-shadow: 0 4px 20px rgba(197, 168, 128, 0.35);
+    background: var(--gw-gold);
+    color: #07090E;
+    border-color: var(--gw-gold);
+    box-shadow:
+        0 6px 28px rgba(201,169,110,0.45),
+        0 0 60px rgba(201,169,110,0.12);
+    letter-spacing: 0.32em;
 }
 
-.gateway-footer-text {
-    background-color: #050B08;
-    border-top: 1px solid var(--border-color);
-    padding: 15px 0;
-    text-align: center;
-    font-size: 0.75rem;
-    color: var(--text-dark);
+.gateway-panel:hover .panel-btn::before { opacity: 1; }
+.gateway-panel:hover .panel-btn i { transform: translateX(4px); }
+
+/* ── Trust badge (optional micro-label at bottom of card) ── */
+.panel-trust {
+    margin-top: 20px;
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    color: rgba(201,169,110,0.45);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: gw-badge-pop 0.6s var(--gw-ease) 1s both;
 }
+
+.panel-trust::before,
+.panel-trust::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,169,110,0.2));
+}
+.panel-trust::after { transform: scaleX(-1); }
+
+/* ── Panel expand on hover ── */
+.gateway-panel:hover { flex: 1.35; }
+
+/* ── Footer ── */
+.gateway-footer-text {
+    position: relative;
+    z-index: 20;
+    padding: 14px 32px;
+    text-align: center;
+    background: rgba(5,9,13,0.88);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border-top: 1px solid var(--gw-border);
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(160,155,145,0.55);
+    animation: gw-footer-glow 4s ease-in-out infinite;
+}
+
+/* ── Float theme toggle refinement ── */
+.float-theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 22px;
+    z-index: 200;
+}
+
+.theme-toggle-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(201,169,110,0.1);
+    border: 1px solid rgba(201,169,110,0.25);
+    color: var(--gw-gold);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: all 0.3s var(--gw-ease);
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(201,169,110,0.2);
+    border-color: rgba(201,169,110,0.5);
+    box-shadow: 0 0 20px rgba(201,169,110,0.2);
+    transform: rotate(20deg);
+}
+
+/* ── Mobile ── */
+@media (max-width: 768px) {
+    .gateway-body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+    }
+    .gateway-body::after { display: none; }
+
+    .gateway-header { padding: 20px 0 18px; }
+    .gateway-header .logo-main { font-size: 1.15rem; }
+
+    .gateway-container {
+        flex-direction: column;
+        flex: none;
+    }
+    .gateway-container::before,
+    .gateway-container::after { display: none; }
+
+    .gateway-panel {
+        min-height: 52vh;
+        border-right: none;
+        border-bottom: 1px solid var(--gw-border);
+    }
+    .gateway-panel:last-child { border-bottom: none; }
+    .gateway-panel:hover { flex: 1; }
+
+    .panel-content {
+        padding: 36px 28px;
+        width: min(420px, 90%);
+    }
+    .panel-title { font-size: 1.7rem; }
+    .panel-desc  { font-size: 0.82rem; }
+    .panel-btn   { padding: 13px 28px; font-size: 0.68rem; }
+}
+
+@media (max-width: 480px) {
+    .gateway-header .logo-main { font-size: 0.95rem; letter-spacing: 0.16em; }
+    .panel-content { padding: 28px 20px; }
+    .panel-title { font-size: 1.45rem; }
+    .panel-icon  { width: 60px; height: 60px; font-size: 1.45rem; }
+}
+
+/* ============================================================
+   END GATEWAY
+   ============================================================ */
 
 /* ==========================================
    KURUMSAL DASHBOARD (B2B PANEL) STİLLERİ
    ========================================== */
 .dashboard-body {
-    background-color: #0A1813;
+    background-color: var(--bg-color);
     color: var(--text-color);
     font-family: var(--font-body);
     overflow-x: hidden;
@@ -2735,10 +3307,10 @@ select option {
     width: 100%;
 }
 
-/* Sidebar Styling */
+/* Sidebar Styling — Obsidian Dark */
 .dashboard-sidebar {
     width: 280px;
-    background-color: var(--sidebar-bg, #050B08);
+    background-color: var(--sidebar-bg, #050609);
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
@@ -2884,7 +3456,7 @@ select option {
 /* Mobile Header */
 .dashboard-mobile-header {
     display: none;
-    background-color: #050B08;
+    background-color: #050609;
     border-bottom: 1px solid var(--border-color);
     padding: 12px 20px;
     position: fixed;
@@ -3122,7 +3694,7 @@ select option {
 }
 
 .pipeline-col {
-    background-color: rgba(18, 38, 30, 0.4);
+    background-color: rgba(13, 17, 23, 0.6);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius);
     padding: 16px;
@@ -3255,7 +3827,7 @@ select option {
     position: absolute;
     bottom: 15px;
     left: 15px;
-    background-color: rgba(5, 11, 8, 0.85);
+    background: rgba(5, 6, 9, 0.85);
     backdrop-filter: blur(8px);
     border: 1px solid var(--border-color);
     color: var(--primary-color);
@@ -3397,10 +3969,18 @@ select option {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #0A1813;
+    background-color: var(--bg-color);
     font-family: var(--font-body);
     padding: 20px;
-    background-image: radial-gradient(circle at 50% 50%, rgba(18, 38, 30, 0.6) 0%, #0A1813 80%);
+    background-image:
+        radial-gradient(ellipse 70% 60% at 30% 40%, rgba(123, 97, 255, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 70% at 70% 60%, rgba(201, 169, 110, 0.07) 0%, transparent 60%);
+    background-image:
+        linear-gradient(rgba(201, 169, 110, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201, 169, 110, 0.025) 1px, transparent 1px),
+        radial-gradient(ellipse 70% 60% at 30% 40%, rgba(123, 97, 255, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 70% at 70% 60%, rgba(201, 169, 110, 0.07) 0%, transparent 60%);
+    background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%;
 }
 
 .login-card-container {
@@ -3658,7 +4238,7 @@ select option {
 .theme-toggle-btn:hover {
     color: var(--primary-hover);
     border-color: var(--border-hover);
-    background-color: rgba(197, 168, 128, 0.08);
+    background-color: var(--primary-dim);
 }
 
 /* Float Theme Toggle (for pages without fixed headers, like login/gateway) */
@@ -3669,25 +4249,53 @@ select option {
     z-index: 1000;
 }
 
-/* Light Mode Theme Overrides */
+/* Light Mode Theme Overrides — Baselayer High-Contrast Light */
 body.light-mode {
-    --bg-color: #FAF9F6;          /* Ivory/Alabaster White */
-    --card-bg: #FFFFFF;           /* Card White */
-    --sidebar-bg: #F4F2EC;        /* Soft Sage Gray/Beige */
-    --primary-color: #A38456;     /* High-contrast Gold */
-    --primary-hover: #8A6E43;
-    --accent-color: #0A1813;
-    
-    --text-color: #1A2621;        /* Dark Slate */
-    --text-secondary: #566D60;    /* Muted Sage */
-    --text-dark: #3F5247;
-    
-    --border-color: rgba(163, 132, 86, 0.25);
-    --border-hover: rgba(163, 132, 86, 0.45);
-    --glow-color: rgba(0, 0, 0, 0.01);
+    /* ── Işık Modu Paleti: Soft Adaçayı/Slate & Marka Mavisi ── */
+    --bg-color:       #F8FAFC;         /* Spacious slate white */
+    --surface:        #FFFFFF;         /* Kart Beyazı */
+    --surface-2:      #F1F5F9;         /* Soft grey-slate */
+    --card-bg:        #FFFFFF;
+    --sidebar-bg:     #F8FAFC;         /* Sidebar Yüzeyi */
+
+    /* Marka Mavisi Sistemi (Light) */
+    --primary-color:  #0052FF;         /* Marka Mavisi */
+    --primary-hover:  #0043D0;
+    --primary-dim:    rgba(0, 82, 255, 0.06);
+    --primary-glow:   rgba(0, 82, 255, 0.18);
+
+    /* Vurgu / İnovasyon Aksanı (Deep Teal) */
+    --accent-color:   #00A39C;         /* Koyu Turkuaz */
+    --accent-dim:     rgba(0, 163, 156, 0.1);
+
+    /* Metin Sistemi (Slate Charcoal) */
+    --text-color:     #0F172A;         /* Slate 900 */
+    --text-secondary: #475569;         /* Slate 600 */
+    --text-muted:     #94A3B8;
+    --text-dark:      #CBD5E1;
+
+    /* Çerçeve Sistemi */
+    --border-color:   rgba(15, 23, 42, 0.08);
+    --border-hover:   rgba(15, 23, 42, 0.2);
+    --border-subtle:  rgba(15, 23, 42, 0.04);
+    --glow-color:     rgba(0, 0, 0, 0.01);
+
+    --shadow-gold:    0 4px 20px rgba(0, 82, 255, 0.12);
 }
 
 /* Layout overrides for light mode */
+body.light-mode {
+    background-image:
+        linear-gradient(rgba(15, 23, 42, 0.005) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.005) 1px, transparent 1px) !important;
+    background-size: 48px 48px;
+}
+
+body.light-mode .site-header {
+    background: rgba(248, 250, 252, 0.92);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+}
+
 body.light-mode .dashboard-sidebar {
     background-color: var(--sidebar-bg);
 }
@@ -3703,7 +4311,7 @@ body.light-mode .sidebar-link {
 body.light-mode .sidebar-link:hover,
 body.light-mode .sidebar-link.active {
     color: var(--primary-color);
-    background-color: rgba(163, 132, 86, 0.08);
+    background-color: var(--primary-dim);
 }
 
 body.light-mode .sidebar-footer {
@@ -3725,7 +4333,7 @@ body.light-mode select,
 body.light-mode textarea {
     background-color: #FFFFFF !important;
     color: #1A2621 !important;
-    border-color: rgba(163, 132, 86, 0.3) !important;
+    border-color: rgba(28, 28, 27, 0.08) !important;
 }
 
 body.light-mode input:focus, 
@@ -3788,7 +4396,7 @@ body.light-mode .suggestion-btn {
 }
 
 body.light-mode .suggestion-btn:hover {
-    background-color: rgba(163, 132, 86, 0.08);
+    background-color: var(--primary-dim);
 }
 
 /* Modals & Wizards in Light Mode */
@@ -3822,13 +4430,17 @@ body.light-mode .step-line {
 }
 
 body.light-mode .close-btn {
-    color: #1A2621;
+    color: var(--text-color);
 }
 
 /* Login Page Light Mode overrides */
 body.light-mode.login-body {
-    background-color: #FAF9F6;
-    background-image: radial-gradient(circle at 50% 50%, rgba(163, 132, 86, 0.06) 0%, #FAF9F6 80%);
+    background-color: var(--bg-color);
+    background-image:
+        linear-gradient(rgba(0, 82, 255, 0.005) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 82, 255, 0.005) 1px, transparent 1px),
+        radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0, 82, 255, 0.03) 0%, transparent 70%);
+    background-size: 48px 48px, 48px 48px, 100% 100%;
 }
 
 body.light-mode .login-card-container {
@@ -3837,7 +4449,7 @@ body.light-mode .login-card-container {
 }
 
 body.light-mode .login-title {
-    color: #1A2621;
+    color: var(--text-color);
 }
 
 body.light-mode .login-extra-row a {
@@ -3881,8 +4493,8 @@ body.light-mode .step-timeline-content:hover {
 }
 
 body.light-mode .login-info-box {
-    background-color: rgba(163, 132, 86, 0.05);
-    border-color: rgba(163, 132, 86, 0.25);
+    background-color: var(--primary-dim);
+    border-color: rgba(28, 28, 27, 0.08);
     color: var(--text-secondary);
 }
 
@@ -3986,7 +4598,7 @@ body.light-mode .forgot-pass-link:hover {
 
 body.light-mode .sidebar-link.return-investor:hover {
     color: var(--primary-color) !important;
-    background-color: rgba(163, 132, 86, 0.08) !important;
+    background-color: var(--primary-dim) !important;
 }
 
 body.light-mode .chatbot-name {
@@ -4109,4 +4721,151 @@ body.light-mode .profile-name {
     .corner-b2b .b2b-text {
         display: none;
     }
+}
+
+/* Sözleşme Durum Satır Tasnifleri */
+.contract-row-pending {
+    border-left: 5px solid #F1C40F !important;
+    background: rgba(241, 196, 15, 0.03) !important;
+}
+.contract-row-pending:hover {
+    background: rgba(241, 196, 15, 0.07) !important;
+}
+
+.contract-row-approved {
+    border-left: 5px solid #2ECC71 !important;
+    background: rgba(46, 204, 113, 0.03) !important;
+}
+.contract-row-approved:hover {
+    background: rgba(46, 204, 113, 0.07) !important;
+}
+
+.contract-row-expired {
+    border-left: 5px solid #E74C3C !important;
+    background: rgba(231, 76, 60, 0.02) !important;
+}
+.contract-row-expired:hover {
+    background: rgba(231, 76, 60, 0.05) !important;
+}
+
+/* Durum Sütunundaki Badge/Label tasarımları */
+.status-badge-pending {
+    background-color: rgba(241, 196, 15, 0.15) !important;
+    color: #F1C40F !important;
+    border: 1px solid rgba(241, 196, 15, 0.4) !important;
+    padding: 6px 12px !important;
+    border-radius: 4px !important;
+    font-weight: 700 !important;
+    font-size: 0.72rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+.status-badge-approved {
+    background-color: rgba(46, 204, 113, 0.15) !important;
+    color: #2ECC71 !important;
+    border: 1px solid rgba(46, 204, 113, 0.4) !important;
+    padding: 6px 12px !important;
+    border-radius: 4px !important;
+    font-weight: 700 !important;
+    font-size: 0.72rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+.status-badge-expired {
+    background-color: rgba(231, 76, 60, 0.15) !important;
+    color: #E74C3C !important;
+    border: 1px solid rgba(231, 76, 60, 0.4) !important;
+    padding: 6px 12px !important;
+    border-radius: 4px !important;
+    font-weight: 700 !important;
+    font-size: 0.72rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+/* ==========================================
+   ERİŞİLEBİLİRLİK: Azaltılmış Hareket
+   ========================================== */
+@media (prefers-reduced-motion: reduce) {
+    .gateway-body::before,
+    .gateway-body::after,
+    .gateway-header .logo-main,
+    .gateway-header::after,
+    .gateway-container::after,
+    .panel-icon,
+    .panel-content {
+        animation: none !important;
+    }
+
+    .gateway-panel,
+    .panel-overlay,
+    .panel-content,
+    .panel-icon,
+    .panel-btn {
+        transition: none !important;
+    }
+}
+
+/* ==========================================
+   INTERACTIVE ANIMATIONS & MICRO-INTERACTIONS (Baselayer Style)
+   ========================================== */
+
+/* Active scale click feedback */
+.btn:active,
+.gateway-panel:active,
+.sidebar-link:active,
+.p-card:active,
+.suggestion-btn:active,
+.theme-toggle-btn:active,
+.theme-toggle-icon-btn:active,
+.tab-btn:active,
+.wizard-step-card:active,
+.nav-link:active {
+    transform: scale(0.98) !important;
+}
+
+/* Smooth arrow transition inside buttons on hover */
+.btn i.fa-arrow-right,
+.panel-btn i.fa-arrow-right {
+    transition: transform 0.225s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.btn:hover i.fa-arrow-right,
+.panel-btn:hover i.fa-arrow-right,
+.gateway-panel:hover .panel-btn i {
+    transform: translateX(4px) !important;
+}
+
+/* Modal slide-up and fade-in entrances */
+@keyframes modalReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-content, 
+.corp-modal-content, 
+.lead-modal-content {
+    animation: modalReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+/* Smooth hover fade for nav items and footer links */
+.site-header nav a,
+.sidebar-link,
+.footer-links a,
+.gateway-footer-text a {
+    transition: opacity 0.225s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.site-header nav a:hover,
+.footer-links a:hover,
+.gateway-footer-text a:hover {
+    opacity: 0.65 !important;
 }

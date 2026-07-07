@@ -551,48 +551,51 @@
 
                 <!-- SECTION 7: CONTRACTS -->
                 <section class="dashboard-section" id="sec-contracts">
-                    <div class="pipeline-section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
-                        <div>
-                            <h2 class="section-title">B2B Sözleşmeler & Protokoller</h2>
-                            <p class="section-desc">Emlak ofisleri ile imzalanan veya onay bekleyen B2B iş ortaklığı ve yetki protokolleri.</p>
+                    <!-- Hiding B2B contracts section for now -->
+                    <div style="display: none;">
+                        <div class="pipeline-section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+                            <div>
+                                <h2 class="section-title">B2B Sözleşmeler & Protokoller</h2>
+                                <p class="section-desc">Emlak ofisleri ile imzalanan veya onay bekleyen B2B iş ortaklığı ve yetki protokolleri.</p>
+                            </div>
+                            <button class="btn btn-primary" id="openAddContractModalBtn" style="padding: 10px 20px; font-size: 0.75rem;">
+                                <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Yeni Sözleşme Yükle
+                            </button>
                         </div>
-                        <button class="btn btn-primary" id="openAddContractModalBtn" style="padding: 10px 20px; font-size: 0.75rem;">
-                            <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Yeni Sözleşme Yükle
-                        </button>
-                    </div>
 
-                    <!-- Sub-tabs for B2B contract filtering -->
-                    <div class="contract-sub-tabs" style="display: flex; gap: 10px; margin: 25px 0 15px 0; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
-                        <button class="btn btn-primary sub-tab-btn" data-filter="pending" style="padding: 8px 16px; font-size: 0.75rem;">
-                            <i class="fa-solid fa-hourglass-half" style="margin-right: 6px;"></i> Onay Bekleyen Sözleşmeler
-                        </button>
-                        <button class="btn btn-secondary sub-tab-btn" data-filter="approved" style="padding: 8px 16px; font-size: 0.75rem; background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);">
-                            <i class="fa-solid fa-circle-check" style="margin-right: 6px;"></i> Onaylanan Sözleşmeler
-                        </button>
-                        <button class="btn btn-secondary sub-tab-btn" data-filter="expired" style="padding: 8px 16px; font-size: 0.75rem; background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);">
-                            <i class="fa-solid fa-calendar-times" style="margin-right: 6px;"></i> Süresi Geçen Sözleşmeler
-                        </button>
-                    </div>
+                        <!-- Sub-tabs for B2B contract filtering -->
+                        <div class="contract-sub-tabs" style="display: flex; gap: 10px; margin: 25px 0 15px 0; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                            <button class="btn btn-primary sub-tab-btn" data-filter="pending" style="padding: 8px 16px; font-size: 0.75rem;">
+                                <i class="fa-solid fa-hourglass-half" style="margin-right: 6px;"></i> Onay Bekleyen Sözleşmeler
+                            </button>
+                            <button class="btn btn-secondary sub-tab-btn" data-filter="approved" style="padding: 8px 16px; font-size: 0.75rem; background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);">
+                                <i class="fa-solid fa-circle-check" style="margin-right: 6px;"></i> Onaylanan Sözleşmeler
+                            </button>
+                            <button class="btn btn-secondary sub-tab-btn" data-filter="expired" style="padding: 8px 16px; font-size: 0.75rem; background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);">
+                                <i class="fa-solid fa-calendar-times" style="margin-right: 6px;"></i> Süresi Geçen Sözleşmeler
+                            </button>
+                        </div>
 
-                    <div class="leads-table-container">
-                        <table class="leads-table">
-                            <thead>
-                                <tr>
-                                    <th>Sözleşme ID</th>
-                                    <th>Sözleşme Başlığı</th>
-                                    <th>Türü</th>
-                                    <th>Tarih</th>
-                                    <th>İmza Tarihi</th>
-                                    <th>Durum</th>
-                                    <th>Atanan Ofis</th>
-                                    <th>Ofis Atama</th>
-                                    <th>Aksiyonlar</th>
-                                </tr>
-                            </thead>
-                            <tbody id="contractsTableBody">
-                                <!-- Dinamik veri JS ile yüklenecektir -->
-                            </tbody>
-                        </table>
+                        <div class="leads-table-container">
+                            <table class="leads-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sözleşme ID</th>
+                                        <th>Sözleşme Başlığı</th>
+                                        <th>Türü</th>
+                                        <th>Tarih</th>
+                                        <th>İmza Tarihi</th>
+                                        <th>Durum</th>
+                                        <th>Atanan Ofis</th>
+                                        <th>Ofis Atama</th>
+                                        <th>Aksiyonlar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contractsTableBody">
+                                    <!-- Dinamik veri JS ile yüklenecektir -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <!-- PENDING INVESTOR CONTRACTS FOR CEO APPROVAL -->
@@ -600,6 +603,7 @@
                         <h2 class="section-title">Yatırımcı İmzalama & CEO Onay Süreçleri</h2>
                         <p class="section-desc">Ofis veya Danışmanlar tarafından atanan, yatırımcılar tarafından imzalanmış ve yürürlüğe girmesi için CEO (Yönetici) onayı bekleyen aktif sözleşmeler.</p>
                     </div>
+
                     <div class="leads-table-container">
                         <table class="leads-table">
                             <thead>
@@ -611,7 +615,23 @@
                                     <th>İmza Akışı</th>
                                     <th>Atayan Ofis/Kaynak</th>
                                     <th>Tarih</th>
-                                    <th>Durum</th>
+                                    <th style="user-select: none; min-width: 200px;">
+                                        <div style="display: flex; align-items: center; gap: 8px; justify-content: flex-start;">
+                                            <span>Durum:</span>
+                                            <select id="statusFilterSelect" style="background-color: var(--card-bg); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.15); padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; font-weight: 500; font-family: inherit; outline: none; max-width: 140px;">
+                                                <option value="all">Tümü</option>
+                                                <option value="pending-approval">Onay Bekleyen</option>
+                                                <option value="ceo-pending">Yönetici Onayı Bekliyor</option>
+                                                <option value="approved">Onaylanan</option>
+                                                <option value="expired">Süresi Geçen</option>
+                                                <option value="office-pending">Ofis İmzası Bekleniyor</option>
+                                                <option value="investor-pending">Yatırımcı İmzası Bekleniyor</option>
+                                            </select>
+                                            <button id="sortInvestorContractsBtn" style="background: transparent; border: none; color: #fff; cursor: pointer; padding: 0 4px; display: inline-flex; align-items: center;">
+                                                <i class="fa-solid fa-sort" style="font-size: 0.75rem;"></i>
+                                            </button>
+                                        </div>
+                                    </th>
                                     <th>CEO İşlemleri</th>
                                 </tr>
                             </thead>
@@ -981,6 +1001,30 @@
                             <i class="fa-solid fa-check" style="margin-right: 6px;"></i>Ata
                         </button>
                     </div>
+
+                    <!-- Parametre Giriş Alanları (Dinamik) -->
+                    <div id="investorContractParamsContainer" style="display: none; margin-top: 15px; padding: 15px; border: 1px dashed var(--border-color); border-radius: 6px; background: rgba(255,255,255,0.02);">
+                        <h5 style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary-color); margin-bottom: 12px; margin-top: 0;">Sözleşme Değişken Alanları</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 10px;">
+                            <div>
+                                <label style="display: block; font-size: 0.72rem; margin-bottom: 4px; color: var(--text-secondary);">Taraflar</label>
+                                <input type="text" id="paramParties" style="width: 100%; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: var(--text-primary); font-size: 0.78rem;">
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.72rem; margin-bottom: 4px; color: var(--text-secondary);">Bedel / Komisyon</label>
+                                <input type="text" id="paramPrice" style="width: 100%; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: var(--text-primary); font-size: 0.78rem;">
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.72rem; margin-bottom: 4px; color: var(--text-secondary);">Sözleşme Süresi</label>
+                                <input type="text" id="paramDuration" style="width: 100%; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: var(--text-primary); font-size: 0.78rem;">
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.72rem; margin-bottom: 4px; color: var(--text-secondary);">Cezai Şartlar</label>
+                                <input type="text" id="paramPenalty" style="width: 100%; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--card-bg); color: var(--text-primary); font-size: 0.78rem;">
+                            </div>
+                             <div id="paramPropertyFieldsContainer" style="grid-column: span 2;"></div>
+                         </div>
+                     </div>
                 </div>
                 <!-- Footer -->
                 <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">

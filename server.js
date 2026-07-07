@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const { Resend } = require('resend');
+const path = require('path');
 
 // Çevre değişkenlerini yükle
 dotenv.config();
@@ -16,6 +17,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'dist')));
 
 // Kayıtlı Yatırımcı Üyeler Veri Deposu (In-memory registered members database)
 const members = [
@@ -26,6 +28,22 @@ const members = [
         password: "investor2026",
         phone: "+90 555 444 3322",
         lastActive: "22.06.2026, 01:54:12"
+    },
+    {
+        id: "2",
+        name: "Murat Yılmaz",
+        email: "murat.investor@gmail.com",
+        password: "investor2026",
+        phone: "+90 532 999 8877",
+        lastActive: "-"
+    },
+    {
+        id: "3",
+        name: "Selin Demir",
+        email: "selin.investor@gmail.com",
+        password: "investor2026",
+        phone: "+90 544 888 7766",
+        lastActive: "-"
     }
 ];
 
@@ -35,6 +53,7 @@ const offices = [
         id: "1",
         name: "Altın Ortak Acente",
         email: "agency@vestaglobal.com",
+        password: "agency2026",
         phone: "+90 212 999 8877",
         region: "İstanbul / Beşiktaş",
         status: "Gold Partner",
@@ -56,6 +75,14 @@ const offices = [
                 role: "Ticari Gayrimenkul Danışmanı",
                 code: "VESTA-ALTIN-ELIF-5522",
                 lastActive: "-"
+            },
+            {
+                id: "1-3",
+                name: "Hakan Kaya",
+                email: "hakan@altinortak.com",
+                role: "Arsa Yatırım Uzmanı",
+                code: "VESTA-ALTIN-HAKAN-3344",
+                lastActive: "-"
             }
         ]
     },
@@ -63,6 +90,7 @@ const offices = [
         id: "2",
         name: "Bodrum Lüks Emlak",
         email: "bodrum@vestapartner.com",
+        password: "bodrum2026",
         phone: "+90 252 444 8899",
         region: "Muğla / Bodrum",
         status: "Silver Partner",
@@ -76,6 +104,22 @@ const offices = [
                 role: "Bodrum Bölge Danışmanı",
                 code: "VESTA-BODRUM-MURAT-4411",
                 lastActive: "-"
+            },
+            {
+                id: "2-2",
+                name: "Zeynep Arslan",
+                email: "zeynep@bodrumemlak.com",
+                role: "Lüks Portföy Yöneticisi",
+                code: "VESTA-BODRUM-ZEYNEP-2233",
+                lastActive: "-"
+            },
+            {
+                id: "2-3",
+                name: "Burak Çelik",
+                email: "burak@bodrumemlak.com",
+                role: "Gayrimenkul Yatırım Danışmanı",
+                code: "VESTA-BODRUM-BURAK-6677",
+                lastActive: "-"
             }
         ]
     },
@@ -83,12 +127,38 @@ const offices = [
         id: "3",
         name: "Ege Gayrimenkul Yatırım",
         email: "ege@vestapartner.com",
+        password: "ege2026",
         phone: "+90 232 555 1234",
         region: "İzmir / Çeşme",
         status: "Bronz Partner",
         code: "VESTA-EGE-2026",
         lastActive: "21.06.2026, 11:24:18",
-        employees: []
+        employees: [
+            {
+                id: "3-1",
+                name: "Aslı Tandoğan",
+                email: "asli@egegayrimenkul.com",
+                role: "Çeşme Bölge Sorumlusu",
+                code: "VESTA-EGE-ASLI-1122",
+                lastActive: "-"
+            },
+            {
+                id: "3-2",
+                name: "Gökhan Avcı",
+                email: "gokhan@egegayrimenkul.com",
+                role: "Yatırım Finansman Danışmanı",
+                code: "VESTA-EGE-GOKHAN-9988",
+                lastActive: "-"
+            },
+            {
+                id: "3-3",
+                name: "Merve Bulut",
+                email: "merve@egegayrimenkul.com",
+                role: "Konut ve Ticari Satış Danışmanı",
+                code: "VESTA-EGE-MERVE-7766",
+                lastActive: "-"
+            }
+        ]
     }
 ];
 
@@ -429,6 +499,43 @@ app.get('/api/members/profile', (req, res) => {
     return res.status(200).json({ success: true, member });
 });
 
+// Yatırımcı profil bilgilerini güncelle
+app.post('/api/members/profile/update', (req, res) => {
+    const { email, profileData } = req.body;
+    if (!email || !profileData) {
+        return res.status(400).json({ success: false, error: "Email ve profileData zorunludur." });
+    }
+    const member = members.find(m => m.email.toLowerCase() === email.toLowerCase());
+    if (!member) {
+        return res.status(404).json({ success: false, error: "Üye bulunamadı." });
+    }
+    
+    // Profil alanlarını güncelle
+    member.profile = {
+        identityNumber: profileData.identityNumber || "",
+        birthDate: profileData.birthDate || "",
+        address: profileData.address || "",
+        budget: profileData.budget || "",
+        propertyTypes: profileData.propertyTypes || [],
+        regions: profileData.regions || "",
+        purpose: profileData.purpose || "",
+        titleType: profileData.titleType || "individual",
+        companyTaxOffice: profileData.companyTaxOffice || "",
+        companyTaxNumber: profileData.companyTaxNumber || "",
+        powerOfAttorney: profileData.powerOfAttorney || "no",
+        bankName: profileData.bankName || "",
+        bankIban: profileData.bankIban || ""
+    };
+    
+    // Ana üye alanlarını da güncelle
+    if (profileData.phone) member.phone = profileData.phone;
+    if (profileData.name) member.name = profileData.name;
+
+    console.log(`[PROFILE-UPDATE] Member profile updated for: ${member.email}`);
+    return res.status(200).json({ success: true, member });
+});
+
+
 app.post('/api/members/assign', (req, res) => {
     const { memberId, officeId } = req.body;
     if (!memberId) {
@@ -677,6 +784,35 @@ app.post('/api/offices/add-employee', (req, res) => {
     return res.status(201).json({ success: true, employee: newEmp });
 });
 
+app.post('/api/b2b/login', (req, res) => {
+    const { email, password } = req.body;
+    if (!email || !password) {
+        return res.status(400).json({ success: false, error: "Lütfen e-posta ve şifrenizi giriniz." });
+    }
+
+    if (email === 'admin@vestaglobal.com' && password === 'vesta2026') {
+        console.log("B2B Giriş Başarılı: Admin");
+        return res.status(200).json({ success: true, role: 'admin' });
+    }
+
+    const office = offices.find(o => o.email.toLowerCase() === email.toLowerCase() && o.password === password);
+    if (office) {
+        office.lastActive = new Date().toLocaleString('tr-TR');
+        console.log(`B2B Ofis Girişi (Sahip) Başarılı: ${office.name}.`);
+        return res.status(200).json({
+            success: true,
+            role: 'agency',
+            isOwner: true,
+            officeId: office.id,
+            officeName: office.name,
+            userName: office.name + " Yetkilisi",
+            userRole: office.status
+        });
+    }
+
+    return res.status(400).json({ success: false, error: "Hatalı e-posta veya şifre!" });
+});
+
 app.post('/api/b2b/login-key', (req, res) => {
     const { key } = req.body;
     if (!key) {
@@ -803,7 +939,8 @@ const contracts = [
             parties: "Satıcı (Mülk Sahibi) & Alıcı (Yatırımcı)",
             price: "Bedel: Belirtilen Satış Tutarı • Komisyon: %2 + %2",
             duration: "Tapu Devri: Kararlaştırılan Resmi Tarih",
-            penalty: "%10 Cezai Şart • 2 Katı Kaparo İadesi"
+            penalty: "%10 Cezai Şart • 2 Katı Kaparo İadesi",
+            property: "İl/İlçe: .................... / ....................\nMahalle/Köy: ....................\nAda/Parsel: .................... / ....................\nBağımsız Bölüm No: ....................\nKat/Blok: .................... / ....................\nYüzölçümü: .................... m²\nTapu Niteliği (Mesken/Ofis/Arsa): ...................."
         },
         content: `TAŞINMAZ SATIŞ VAADİ VE ARACILIK SÖZLEŞMESİ
 
@@ -816,18 +953,12 @@ MADDE 2: SÖZLEŞMENİN KONUSU
 İşbu sözleşmenin konusu; SATICI'nın maliki bulunduğu ve aşağıda tapu detayları belirtilen gayrimenkulün ALICI'ya satışı, ALICI'nın bu gayrimenkulü satın almayı kabul etmesi ve tarafların karşılıklı hak, yükümlülük, ödeme şartları ile Aracı Kurum komisyon bedellerinin belirlenmesidir.
 
 MADDE 3: GAYRİMENKUL TAPU DETAYLARI
-İl/İlçe: .................... / ....................
-Mahalle/Köy: ....................
-Ada/Parsel: .................... / ....................
-Bağımsız Bölüm No: ....................
-Kat/Blok: .................... / ....................
-Yüzölçümü: .................... m²
-Tapu Niteliği (Mesken/Ofis/Arsa): ....................
+[Gayrimenkul Detayları]
 
 MADDE 4: SATIŞ BEDELİ VE ÖDEME PLANI
-4.1. Toplam Satış Bedeli: .................... (Yazıyla: ....................................................) TL olarak kararlaştırılmıştır.
-4.2. Güvence Bedeli (Kaparo): ALICI, işbu sözleşmenin imzalanmasıyla birlikte SATICI'ya .................... TL güvence bedeli ödemiştir. Bu bedel toplam satış bedelinden mahsup edilecektir.
-4.3. Bakiye Ödeme: Kalan .................... TL tutar, tapu devir günü Tapu Müdürlüğü'nde resmi işlemler esnasında nakden veya bloke çek yöntemiyle ödenecektir.
+4.1. Toplam Satış Bedeli: [Sözleşme Bedeli] olarak kararlaştırılmıştır.
+4.2. Güvence Bedeli (Kaparo): ALICI, işbu sözleşmenin imzalanmasıyla birlikte SATICI'ya sözleşmede öngörülen kaparo bedelini ödemiştir. Bu bedel toplam satış bedelinden mahsup edilecektir.
+4.3. Bakiye Ödeme: Kalan bakiye tutar, tapu devir günü Tapu Müdürlüğü'nde resmi işlemler esnasında nakden veya bloke çek yöntemiyle ödenecektir.
 
 MADDE 5: TAPU DEVRİ VE TAHLİYE ŞARTLARI
 5.1. SATICI, en geç .................... tarihine kadar tapu devir işlemlerini gerçekleştirmekle yükümlüdür.
@@ -864,7 +995,8 @@ MADDE 10: YETKİLİ MAHKEME
             parties: "Mülk Sahibi & Vesta Global Yetkili Temsilcisi",
             price: "Pazarlama Değeri: Belirtilen Bedel • Komisyon: %2 + KDV",
             duration: "Sözleşme Süresi: Karşılıklı Belirlenen Ay (Örn: 6 Ay)",
-            penalty: "Tek Yetki İhlalinde Hak Kazanılan Toplam Komisyon"
+            penalty: "Tek Yetki İhlalinde Hak Kazanılan Toplam Komisyon",
+            property: "İl/İlçe: .................... / ....................\nMahalle/Köy: ....................\nAda/Parsel: .................... / ....................\nNet/Brüt Kullanım Alanı: .................... m²\nHedeflenen Satış / Kiralama Bedeli: .................... TL"
         },
         content: `TAŞINMAZ PAZARLAMA VE SATIŞ YETKİ BELGESİ
 
@@ -876,11 +1008,7 @@ MADDE 2: YETKİLENDİRMENİN KONUSU VE KAPSAMI
 Mülk Sahibi, mülkiyetinde ve tasarrufunda bulunan aşağıda kayıtlı taşınmazın satılması / kiralanması amacıyla Yetkili Aracı Kurum'u tek yetkili pazarlama kuruluşu olarak tayin etmiştir. Yetkili Aracı Kurum, taşınmazın pazarlanması, müşteri bulunması ve sunum süreçlerinde tam yetkilidir.
 
 MADDE 3: GAYRİMENKUL DETAYLARI VE PAZARLAMA DEĞERİ
-İl/İlçe: .................... / ....................
-Mahalle/Köy: ....................
-Ada/Parsel: .................... / ....................
-Net/Brüt Kullanım Alanı: .................... m²
-Hedeflenen Satış / Kiralama Bedeli: .................... TL
+[Gayrimenkul Detayları]
 
 MADDE 4: SÖZLEŞMENİN SÜRESİ
 4.1. İşbu pazarlama yetki belgesi, taraflarca imzalandığı tarihten itibaren .................... ay süreyle geçerlidir.
@@ -918,7 +1046,8 @@ MADDE 9: YETKİLİ MAHKEME
             parties: "Vesta Gayrimenkul Danışmanı & Alıcı Adayı",
             price: "Yer Gösterme Ücretsiz • Komisyon Oranı: %2 + KDV",
             duration: "Hukuki Geçerlilik Süresi: Gösterimden İtibaren 2 Yıl",
-            penalty: "Aracıyı Devre Dışı Bırakma Halinde Toplam Komisyonun 2 Katı"
+            penalty: "Aracıyı Devre Dışı Bırakma Halinde Toplam Komisyonun 2 Katı",
+            property: "1. Taşınmaz Adresi/Tapu: ................................................................ Gösterim Tarihi: ....................\n2. Taşınmaz Adresi/Tapu: ................................................................ Gösterim Tarihi: ....................\n3. Taşınmaz Adresi/Tapu: ................................................................ Gösterim Tarihi: ...................."
         },
         content: `TAŞINMAZ YER GÖSTERME SÖZLEŞMESİ
 
@@ -931,9 +1060,7 @@ MADDE 2: SÖZLEŞMENİN AMACI VE YASAL DAYANAĞI
 
 MADDE 3: GÖSTERİLEN TAŞINMAZLARIN LİSTESİ
 Aşağıda tapu ve adres bilgileri belirtilen taşınmazlar Alıcı Adayı'na Yetkili Danışman tarafından gösterilmiştir:
-1. Taşınmaz Adresi/Tapu: ................................................................ Gösterim Tarihi: ....................
-2. Taşınmaz Adresi/Tapu: ................................................................ Gösterim Tarihi: ....................
-3. Taşınmaz Adresi/Tapu: ................................................................ Gösterim Tarihi: ....................
+[Gayrimenkul Detayları]
 
 MADDE 4: ALICI ADAYININ TAAHHÜTLERİ
 Alıcı Adayı, Yetkili Danışman tarafından kendisine gösterilen gayrimenkulleri, Yetkili Danışmanı devre dışı bırakarak doğrudan doğruya mülk sahibinden veya başka bir aracı vasıtasıyla satın alamaz ya da kiralayamaz. Bu kural Alıcı Adayı'nın birinci derece yakınlarını, ortaklarını veya şirketi adına yapılan alımları da kapsar.
@@ -961,7 +1088,8 @@ MADDE 7: UYUŞMAZLIKLARIN ÇÖZÜMÜ
             parties: "Kiraya Veren (Mal Sahibi) & Kiracı",
             price: "Bedel: Belirtilen Aylık Kira • Depozito: Maksimum 3 Aylık",
             duration: "Kira Süresi: 1 Yıl (TÜFE Oranında Yenilemeli)",
-            penalty: "Kira Gecikmesinde Yasal Temerrüt Faizi ve Tahliye Sebebi"
+            penalty: "Kira Gecikmesinde Yasal Temerrüt Faizi ve Tahliye Sebebi",
+            property: "Taşınmazın Adresi: ........................................................................................\nNitelik / Cinsi (Konut/Ofis/Dükkan): ....................\nTapu Detayları (Ada/Parsel/Daire No): .................... / .................... / ...................."
         },
         content: `KONUT VE İŞYERİ KİRA SÖZLEŞMESİ
 
@@ -971,15 +1099,13 @@ MADDE 1: TARAFLAR
 1.3. ARACI: Vesta Global Gayrimenkul Yatırım A.Ş.
 
 MADDE 2: KİRALANAN TAŞINMAZ BİLGİLERİ
-Taşınmazın Adresi: ........................................................................................
-Nitelik / Cinsi (Konut/Ofis/Dükkan): ....................
-Tapu Detayları (Ada/Parsel/Daire No): .................... / .................... / ....................
+[Gayrimenkul Detayları]
 
 MADDE 3: KİRALAMA KOŞULLARI VE KİRA BEDELİ
-3.1. Kira Süresi: İşbu sözleşme imza tarihinden itibaren 1 (Bir) Yıl süreyle geçerlidir. Sözleşme başlangıç tarihi ....................'dir.
-3.2. Kira Bedeli: Aylık net kira bedeli .................... TL'dir. Kira, her ayın en geç 5. günü Kiraya Verenin belirtilen IBAN hesabına açıklama kısmına "Kira Ödemesi" yazılarak yatırılacaktır.
+3.1. Kira Süresi: İşbu sözleşme imza tarihinden itibaren [Sözleşme Süresi] geçerlidir.
+3.2. Kira Bedeli: Aylık net kira bedeli [Sözleşme Bedeli]'dir. Kira, her ayın en geç 5. günü Kiraya Verenin belirtilen IBAN hesabına açıklama kısmına "Kira Ödemesi" yazılarak yatırılacaktır.
 3.3. Artış Oranı: Kira süresi bitiminde sözleşmenin yenilenmesi halinde, yeni kira bedeli bir önceki yılın TÜFE 12 aylık ortalama değişim oranından az olmamak üzere yasal sınır limitinde belirlenecektir.
-3.4. Depozito (Güvence Bedeli): Kiracı, taşınmazdaki demirbaşların korunması ve borçsuz teslim güvencesi olarak Kiraya Verene sözleşme tarihinde .................... TL depozito bedelini nakden/havale ile ödemiştir.
+3.4. Depozito (Güvence Bedeli): Kiracı, taşınmazdaki demirbaşların korunması ve borçsuz teslim güvencesi olarak Kiraya Verene sözleşme tarihinde [Cezai Şartlar] depozito bedeli olarak ödemiştir.
 
 MADDE 4: TARAFLARIN BORÇ VE YÜKÜMLÜLÜKLERİ
 4.1. Kiracı, taşınmazı kısmen veya tamamen alt kiraya veremez, başkasına devredemez veya ortak alamaz.
@@ -1006,7 +1132,8 @@ Anlaşmazlıklarda İstanbul Mahkemeleri ve İcra Daireleri yetkilidir.`
             parties: "Vesta Global (Franchisor) & Acente Ortağı (Franchisee)",
             price: "Giriş Bedeli + %5 Aylık Royalty Payı",
             duration: "Sözleşme Geçerlilik Süresi: 5 Yıl",
-            penalty: "Marka ve Bölge İhlalinde 50.000 USD Cezai Şart"
+            penalty: "Marka ve Bölge İhlalinde 50.000 USD Cezai Şart",
+            property: "Franchisee'nin yetkilendirildiği özel faaliyet alanı .................... sınırlarıdır."
         },
         content: `B2B FRANCHISE VE MARKA LİSANS SÖZLEŞMESİ
 
@@ -1018,12 +1145,12 @@ MADDE 2: SÖZLEŞMENİN KONUSU
 İşbu sözleşmenin konusu; Franchisor'a ait tescilli "Vesta Global" markasının, kurumsal kimliğinin, know-how birikiminin, B2B acente portal yazılımının ve iş modellerinin, Franchisee tarafından belirlenen özel coğrafi bölge sınırları içerisinde gayrimenkul pazarlama faaliyetlerinde kullanım haklarının lisanslanmasıdır.
 
 MADDE 3: FAALİYET ALANI VE BÖLGE MÜNHASIRLIĞI
-Franchisee'nin yetkilendirildiği özel faaliyet alanı .................... sınırlarıdır. Franchisor bu bölge sınırları içinde başka bir B2B acentesine franchise vermemeyi ve bölge korumasını sağlamayı taahhüt eder. Franchisee bu bölge dışında tabela ve temsilcilik kullanamaz.
+[Gayrimenkul Detayları]
 
 MADDE 4: GİRİŞ VE ROYALTY (LİSANS) BEDELLERİ
-4.1. Franchise Giriş Bedeli: Sözleşmenin imzası anında .................... TL tek seferlik franchise giriş bedeli ödenmiştir.
+4.1. Franchise Giriş Bedeli: Sözleşmenin imzası anında [Sözleşme Bedeli] tek seferlik franchise giriş bedeli ödenmiştir.
 4.2. Royalty Bedeli (Lisans Payı): Franchisee, her ay elde ettiği brüt komisyon/hizmet gelirinin %5'i + KDV oranındaki bedeli takip eden ayın 5. gününe kadar Franchisor banka hesabına ödeyecektir.
-4.3. Reklam Katılım Payı: Franchisee, genel marka pazarlama faaliyetleri kapsamında her ay sabit .................... TL reklam katılım bedeli ödemeyi kabul eder.
+4.3. Reklam Katılım Payı: Franchisee, genel marka pazarlama faaliyetleri kapsamında her ay sabit [Cezai Şartlar] reklam katılım bedeli ödemeyi kabul eder.
 
 MADDE 5: EĞİTİM, STANDARTLAR VE DENETİM
 Franchisee, Vesta Global kurumsal kimlik kılavuzuna (renkler, mobilyalar, logolar vb.) tam uyum sağlamak zorundadır. Franchisor, ofisi çalışma saatleri içinde kalite standartları yönünden denetleme ve personeli zorunlu eğitim programlarına tabi tutma hakkına sahiptir.
@@ -1056,7 +1183,8 @@ MADDE 10: YETKİLİ MAHKEME
             parties: "Arsa Sahibi (Kat Malikleri) & Yüklenici (Müteahhit)",
             price: "Paylaşım Oranı: %50 Arsa Sahibi / %50 Yüklenici",
             duration: "Proje Süresi: 6 Ay Ruhsat + 24 Ay İnşaat Yapımı",
-            penalty: "Gecikme Halinde Bağımsız Bölüm Başına Aylık Gecikme Cezası"
+            penalty: "Gecikme Halinde Bağımsız Bölüm Başına Aylık Gecikme Cezası",
+            property: "İl/İlçe: .................... / ....................\nMahalle/Köy: ....................\nAda/Parsel: .................... / ....................\nMevcut Alan: .................... m²\nİmar Durumu: Konut / Ticari imarlı inşaat arazisi."
         },
         content: `ARSA PAYI KARŞILIĞI İNŞAAT VE SATIŞ VAADİ SÖZLEŞMESİ
 
@@ -1066,11 +1194,7 @@ MADDE 1: TARAFLAR
 1.3. ARACI/DANIŞMAN: Vesta Global Gayrimenkul Yatırım A.Ş.
 
 MADDE 2: İNŞAAT YAPILACAK TAŞINMAZIN TAPU DETAYLARI
-İl/İlçe: .................... / ....................
-Mahalle/Köy: ....................
-Ada/Parsel: .................... / ....................
-Mevcut Alan: .................... m²
-İmar Durumu: Konut / Ticari imarlı inşaat arazisi.
+[Gayrimenkul Detayları]
 
 MADDE 3: SÖZLEŞMENİN KONUSU
 İşbu sözleşmenin konusu, Arsa Sahibi'nin yukarıda belirtilen taşınmazı üzerinde, Yüklenici'nin imar mevzuatına, onaylı mimari projesine ve ekli teknik şartnameye uygun olarak kendi finansmanı ve maliyetiyle bina/binalar inşa etmesi, bunun karşılığında Arsa Sahibi'nin tapuda belirlenen arsa paylarını Yüklenici'ye devretmesi süreçlerinin düzenlenmesidir.
@@ -1083,7 +1207,7 @@ MADDE 5: İNŞAAT SÜRESİ VE RUHSAT KOŞULLARI
 5.2. Ruhsat alım tarihinden itibaren en geç 24 ay içinde inşaatı eksiksiz, anahtar teslim ve iskanı alınmış şekilde teslim etmeyi taahhüt eder.
 
 MADDE 6: TESLİM GECİKMELERİ VE CEZAİ HÜKÜMLER
-İnşaatın süresinde teslim edilmemesi halinde Yüklenici, gecikilen her ay için Arsa Sahibi'ne her bağımsız bölüm başına aylık .................... TL gecikme tazminatı (kira kaybı yardımı) ödeyecektir. Gecikmenin 6 ayı aşması durumunda Arsa Sahibi sözleşmeyi tek taraflı feshederek yarım kalan inşaatı devralma hakkına sahiptir.
+İnşaatın süresinde teslim edilmemesi halinde Yüklenici, gecikilen her ay için Arsa Sahibi'ne her bağımsız bölüm başına aylık [Cezai Şartlar] gecikme tazminatı (kira kaybı yardımı) ödeyecektir. Gecikmenin 6 ayı aşması durumunda Arsa Sahibi sözleşmeyi tek taraflı feshederek yarım kalan inşaatı devralma hakkına sahiptir.
 
 MADDE 7: KADEMELİ TAPU DEVRİ AŞAMALARI
 Arsa Sahibi, Yüklenici'ye ait bağımsız bölümlerin tapu devirlerini inşaatın ilerleme seviyesine göre kademeli olarak gerçekleştirecektir:
@@ -1259,10 +1383,10 @@ app.post('/api/contracts/:id/sign', (req, res) => {
 // Vesta Global Firma Bilgileri
 const VESTA_GLOBAL_INFO = {
     name: "VESTA GLOBAL GAYRİMENKUL VE YATIRIM A.Ş.",
-    address: "Esentepe Mah. Büyükdere Cad. No:127 K:5, 34394 Şişli / İstanbul",
-    phone: "+90 212 999 88 77",
+    address: "Alpaslan Mah. Aşık Veysel Blv. No:12, Melikgazi / Kayseri",
+    phone: "+90 535 044 70 05",
     taxId: "İstanbul V.D. – 1234567890",
-    authorizedPerson: "Ahmet Vesta",
+    authorizedPerson: "Mahmutcan Özyurt",
     authorizedTitle: "Yönetim Kurulu Başkanı & CEO",
     email: "info@vestaglobal.com"
 };
@@ -1313,7 +1437,92 @@ const CONTRACT_STATUS = {
  *   adminApproverTitle: string | null,
  * }
  */
-const investorContractAssignments = [];
+const investorContractAssignments = [
+    {
+        assignmentId: "ASG-MOCK-PEND",
+        memberId: "1",
+        contractId: "CON-TR-203",
+        assignDate: "20.06.2026",
+        note: "CEO Onayı bekleyen yer gösterme belgesi.",
+        signatureFlow: 3,
+        status: "Yönetici Onayı Bekleniyor",
+        assignedBy: "advisor",
+        assignedByName: "Caner Yılmaz",
+        assignedByOfficeId: "1",
+        assignedByOfficeName: "Altın Ortak Acente",
+        officeSigned: true,
+        officeSignedDate: "20.06.2026",
+        officeSignerName: "Caner Yılmaz",
+        investorSigned: true,
+        investorSignedDate: "21.06.2026",
+        investorName: "Mehmet Can",
+        investorEmail: "investor@vestaglobal.com",
+        investorPhone: "+90 532 111 2233",
+        investorIdentity: "32145698712",
+        investorBirthDate: "1988-05-12",
+        investorAddress: "Nispetiye Cad. No:12 D:4 Etiler, Beşiktaş / İstanbul",
+        adminApproved: false,
+        adminApprovedDate: null,
+        adminApproverName: null,
+        adminApproverTitle: null
+    },
+    {
+        assignmentId: "ASG-MOCK-APP",
+        memberId: "1",
+        contractId: "CON-TR-204",
+        assignDate: "10.05.2026",
+        note: "Yürürlükteki kira sözleşmesi.",
+        signatureFlow: 3,
+        status: "Yürürlükte",
+        assignedBy: "advisor",
+        assignedByName: "Caner Yılmaz",
+        assignedByOfficeId: "1",
+        assignedByOfficeName: "Altın Ortak Acente",
+        officeSigned: true,
+        officeSignedDate: "10.05.2026",
+        officeSignerName: "Caner Yılmaz",
+        investorSigned: true,
+        investorSignedDate: "12.05.2026",
+        investorName: "Mehmet Can",
+        investorEmail: "investor@vestaglobal.com",
+        investorPhone: "+90 532 111 2233",
+        investorIdentity: "32145698712",
+        investorBirthDate: "1988-05-12",
+        investorAddress: "Nispetiye Cad. No:12 D:4 Etiler, Beşiktaş / İstanbul",
+        adminApproved: true,
+        adminApprovedDate: "15.05.2026",
+        adminApproverName: "Mahmutcan Özyurt",
+        adminApproverTitle: "Yönetim Kurulu Başkanı & CEO"
+    },
+    {
+        assignmentId: "ASG-MOCK-EXP",
+        memberId: "1",
+        contractId: "CON-TR-202",
+        assignDate: "01.01.2025",
+        note: "Süresi geçmiş pazarlama yetki belgesi.",
+        signatureFlow: 3,
+        status: "Süresi Geçti",
+        assignedBy: "advisor",
+        assignedByName: "Caner Yılmaz",
+        assignedByOfficeId: "1",
+        assignedByOfficeName: "Altın Ortak Acente",
+        officeSigned: true,
+        officeSignedDate: "01.01.2025",
+        officeSignerName: "Caner Yılmaz",
+        investorSigned: true,
+        investorSignedDate: "02.01.2025",
+        investorName: "Mehmet Can",
+        investorEmail: "investor@vestaglobal.com",
+        investorPhone: "+90 532 111 2233",
+        investorIdentity: "32145698712",
+        investorBirthDate: "1988-05-12",
+        investorAddress: "Nispetiye Cad. No:12 D:4 Etiler, Beşiktaş / İstanbul",
+        adminApproved: true,
+        adminApprovedDate: "05.01.2025",
+        adminApproverName: "Mahmutcan Özyurt",
+        adminApproverTitle: "Yönetim Kurulu Başkanı & CEO"
+    }
+];
 
 // ─── YARDIMCI: Atama nesnesi oluşturma ───────────────────────────
 function buildAssignment(memberId, contractId, options = {}) {
@@ -1321,14 +1530,29 @@ function buildAssignment(memberId, contractId, options = {}) {
         assignedBy = "admin",
         assignedByName = "Vesta Global Admin",
         officeId = null,
-        note = ""
+        note = "",
+        parameters = null
     } = options;
 
     const office = officeId ? offices.find(o => o.id === officeId.toString()) : null;
+    const member = members.find(m => m.id === memberId.toString());
     const signatureFlow = (assignedBy === "office" || assignedBy === "advisor") ? 3 : 2;
     const initialStatus = signatureFlow === 3
         ? CONTRACT_STATUS.OFFICE_SIGNATURE_PENDING
         : CONTRACT_STATUS.INVESTOR_SIGNATURE_PENDING;
+
+    const contract = contracts.find(c => c.id === contractId);
+    const defaultParams = contract ? (contract.parameters || {}) : {
+        parties: "—",
+        price: "—",
+        duration: "—",
+        penalty: "—",
+        property: "—"
+    };
+    const finalParameters = {
+        ...defaultParams,
+        ...(parameters || {})
+    };
 
     return {
         assignmentId: `ASG-${Date.now()}`,
@@ -1338,6 +1562,7 @@ function buildAssignment(memberId, contractId, options = {}) {
         note,
         signatureFlow,
         status: initialStatus,
+        parameters: finalParameters,
         // Atayan taraf
         assignedBy,
         assignedByName,
@@ -1352,12 +1577,15 @@ function buildAssignment(memberId, contractId, options = {}) {
         officeSigned: false,
         officeSignedDate: null,
         officeSignerName: null,
-        // Yatırımcı imzası
+        // Yatırımcı imzası (Alıcı bilgileri atama anında doldurulur)
         investorSigned: false,
         investorSignedDate: null,
-        investorName: null,
-        investorEmail: null,
-        investorPhone: null,
+        investorName: member ? member.name : null,
+        investorEmail: member ? member.email : null,
+        investorPhone: member ? member.phone : null,
+        investorIdentity: member && member.profile && member.profile.identityNumber ? member.profile.identityNumber : "32145698712",
+        investorBirthDate: member && member.profile && member.profile.birthDate ? member.profile.birthDate : "1988-05-12",
+        investorAddress: member && member.profile && member.profile.address ? member.profile.address : "Nispetiye Cad. No:12 D:4 Etiler, Beşiktaş / İstanbul",
         // Admin onayı
         adminApproved: false,
         adminApprovedDate: null,
@@ -1369,7 +1597,7 @@ function buildAssignment(memberId, contractId, options = {}) {
 // ─── POST /api/investor-contracts/assign ─────────────────────────
 // Admin, ofis veya danışman tarafından yatırımcıya sözleşme ata
 app.post('/api/investor-contracts/assign', (req, res) => {
-    const { memberId, contractId, note, assignedBy, assignedByName, officeId } = req.body;
+    const { memberId, contractId, note, assignedBy, assignedByName, officeId, parameters } = req.body;
     if (!memberId || !contractId) {
         return res.status(400).json({ success: false, error: "memberId ve contractId zorunludur." });
     }
@@ -1392,7 +1620,8 @@ app.post('/api/investor-contracts/assign', (req, res) => {
         assignedBy: assignedBy || "admin",
         assignedByName: assignedByName || "Vesta Global Admin",
         officeId: officeId || null,
-        note: note || ""
+        note: note || "",
+        parameters: parameters || null
     });
     investorContractAssignments.push(assignment);
 
@@ -1450,12 +1679,16 @@ app.post('/api/investor-contracts/:contractId/investor-sign', (req, res) => {
     const member = members.find(m => m.id === memberId.toString());
     if (!member) return res.status(404).json({ success: false, error: "Yatırımcı bulunamadı." });
 
+    const mProfile = member.profile || {};
     const signDate = new Date().toLocaleDateString('tr-TR');
     assignment.investorSigned = true;
     assignment.investorSignedDate = signDate;
     assignment.investorName = member.name;
     assignment.investorEmail = member.email;
     assignment.investorPhone = member.phone;
+    assignment.investorIdentity = mProfile.identityNumber || assignment.investorIdentity || "32145698712";
+    assignment.investorBirthDate = mProfile.birthDate || assignment.investorBirthDate || "1988-05-12";
+    assignment.investorAddress = mProfile.address || assignment.investorAddress || "Nispetiye Cad. No:12 D:4 Etiler, Beşiktaş / İstanbul";
     assignment.status = CONTRACT_STATUS.ADMIN_APPROVAL_PENDING;
 
     console.log(`[INVESTOR-SIGN] ${member.name} → ${contractId} → Yönetici onayı bekleniyor`);
@@ -1516,7 +1749,13 @@ app.get('/api/investor-contracts', (req, res) => {
     const result = assignments.map(a => {
         const contract = contracts.find(c => c.id === a.contractId);
         if (!contract) return null;
-        return { ...contract, ...a, contractId: contract.id };
+        return {
+            ...contract,
+            ...a,
+            status: a.status,
+            adminApproved: a.adminApproved,
+            contractId: contract.id
+        };
     }).filter(Boolean);
 
     return res.status(200).json({ success: true, contracts: result, member: { id: member.id, name: member.name, email: member.email, phone: member.phone } });
@@ -1533,6 +1772,8 @@ app.get('/api/investor-contracts/pending-approval', (req, res) => {
         return {
             ...contract,
             ...a,
+            status: a.status,
+            adminApproved: a.adminApproved,
             memberName: member ? member.name : '-',
             memberEmail: member ? member.email : '-',
             contractId: contract.id
@@ -1551,12 +1792,61 @@ app.get('/api/investor-contracts/all', (req, res) => {
         return {
             ...contract,
             ...a,
+            status: a.status,
+            adminApproved: a.adminApproved,
             memberName: member ? member.name : '-',
             memberEmail: member ? member.email : '-',
+            memberAssignedOfficeId: member ? member.assignedOfficeId : null,
+            memberAssignedOfficeName: member ? member.assignedOfficeName : null,
             contractId: contract.id
         };
     }).filter(Boolean);
     return res.status(200).json({ success: true, assignments: summary, vestaInfo: VESTA_GLOBAL_INFO });
+});
+
+// ─── POST /api/investor-contracts/update-status ──────────────────
+app.post('/api/investor-contracts/update-status', (req, res) => {
+    const { contractId, memberId, status } = req.body;
+    if (!contractId || !memberId || !status) {
+        return res.status(400).json({ success: false, error: "contractId, memberId ve status zorunludur." });
+    }
+    const assignment = investorContractAssignments.find(
+        a => a.memberId === memberId.toString() && a.contractId === contractId
+    );
+    if (!assignment) {
+        return res.status(404).json({ success: false, error: "Atama bulunamadı." });
+    }
+    assignment.status = status;
+    if (status === 'Yürürlükte') {
+        assignment.adminApproved = true;
+        assignment.adminApprovedDate = new Date().toLocaleDateString('tr-TR');
+        if (!assignment.adminApproverName) {
+            assignment.adminApproverName = VESTA_GLOBAL_INFO.authorizedPerson;
+            assignment.adminApproverTitle = VESTA_GLOBAL_INFO.authorizedTitle;
+        }
+    } else {
+        assignment.adminApproved = false;
+    }
+    console.log(`[STATUS-UPDATE] B2C Contract ${contractId} status updated to: ${status}`);
+    return res.status(200).json({ success: true, assignment });
+});
+
+// ─── POST /api/contracts/update-status ───────────────────────────
+app.post('/api/contracts/update-status', (req, res) => {
+    const { contractId, status } = req.body;
+    if (!contractId || !status) {
+        return res.status(400).json({ success: false, error: "contractId ve status zorunludur." });
+    }
+    const contract = contracts.find(c => c.id === contractId);
+    if (!contract) {
+        return res.status(404).json({ success: false, error: "Sözleşme bulunamadı." });
+    }
+    contract.status = status;
+    if (status === 'Yürürlükte' && !contract.signDate) {
+        contract.signDate = new Date().toLocaleDateString('tr-TR');
+    }
+    console.log(`[STATUS-UPDATE] B2B Contract ${contractId} status updated to: ${status}`);
+    return res.status(200).json({ success: true, contract });
 });
 
 // ─── GET /api/vesta-info ─────────────────────────────────────────

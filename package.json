@@ -5,9 +5,10 @@
   "main": "index.html",
   "scripts": {
     "server": "node --watch server.js",
-    "client": "vite --port 3003 --host",
+    "client": "vite --port 3000 --host",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "build": "vite build",
+    "start": "vite build && node server.js",
     "preview": "vite preview"
   },
   "devDependencies": {
@@ -18,6 +19,7 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "framer-motion": "^12.42.0",
     "resend": "^6.14.0"
   }
 }
