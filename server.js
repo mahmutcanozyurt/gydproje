@@ -409,6 +409,10 @@ app.post('/api/send-email', async (req, res) => {
     }
 });
 
+// API yanıtlarında şifre alanını asla dışarı sızdırma
+const sanitizeMember = (m) => { const { password, ...safe } = m; return safe; };
+const sanitizeOffice = (o) => { const { password, ...safe } = o; return safe; };
+
 // Gelen Talepleri Listeleme API Rotası (B2B Dashboard için)
 app.get('/api/leads', (req, res) => {
     return res.status(200).json({ success: true, leads });
@@ -484,7 +488,7 @@ app.get('/api/members', (req, res) => {
     } else if (officeName) {
         filteredMembers = filteredMembers.filter(m => m.assignedOfficeName === officeName);
     }
-    return res.status(200).json({ success: true, members: filteredMembers });
+    return res.status(200).json({ success: true, members: filteredMembers.map(sanitizeMember) });
 });
 
 app.get('/api/members/profile', (req, res) => {
@@ -496,7 +500,7 @@ app.get('/api/members/profile', (req, res) => {
     if (!member) {
         return res.status(404).json({ success: false, error: "Üye bulunamadı." });
     }
-    return res.status(200).json({ success: true, member });
+    return res.status(200).json({ success: true, member: sanitizeMember(member) });
 });
 
 // Yatırımcı profil bilgilerini güncelle
@@ -532,7 +536,7 @@ app.post('/api/members/profile/update', (req, res) => {
     if (profileData.name) member.name = profileData.name;
 
     console.log(`[PROFILE-UPDATE] Member profile updated for: ${member.email}`);
-    return res.status(200).json({ success: true, member });
+    return res.status(200).json({ success: true, member: sanitizeMember(member) });
 });
 
 
@@ -559,7 +563,7 @@ app.post('/api/members/assign', (req, res) => {
     }
     
     console.log(`Yatırımcı Ataması Başarılı: ${member.name} -> ${member.assignedOfficeName || 'Atanmadı'}`);
-    return res.status(200).json({ success: true, member });
+    return res.status(200).json({ success: true, member: sanitizeMember(member) });
 });
 
 app.post('/api/members/assign-advisor', (req, res) => {
@@ -593,11 +597,11 @@ app.post('/api/members/assign-advisor', (req, res) => {
     }
 
     console.log(`Yatırımcı Danışman Ataması Başarılı: ${member.name} -> ${member.assignedEmployeeName || 'Atanmadı'}`);
-    return res.status(200).json({ success: true, member });
+    return res.status(200).json({ success: true, member: sanitizeMember(member) });
 });
 
 app.get('/api/offices', (req, res) => {
-    return res.status(200).json({ success: true, offices });
+    return res.status(200).json({ success: true, offices: offices.map(sanitizeOffice) });
 });
 
 app.post('/api/offices/:id/generate-code', (req, res) => {
@@ -691,7 +695,7 @@ app.post('/api/offices/update', (req, res) => {
     }
 
     console.log(`B2B Emlak Ofisi Güncellendi: ${office.name} (ID: ${office.id})`);
-    return res.status(200).json({ success: true, office });
+    return res.status(200).json({ success: true, office: sanitizeOffice(office) });
 });
 
 function getOfficeLimit(status) {

@@ -2072,10 +2072,76 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+        function renderOffices(officesList) {
+            const tableBody = document.getElementById('officesTableBody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+
+            if (!officesList || officesList.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px;">Henüz kayıtlı emlak ofisi bulunmamaktadır.</td></tr>`;
+                return;
+            }
+
+            officesList.forEach(office => {
+                const tr = document.createElement('tr');
+
+                const isGold = (office.status || '').toLowerCase().includes('gold');
+                const statusBadge = `<span style="background-color:${isGold ? 'rgba(255, 193, 7, 0.12)' : 'rgba(160, 174, 192, 0.12)'}; color:${isGold ? '#FFC107' : '#A0AEC0'}; font-size:0.72rem; padding:4px 10px; border-radius:4px; font-weight:600; white-space:nowrap;">${office.status || '-'}</span>`;
+
+                const codeBadge = office.code
+                    ? `<code style="background-color:rgba(197, 168, 128, 0.12); color:var(--primary-color); font-size:0.72rem; padding:4px 8px; border-radius:4px; white-space:nowrap;">${office.code}</code>`
+                    : `<span style="font-size:0.75rem; color:var(--text-dark); font-style:italic;">Üretilmedi</span>`;
+
+                tr.innerHTML = `
+                    <td><strong>#${office.id}</strong></td>
+                    <td><strong>${office.name}</strong></td>
+                    <td>${office.email}</td>
+                    <td>${office.phone || '-'}</td>
+                    <td>${office.region || '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td><span style="font-size:0.8rem; color:var(--text-dark);">${office.lastActive || '-'}</span></td>
+                    <td>${codeBadge}</td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm edit-office-btn"
+                            data-office-id="${office.id}"
+                            style="padding: 6px 12px; font-size: 0.7rem; white-space: nowrap;">
+                            <i class="fa-solid fa-pen-to-square" style="margin-right: 4px;"></i>Düzenle
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            // "Düzenle" butonları: mevcut editOfficeModal'ı doldurup açar
+            tableBody.querySelectorAll('.edit-office-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const office = (officesCache || officesList).find(o => o.id === btn.getAttribute('data-office-id'));
+                    if (!office) return;
+
+                    const modal = document.getElementById('editOfficeModal');
+                    if (!modal) return;
+
+                    const setVal = (id, value) => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = value ?? '';
+                    };
+                    setVal('eoOfficeId', office.id);
+                    setVal('eoOfficeName', office.name);
+                    setVal('eoEmail', office.email);
+                    setVal('eoPhone', office.phone);
+                    setVal('eoStatus', office.status);
+                    setVal('eoRegion', office.region);
+
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+        }
+
         async function fetchAndRenderOffices() {
             const tableBody = document.getElementById('officesTableBody');
             if (tableBody && !officesCache) {
-                tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Yükleniyor...</td></tr>';
             }
             if (officesCache) {
                 renderOffices(officesCache);
