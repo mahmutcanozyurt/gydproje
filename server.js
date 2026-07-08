@@ -3,6 +3,15 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const { Resend } = require('resend');
 const path = require('path');
+const bcrypt = require('bcryptjs');
+const { collection } = require('./db');
+
+// Seed verilerindeki düz metin şifreleri ilk yüklemede bcrypt hash'ine çevirir
+const hashSeedPasswords = (arr) => arr.map(item =>
+    item.password && !String(item.password).startsWith('$2')
+        ? { ...item, password: bcrypt.hashSync(item.password, 10) }
+        : item
+);
 
 // Çevre değişkenlerini yükle
 dotenv.config();
@@ -19,8 +28,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'dist')));
 
-// Kayıtlı Yatırımcı Üyeler Veri Deposu (In-memory registered members database)
-const members = [
+// Kayıtlı Yatırımcı Üyeler — seed verisi (ilk çalıştırmada SQLite'a yazılır)
+const membersSeed = [
     {
         id: "1",
         name: "Mehmet Can",
@@ -47,8 +56,10 @@ const members = [
     }
 ];
 
-// Kayıtlı Acenteler / Emlak Ofisleri Veri Deposu (In-memory registered offices/agencies database)
-const offices = [
+const members = collection('members', hashSeedPasswords(membersSeed));
+
+// Kayıtlı Acenteler / Emlak Ofisleri — seed verisi
+const officesSeed = [
     {
         id: "1",
         name: "Altın Ortak Acente",
@@ -162,8 +173,10 @@ const offices = [
     }
 ];
 
-// Üye Talepleri Veri Deposu (In-memory B2B/B2C leads database)
-const leads = [
+const offices = collection('offices', hashSeedPasswords(officesSeed));
+
+// Üye Talepleri — seed verisi
+const leadsSeed = [
     {
         id: "1",
         type: "Bireysel",
@@ -228,6 +241,8 @@ const leads = [
         }
     }
 ];
+
+const leads = collection('leads', leadsSeed);
 
 // E-posta Tasarım Şablonu (HTML) - Dinamik B2B/B2C Uyumlu
 const buildHtmlEmail = (subject, data) => {
@@ -435,7 +450,7 @@ app.post('/api/members/register', (req, res) => {
         id: (members.length + 1).toString(),
         name,
         email,
-        password,
+        password: bcrypt.hashSync(password, 10),
         phone,
         lastActive: new Date().toLocaleString('tr-TR')
     };
@@ -452,8 +467,8 @@ app.post('/api/members/login', (req, res) => {
         return res.status(400).json({ success: false, error: "Lütfen e-posta ve şifrenizi giriniz." });
     }
 
-    const member = members.find(m => m.email.toLowerCase() === email.toLowerCase() && m.password === password);
-    if (!member) {
+    const member = members.find(m => m.email.toLowerCase() === email.toLowerCase());
+    if (!member || !bcrypt.compareSync(password, member.password || '')) {
         return res.status(400).json({ success: false, error: "Hatalı e-posta veya şifre!" });
     }
 
@@ -799,7 +814,8 @@ app.post('/api/b2b/login', (req, res) => {
         return res.status(200).json({ success: true, role: 'admin' });
     }
 
-    const office = offices.find(o => o.email.toLowerCase() === email.toLowerCase() && o.password === password);
+    const officeByEmail = offices.find(o => o.email.toLowerCase() === email.toLowerCase());
+    const office = officeByEmail && bcrypt.compareSync(password, officeByEmail.password || '') ? officeByEmail : null;
     if (office) {
         office.lastActive = new Date().toLocaleString('tr-TR');
         console.log(`B2B Ofis Girişi (Sahip) Başarılı: ${office.name}.`);
@@ -877,8 +893,8 @@ const STANDARD_CONTRACT_TYPES = [
     "Kat Karşılığı Sözleşmesi"
 ];
 
-// Sözleşmeler Veri Deposu (In-memory B2B contracts database)
-const contracts = [
+// Sözleşmeler — seed verisi
+const contractsSeed = [
     {
         id: "CON-9852",
         title: "Emlak Yetki Belgesi Protokolü (Örnek Acente)",
@@ -1270,6 +1286,8 @@ Bu sözleşme, Bodrum Yalıkavak Sunset Hill villa projesinin Bodrum Lüks Emlak
     }
 ];
 
+const contracts = collection('contracts', contractsSeed);
+
 // Get Contracts endpoint
 app.get('/api/contracts', (req, res) => {
     const { officeId, officeName } = req.query;
@@ -1441,7 +1459,7 @@ const CONTRACT_STATUS = {
  *   adminApproverTitle: string | null,
  * }
  */
-const investorContractAssignments = [
+const investorContractAssignmentsSeed = [
     {
         assignmentId: "ASG-MOCK-PEND",
         memberId: "1",
@@ -1527,6 +1545,8 @@ const investorContractAssignments = [
         adminApproverTitle: "Yönetim Kurulu Başkanı & CEO"
     }
 ];
+
+const investorContractAssignments = collection('investorContractAssignments', investorContractAssignmentsSeed);
 
 // ─── YARDIMCI: Atama nesnesi oluşturma ───────────────────────────
 function buildAssignment(memberId, contractId, options = {}) {

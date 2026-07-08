@@ -3,3 +3,7 @@ dist/
 .env
 .DS_Store
 *.log
+vesta.db
+vesta.db-journal
+vesta.db-wal
+vesta.db-shm
