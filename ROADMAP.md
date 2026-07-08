@@ -12,14 +12,13 @@
 Mevcut durum: tüm veriler `server.js` içinde bellek içi dizilerde, sunucu yeniden
 başlayınca siliniyor. Şifreler düz metin, API uçlarında yetkilendirme yok.
 
-- [ ] PostgreSQL kurulumu (öneri: Neon veya Supabase — yönetilen, ücretsiz başlangıç)
+- [x] ~~PostgreSQL~~ → Geliştirme için SQLite kuruldu (db.js, better-sqlite3); canlıda Turso/Neon'a geçilecek (bkz. Faz 5)
 - [ ] Şema: `members`, `offices`, `office_employees`, `leads`, `listings`,
       `demands`, `contracts`, `matches` (detay aşağıda)
-- [ ] Bellek içi dizilerden DB'ye geçiş (seed script ile mevcut demo veriler korunur)
-- [ ] Şifre hash'leme (bcrypt) — kayıt ve giriş akışları güncellenir
-- [ ] Oturum yönetimi: JWT veya express-session; rol bazlı erişim
-      (admin / office / employee / member)
-- [ ] Açık uçların korunması: `/api/members`, `/api/offices` vb. artık rol gerektirir
+- [x] Bellek içi dizilerden DB'ye geçiş (5 koleksiyon kalıcı, seed korundu)
+- [x] Şifre hash'leme (bcrypt) — kayıt ve giriş akışları güncellendi
+- [x] Oturum yönetimi: JWT (12 saat), rol bazlı erişim (admin / office / member)
+- [x] Açık uçların korunması: 26 rota requireAuth ile korundu; kurumsal e-posta girişi client-side sahte doğrulamadan gerçek API'ye taşındı
 
 ## Faz 1 — Arz envanteri: İlanlar gerçek kayıt olur
 

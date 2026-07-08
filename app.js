@@ -1,3 +1,18 @@
+// ─── Oturum token'ı: /api isteklerine Authorization başlığı otomatik eklenir ───
+(() => {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = (input, init = {}) => {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (url.startsWith('/api')) {
+            const token = sessionStorage.getItem('vestaToken');
+            if (token) {
+                init.headers = { ...(init.headers || {}), 'Authorization': `Bearer ${token}` };
+            }
+        }
+        return origFetch(input, init);
+    };
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     const isCorporatePage = document.body.classList.contains('dashboard-body');
     const isAgencyPage = document.body.classList.contains('agency-body');
@@ -75,8 +90,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Load saved theme
-    const savedTheme = localStorage.getItem('vesta-theme') || 'dark';
+    // Load saved theme (varsayılan: açık tema — kurumsal spacious light görünüm)
+    const savedTheme = localStorage.getItem('vesta-theme') || 'light';
     updateThemeUI(savedTheme);
 
     // Bind event listeners to any theme toggle buttons on the page
@@ -1350,12 +1365,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <style>
                 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
                 * { box-sizing: border-box; }
-                body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; padding: 50px 60px; color: #2A3439; line-height: 1.7; font-size: 13px; max-width: 900px; margin: 0 auto; }
-                .header { text-align: center; border-bottom: 3px solid #C5A880; padding-bottom: 22px; margin-bottom: 28px; }
+                body { font-family: 'Inter', Arial, sans-serif; padding: 50px 60px; color: #2A3439; line-height: 1.7; font-size: 13px; max-width: 900px; margin: 0 auto; }
+                .header { text-align: center; border-bottom: 3px solid #0F766E; padding-bottom: 22px; margin-bottom: 28px; }
                 .header h1 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 26px; color: #0B3B24; letter-spacing: 3px; text-transform: uppercase; }
-                .header p { margin: 0; color: #C5A880; font-size: 10px; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
+                .header p { margin: 0; color: #0F766E; font-size: 10px; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
                 .contract-title { font-family: Georgia, serif; font-size: 19px; color: #0B3B24; margin: 24px 0 20px; text-align: center; }
-                .status-banner { display: inline-block; background: #f0f7f3; border: 1px solid #C5A880; color: #0B3B24; font-size: 10px; font-weight: 700; padding: 4px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px; }
+                .status-banner { display: inline-block; background: #f0f7f3; border: 1px solid #0F766E; color: #0B3B24; font-size: 10px; font-weight: 700; padding: 4px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px; }
                 .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; font-size: 12px; }
                 .meta-table td { padding: 9px 12px; border: 1px solid #E5E5E5; vertical-align: top; }
                 .meta-table td.label { font-weight: 700; background-color: #F7F4EE; width: 18%; color: #0B3B24; white-space: nowrap; }
@@ -1364,7 +1379,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 .signatures { display: flex; justify-content: space-${isThreeStep ? 'around' : 'between'}; margin-top: 70px; page-break-inside: avoid; gap: 20px; }
                 .sig-box { ${isThreeStep ? 'flex:1;' : 'width:45%;'} border-top: 2px solid #2A3439; padding-top: 14px; text-align: center; font-size: 12px; }
                 .sig-line { min-height: 36px; border-bottom: 1px dashed #999; margin: 8px auto; width: 80%; }
-                .flow-badge { font-size: 10px; background: #0B3B24; color: #C5A880; padding: 3px 10px; border-radius: 4px; display: inline-block; margin-bottom: 8px; letter-spacing: 1px; }
+                .flow-badge { font-size: 10px; background: #0B3B24; color: #0F766E; padding: 3px 10px; border-radius: 4px; display: inline-block; margin-bottom: 8px; letter-spacing: 1px; }
                 @media print { body { padding: 20px 30px; } }
             </style>
         </head>
@@ -1476,7 +1491,7 @@ document.addEventListener('DOMContentLoaded', () => {
             badge.textContent = statusText;
             const colorMap = {
                 'Yürürlükte': '#2ECC71',
-                'Yönetici Onayı Bekleniyor': '#C5A880',
+                'Yönetici Onayı Bekleniyor': '#0F766E',
                 'Yatırımcı İmzası Bekleniyor': '#F1C40F',
                 'Ofis İmzası Bekleniyor': '#3498DB',
                 'İptal Edildi': '#E74C3C'
@@ -1971,7 +1986,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 const assignedOfficeDisplay = member.assignedOfficeName 
-                    ? `<span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${member.assignedOfficeName}</span>` 
+                    ? `<span style="background-color:rgba(15, 118, 110, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${member.assignedOfficeName}</span>` 
                     : `<span style="font-size:0.75rem; color:var(--text-dark); font-style:italic;">Atanmadı</span>`;
 
                 tr.innerHTML = `
@@ -2089,7 +2104,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const statusBadge = `<span style="background-color:${isGold ? 'rgba(255, 193, 7, 0.12)' : 'rgba(160, 174, 192, 0.12)'}; color:${isGold ? '#FFC107' : '#A0AEC0'}; font-size:0.72rem; padding:4px 10px; border-radius:4px; font-weight:600; white-space:nowrap;">${office.status || '-'}</span>`;
 
                 const codeBadge = office.code
-                    ? `<code style="background-color:rgba(197, 168, 128, 0.12); color:var(--primary-color); font-size:0.72rem; padding:4px 8px; border-radius:4px; white-space:nowrap;">${office.code}</code>`
+                    ? `<code style="background-color:rgba(15, 118, 110, 0.12); color:var(--primary-color); font-size:0.72rem; padding:4px 8px; border-radius:4px; white-space:nowrap;">${office.code}</code>`
                     : `<span style="font-size:0.75rem; color:var(--text-dark); font-style:italic;">Üretilmedi</span>`;
 
                 tr.innerHTML = `
@@ -2895,12 +2910,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const atananOfisDisplay = contract.officeId === 'all'
                     ? `<span style="font-size:0.75rem; color:var(--text-dark); font-style:italic;">Tüm Ofisler (Genel)</span>`
-                    : `<span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.officeName}</span>`;
+                    : `<span style="background-color:rgba(15, 118, 110, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.officeName}</span>`;
 
                 tr.innerHTML = `
                     <td><strong>#${contract.id}</strong></td>
                     <td>${contract.title}</td>
-                    <td><span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.type}</span></td>
+                    <td><span style="background-color:rgba(15, 118, 110, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.type}</span></td>
                     <td>${contract.date}</td>
                     <td>${contract.signDate || '-'}</td>
                     <td>${statusBadge}</td>
@@ -3306,7 +3321,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <td><strong>${emp.name}</strong></td>
                             <td>${emp.email}</td>
                             <td>${emp.role}</td>
-                            <td><code style="background: rgba(197, 168, 128, 0.15); padding: 4px 8px; border-radius: 4px; color: #C5A880; font-family: monospace;">${emp.code}</code></td>
+                            <td><code style="background: rgba(15, 118, 110, 0.15); padding: 4px 8px; border-radius: 4px; color: #0F766E; font-family: monospace;">${emp.code}</code></td>
                             <td><span style="font-size:0.8rem; color:var(--text-dark);">${emp.lastActive || '-'}</span></td>
                         `;
                         fragment.appendChild(tr);
@@ -3624,7 +3639,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td><strong>#${a.contractId}</strong></td>
                     <td><strong>${a.memberName}</strong><br><span style="font-size:0.7rem; color:var(--text-dark);">${a.memberEmail}</span></td>
                     <td><strong>${a.title}</strong></td>
-                    <td><span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${a.type}</span></td>
+                    <td><span style="background-color:rgba(15, 118, 110, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${a.type}</span></td>
                     <td><span style="font-size:0.75rem; color:#fff;">${a.assignedByName}</span></td>
                     <td>${a.assignDate}</td>
                     <td>${statusBadge}</td>
@@ -3782,7 +3797,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 tr.innerHTML = `
                     <td><strong>#${contract.id}</strong></td>
                     <td><strong>${contract.title}</strong></td>
-                    <td><span style="background-color:rgba(197, 168, 128, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.type}</span></td>
+                    <td><span style="background-color:rgba(15, 118, 110, 0.15); color:var(--primary-color); font-size:0.75rem; padding:4px 8px; border-radius:4px; font-weight:600;">${contract.type}</span></td>
                     <td>${contract.date}</td>
                     <td>${contract.signDate || '-'}</td>
                     <td>${statusBadge}</td>
@@ -3838,11 +3853,11 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Email login submit
+        // Email login submit — sunucu tarafında doğrulanır (bcrypt + JWT)
         if (corpLoginForm) {
-            corpLoginForm.addEventListener('submit', (e) => {
+            corpLoginForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                
+
                 const email = document.getElementById('loginEmail').value.trim();
                 const pass = document.getElementById('loginPassword').value.trim();
 
@@ -3856,35 +3871,38 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Doğrulanıyor...';
                 submitBtn.disabled = true;
 
-                // --- Client-side offline veri deposu (backend olmadan da çalışır) ---
-                const OFFLINE_OFFICES = [
-                    { email: 'admin@vestaglobal.com', password: 'vesta2026', role: 'admin' },
-                    { email: 'agency@vestaglobal.com', password: 'agency2026', role: 'agency', id: '1', officeName: 'Altın Ortak Acente', userName: 'Altın Ortak Acente Yetkilisi', userRole: 'Gold Partner', isOwner: true },
-                    { email: 'bodrum@vestapartner.com', password: 'bodrum2026', role: 'agency', id: '2', officeName: 'Bodrum Lüks Emlak', userName: 'Bodrum Lüks Emlak Yetkilisi', userRole: 'Silver Partner', isOwner: true },
-                    { email: 'ege@vestapartner.com', password: 'ege2026', role: 'agency', id: '3', officeName: 'Ege Gayrimenkul Yatırım', userName: 'Ege Gayrimenkul Yatırım Yetkilisi', userRole: 'Bronz Partner', isOwner: true }
-                ];
+                try {
+                    const response = await fetch('/api/b2b/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password: pass })
+                    });
+                    const result = await response.json();
 
-                // Validate credentials
-                setTimeout(() => {
-                    const matched = OFFLINE_OFFICES.find(o => o.email.toLowerCase() === email.toLowerCase() && o.password === pass);
-                    if (matched) {
+                    if (result.success) {
+                        if (result.token) sessionStorage.setItem('vestaToken', result.token);
                         submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Giriş Başarılı';
-                        if (matched.role === 'admin') {
+                        if (result.role === 'admin') {
                             setTimeout(() => { window.location.href = 'corporate.html'; }, 800);
                         } else {
-                            sessionStorage.setItem('b2bAgencyName', matched.officeName);
-                            sessionStorage.setItem('b2bIsOwner', matched.isOwner.toString());
-                            sessionStorage.setItem('b2bUserName', matched.userName);
-                            sessionStorage.setItem('b2bUserRole', matched.userRole);
-                            sessionStorage.setItem('b2bOfficeId', matched.id);
+                            sessionStorage.setItem('b2bAgencyName', result.officeName);
+                            sessionStorage.setItem('b2bIsOwner', String(result.isOwner));
+                            sessionStorage.setItem('b2bUserName', result.userName);
+                            sessionStorage.setItem('b2bUserRole', result.userRole);
+                            sessionStorage.setItem('b2bOfficeId', result.officeId || '');
                             setTimeout(() => { window.location.href = 'agency.html'; }, 800);
                         }
                     } else {
-                        alert("Hatalı kurumsal e-posta veya şifre!\n\nTest için:\nAdmin E-posta: admin@vestaglobal.com\nAdmin Şifre: vesta2026\n\nAcente E-posta: agency@vestaglobal.com\nAcente Şifre: agency2026");
+                        alert(result.error || "Hatalı kurumsal e-posta veya şifre!");
                         submitBtn.innerHTML = originalText;
                         submitBtn.disabled = false;
                     }
-                }, 1000);
+                } catch (err) {
+                    console.error("Kurumsal giriş hatası:", err);
+                    alert("Sunucuya bağlanılamadı. Lütfen tekrar deneyin.");
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
             });
         }
 
@@ -3944,8 +3962,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     if (result.success) {
+                        if (result.token) sessionStorage.setItem('vestaToken', result.token);
                         submitBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Kod Doğrulandı';
-                        
+
                         if (result.role === 'admin') {
                             setTimeout(() => {
                                 window.location.href = 'corporate.html';
@@ -4219,11 +4238,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 myLeads.forEach((lead, index) => {
                     const details = lead.details || {};
                     const tr = document.createElement('tr');
-                    tr.style.borderBottom = '1px solid rgba(197, 168, 128, 0.08)';
+                    tr.style.borderBottom = '1px solid rgba(15, 118, 110, 0.08)';
                     
                     const isAlim = lead.subject.toLowerCase().includes('alim') || details.transactionType === 'alim';
                     const typeText = isAlim ? 'Satın Alma (Alıcı)' : 'Mülk Satışı (Satıcı)';
-                    const typeBadgeColor = isAlim ? 'var(--primary-color)' : '#C5A880';
+                    const typeBadgeColor = isAlim ? 'var(--primary-color)' : '#0F766E';
                     
                     const serviceText = details.alimService || details.satimType || 'Gayrimenkul Başvurusu';
 
@@ -4243,7 +4262,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <td style="padding:16px 24px;"><span style="background-color:${typeBadgeColor}; color:#FFFFFF; font-size:0.7rem; padding:4px 8px; border-radius:4px; font-weight:500; text-transform:uppercase;">${typeText}</span></td>
                         <td style="padding:16px 24px; font-size:0.85rem; color:#FFFFFF; font-weight:500;">${formatService(serviceText)}</td>
                         <td style="padding:16px 24px; font-size:0.85rem; color:#FFFFFF;">${locationText}<br><span style="font-size:0.75rem; color:var(--primary-color);">${budgetText}</span></td>
-                        <td style="padding:16px 24px;"><span style="color:#C5A880; font-weight:600; font-size:0.85rem;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; font-size:0.75rem;"></i> ${stageText}</span></td>
+                        <td style="padding:16px 24px;"><span style="color:#0F766E; font-weight:600; font-size:0.85rem;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px; font-size:0.75rem;"></i> ${stageText}</span></td>
                     `;
                     tableBody.appendChild(tr);
 
@@ -4277,25 +4296,25 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (leadsCount === 1) {
                             // Step 1: Active, Step 2: In-Progress
                             step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
-                            step2.style.backgroundColor = 'rgba(197, 168, 128, 0.2)'; step2.style.color = '#C5A880'; step2.style.border = '2px dashed #C5A880';
+                            step2.style.backgroundColor = 'rgba(15, 118, 110, 0.2)'; step2.style.color = '#0F766E'; step2.style.border = '2px dashed #0F766E';
                         } else if (leadsCount === 2) {
                             // Step 1 & 2: Active, Step 3: In-Progress
                             step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
                             step2.style.backgroundColor = 'var(--primary-color)'; step2.style.color = '#FFFFFF';
-                            step3.style.backgroundColor = 'rgba(197, 168, 128, 0.2)'; step3.style.color = '#C5A880'; step3.style.border = '2px dashed #C5A880';
+                            step3.style.backgroundColor = 'rgba(15, 118, 110, 0.2)'; step3.style.color = '#0F766E'; step3.style.border = '2px dashed #0F766E';
                         } else if (leadsCount === 3) {
                             // Step 1, 2 & 3: Active, Step 4: In-Progress
                             step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
                             step2.style.backgroundColor = 'var(--primary-color)'; step2.style.color = '#FFFFFF';
                             step3.style.backgroundColor = 'var(--primary-color)'; step3.style.color = '#FFFFFF';
-                            step4.style.backgroundColor = 'rgba(197, 168, 128, 0.2)'; step4.style.color = '#C5A880'; step4.style.border = '2px dashed #C5A880';
+                            step4.style.backgroundColor = 'rgba(15, 118, 110, 0.2)'; step4.style.color = '#0F766E'; step4.style.border = '2px dashed #0F766E';
                         } else {
                             // Step 1, 2, 3 & 4: Active, Step 5: In-Progress
                             step1.style.backgroundColor = 'var(--primary-color)'; step1.style.color = '#FFFFFF';
                             step2.style.backgroundColor = 'var(--primary-color)'; step2.style.color = '#FFFFFF';
                             step3.style.backgroundColor = 'var(--primary-color)'; step3.style.color = '#FFFFFF';
                             step4.style.backgroundColor = 'var(--primary-color)'; step4.style.color = '#FFFFFF';
-                            step5.style.backgroundColor = 'rgba(197, 168, 128, 0.2)'; step5.style.color = '#C5A880'; step5.style.border = '2px dashed #C5A880';
+                            step5.style.backgroundColor = 'rgba(15, 118, 110, 0.2)'; step5.style.color = '#0F766E'; step5.style.border = '2px dashed #0F766E';
                         }
                     }
                 }
@@ -4398,7 +4417,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     // Stage
                     let stageText = 'Ön Analiz';
-                    let stageColor = '#C5A880';
+                    let stageColor = '#0F766E';
                     if (index === 1) {
                         stageText = 'Fizibilite Raporu Hazırlanıyor';
                         stageColor = 'var(--primary-color)';
@@ -4414,7 +4433,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <i class="fa-solid ${iconClass}" style="color: var(--primary-color); font-size: 1rem;"></i>
                                     ${typeText}
                                 </span>
-                                <span style="font-size: 0.65rem; text-transform: uppercase; background: rgba(197, 168, 128, 0.15); color: #C5A880; padding: 2px 8px; border-radius: 4px; font-weight: 500;">
+                                <span style="font-size: 0.65rem; text-transform: uppercase; background: rgba(15, 118, 110, 0.15); color: #0F766E; padding: 2px 8px; border-radius: 4px; font-weight: 500;">
                                     ${sale.date.split(' ')[0]}
                                 </span>
                             </div>
@@ -4596,6 +4615,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 if (result.success && result.member) {
+                    if (result.token) sessionStorage.setItem('vestaToken', result.token);
+                    if (result.member.id) sessionStorage.setItem('investorMemberId', result.member.id);
                     sessionStorage.setItem('investorName', result.member.name);
                     sessionStorage.setItem('investorEmail', result.member.email);
                     sessionStorage.setItem('investorPhone', result.member.phone || '');
@@ -4730,6 +4751,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnInvestorLogout) {
         btnInvestorLogout.addEventListener('click', (e) => {
             e.preventDefault();
+            sessionStorage.removeItem('vestaToken');
+            sessionStorage.removeItem('investorMemberId');
             sessionStorage.removeItem('investorName');
             sessionStorage.removeItem('investorEmail');
             sessionStorage.removeItem('investorPhone');
@@ -4743,9 +4766,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
+            sessionStorage.removeItem('vestaToken');
+            sessionStorage.removeItem('investorMemberId');
             sessionStorage.removeItem('investorName');
             sessionStorage.removeItem('investorEmail');
             sessionStorage.removeItem('investorPhone');
+            sessionStorage.removeItem('b2bAgencyName');
+            sessionStorage.removeItem('b2bIsOwner');
+            sessionStorage.removeItem('b2bUserName');
+            sessionStorage.removeItem('b2bUserRole');
+            sessionStorage.removeItem('b2bOfficeId');
         });
     }
 
@@ -4893,7 +4923,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const statusColorMap = {
                         'Yürürlükte': { color: '#2ECC71', icon: 'fa-circle-check' },
-                        'Yönetici Onayı Bekleniyor': { color: '#C5A880', icon: 'fa-hourglass-half' },
+                        'Yönetici Onayı Bekleniyor': { color: '#0F766E', icon: 'fa-hourglass-half' },
                         'Yatırımcı İmzası Bekleniyor': { color: '#F1C40F', icon: 'fa-signature' },
                         'Ofis İmzası Bekleniyor': { color: '#3498DB', icon: 'fa-building' },
                         'İptal Edildi': { color: '#E74C3C', icon: 'fa-ban' }
@@ -4950,7 +4980,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <button class="btn btn-primary sign-investor-contract-btn"
                                 data-contract-id="${contract.id}"
                                 data-member-id="${currentMemberId}"
-                                style="padding:8px 16px; font-size:0.78rem; flex:1; background: linear-gradient(135deg, #C5A880, #8B6A3E);">
+                                style="padding:8px 16px; font-size:0.78rem; flex:1; background: linear-gradient(135deg, #0F766E, #8B6A3E);">
                                 <i class="fa-solid fa-signature" style="margin-right:6px;"></i>İmzala &amp; Onayla
                             </button>` : ''}
                             ${assignment.status === 'Yürürlükte' ? `

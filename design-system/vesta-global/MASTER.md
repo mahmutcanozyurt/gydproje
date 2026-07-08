@@ -18,20 +18,20 @@
 
 | Role | Hex (Dark / Light) | CSS Variable | Description |
 |------|--------------------|--------------|-------------|
-| Background | `#080B10` / `#F8FAFC` | `--bg-color` | Baselayer Navy-Black / Baselayer Slate White |
-| Surface | `#0F131A` / `#FFFFFF` | `--surface` | Card background |
-| Surface 2 | `#141A24` / `#F1F5F9` | `--surface-2` | Sidebar and secondary background |
-| Primary / Brand Blue| `#0052FF` / `#0052FF` | `--primary-color` | Electric Brand Blue |
-| Accent / Teal | `#00F2FE` / `#00A39C` | `--accent-color` | High-contrast Teal Accent |
-| Text | `#F8FAFC` / `#0F172A` | `--text-color` | Slate White / Deep Slate Charcoal |
-| Text Secondary | `#94A3B8` / `#475569` | `--text-secondary` | Slate Gray / Muted Slate Gray |
+| Background | `#071110` / `#F6FAF9` | `--bg-color` | Koyu petrol-siyah / Teal esintili açık zemin |
+| Surface | `#0C1917` / `#FFFFFF` | `--surface` | Kart zemini |
+| Surface 2 | `#102220` / `#EDF4F2` | `--surface-2` | Sidebar ve ikincil zemin |
+| Primary / Petrol Teal | `#14B8A6` / `#0F766E` | `--primary-color` | Petrol yeşili marka rengi |
+| Accent / Teal | `#2DD4BF` / `#0D9488` | `--accent-color` | Teal vurgu |
+| Text | `#F5FAF9` / `#14332F` | `--text-color` | Açık / koyu orman yeşili-gri metin |
+| Text Secondary | `#9BB0AD` / `#46615D` | `--text-secondary` | İkincil metin |
 
-**Color Notes:** Baselayer-inspired theme. Designed for structured dashboard layout. Spacious light background base with heavy solid black/blue/teal accents. Sharp slightly rounded corners (4px). Tighter typography.
+**Color Notes:** Upstream ESG referanslı tema: açık zemin varsayılan (spacious light), petrol teal vurgu, yumuşak 8-16px köşeler, Inter/Poppins tipografi. Koyu tema ikincil (toggle ile).
 
 ### Typography
 
-- **Heading Font:** Cinzel
-- **Body Font:** Josefin Sans
+- **Heading Font:** Poppins
+- **Body Font:** Inter
 - **Mood:** real estate, luxury, elegant, sophisticated, property, premium
 - **Google Fonts:** [Cinzel + Josefin Sans](https://fonts.google.com/share?selection.family=Cinzel:wght@400;500;600;700|Josefin+Sans:wght@300;400;500;600;700)
 

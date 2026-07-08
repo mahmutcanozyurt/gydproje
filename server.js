@@ -4,7 +4,36 @@ const dotenv = require('dotenv');
 const { Resend } = require('resend');
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const { collection } = require('./db');
+
+// ─── JWT Oturum Altyapısı ───────────────────────────────────────
+const JWT_SECRET = process.env.JWT_SECRET || 'vesta-dev-secret';
+if (!process.env.JWT_SECRET) {
+    console.warn('[GÜVENLİK] JWT_SECRET tanımlı değil — geliştirme anahtarı kullanılıyor. Canlıda .env dosyasına güçlü bir JWT_SECRET ekleyin!');
+}
+
+const signToken = (payload) => jwt.sign(payload, JWT_SECRET, { expiresIn: '12h' });
+
+// Rol bazlı erişim: requireAuth('admin', 'office') gibi kullanılır.
+// Rol listesi boşsa herhangi bir geçerli oturum yeterlidir.
+const requireAuth = (...roles) => (req, res, next) => {
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+    if (!token) {
+        return res.status(401).json({ success: false, error: 'Bu işlem için oturum açmanız gereklidir.' });
+    }
+    try {
+        const payload = jwt.verify(token, JWT_SECRET);
+        if (roles.length && !roles.includes(payload.role)) {
+            return res.status(403).json({ success: false, error: 'Bu işlem için yetkiniz bulunmuyor.' });
+        }
+        req.auth = payload;
+        next();
+    } catch {
+        return res.status(401).json({ success: false, error: 'Oturum geçersiz veya süresi dolmuş. Lütfen tekrar giriş yapın.' });
+    }
+};
 
 // Seed verilerindeki düz metin şifreleri ilk yüklemede bcrypt hash'ine çevirir
 const hashSeedPasswords = (arr) => arr.map(item =>
@@ -429,7 +458,7 @@ const sanitizeMember = (m) => { const { password, ...safe } = m; return safe; };
 const sanitizeOffice = (o) => { const { password, ...safe } = o; return safe; };
 
 // Gelen Talepleri Listeleme API Rotası (B2B Dashboard için)
-app.get('/api/leads', (req, res) => {
+app.get('/api/leads', requireAuth(), (req, res) => {
     return res.status(200).json({ success: true, leads });
 });
 
@@ -457,7 +486,11 @@ app.post('/api/members/register', (req, res) => {
 
     members.push(newMember);
     console.log(`Yeni Üye Kaydedildi: ${newMember.name} (${newMember.email})`);
-    return res.status(200).json({ success: true, member: { name: newMember.name, email: newMember.email, phone: newMember.phone } });
+    return res.status(200).json({
+        success: true,
+        token: signToken({ role: 'member', memberId: newMember.id, email: newMember.email }),
+        member: { id: newMember.id, name: newMember.name, email: newMember.email, phone: newMember.phone }
+    });
 });
 
 app.post('/api/members/login', (req, res) => {
@@ -475,7 +508,11 @@ app.post('/api/members/login', (req, res) => {
     // Son aktiflik tarihini güncelle
     member.lastActive = new Date().toLocaleString('tr-TR');
     console.log(`Üye Girişi Başarılı: ${member.name}. Son aktiflik güncellendi.`);
-    return res.status(200).json({ success: true, member: { name: member.name, email: member.email, phone: member.phone } });
+    return res.status(200).json({
+        success: true,
+        token: signToken({ role: 'member', memberId: member.id, email: member.email }),
+        member: { id: member.id, name: member.name, email: member.email, phone: member.phone }
+    });
 });
 
 app.post('/api/members/login-key', (req, res) => {
@@ -489,13 +526,17 @@ app.post('/api/members/login-key', (req, res) => {
         const member = members[0];
         member.lastActive = new Date().toLocaleString('tr-TR');
         console.log(`Üye Girişi (Erişim Kodu ile) Başarılı: ${member.name}. Son aktiflik güncellendi.`);
-        return res.status(200).json({ success: true, member: { name: member.name, email: member.email, phone: member.phone } });
+        return res.status(200).json({
+            success: true,
+            token: signToken({ role: 'member', memberId: member.id, email: member.email }),
+            member: { id: member.id, name: member.name, email: member.email, phone: member.phone }
+        });
     } else {
         return res.status(400).json({ success: false, error: "Hatalı Yatırımcı Erişim Kodu!" });
     }
 });
 
-app.get('/api/members', (req, res) => {
+app.get('/api/members', requireAuth('admin', 'office'), (req, res) => {
     const { officeId, officeName } = req.query;
     let filteredMembers = members;
     if (officeId) {
@@ -506,7 +547,7 @@ app.get('/api/members', (req, res) => {
     return res.status(200).json({ success: true, members: filteredMembers.map(sanitizeMember) });
 });
 
-app.get('/api/members/profile', (req, res) => {
+app.get('/api/members/profile', requireAuth('member', 'admin'), (req, res) => {
     const { email } = req.query;
     if (!email) {
         return res.status(400).json({ success: false, error: "Email parametresi zorunludur." });
@@ -519,7 +560,7 @@ app.get('/api/members/profile', (req, res) => {
 });
 
 // Yatırımcı profil bilgilerini güncelle
-app.post('/api/members/profile/update', (req, res) => {
+app.post('/api/members/profile/update', requireAuth('member'), (req, res) => {
     const { email, profileData } = req.body;
     if (!email || !profileData) {
         return res.status(400).json({ success: false, error: "Email ve profileData zorunludur." });
@@ -555,7 +596,7 @@ app.post('/api/members/profile/update', (req, res) => {
 });
 
 
-app.post('/api/members/assign', (req, res) => {
+app.post('/api/members/assign', requireAuth('admin'), (req, res) => {
     const { memberId, officeId } = req.body;
     if (!memberId) {
         return res.status(400).json({ success: false, error: "memberId parametresi zorunludur." });
@@ -581,7 +622,7 @@ app.post('/api/members/assign', (req, res) => {
     return res.status(200).json({ success: true, member: sanitizeMember(member) });
 });
 
-app.post('/api/members/assign-advisor', (req, res) => {
+app.post('/api/members/assign-advisor', requireAuth('admin', 'office'), (req, res) => {
     const { memberId, employeeId } = req.body;
     if (!memberId) {
         return res.status(400).json({ success: false, error: "memberId gereklidir." });
@@ -615,11 +656,11 @@ app.post('/api/members/assign-advisor', (req, res) => {
     return res.status(200).json({ success: true, member: sanitizeMember(member) });
 });
 
-app.get('/api/offices', (req, res) => {
+app.get('/api/offices', requireAuth('admin', 'office'), (req, res) => {
     return res.status(200).json({ success: true, offices: offices.map(sanitizeOffice) });
 });
 
-app.post('/api/offices/:id/generate-code', (req, res) => {
+app.post('/api/offices/:id/generate-code', requireAuth('admin'), (req, res) => {
     const office = offices.find(o => o.id === req.params.id.toString());
     if (!office) {
         return res.status(404).json({ success: false, error: "Ofis bulunamadı." });
@@ -638,7 +679,7 @@ app.post('/api/offices/:id/generate-code', (req, res) => {
     console.log(`Yeni B2B Ofis Kodu Üretildi: ${office.name} -> ${office.code}`);
     return res.status(200).json({ success: true, code: office.code });
 });
-app.post('/api/offices/register', (req, res) => {
+app.post('/api/offices/register', requireAuth('admin'), (req, res) => {
     const { name, email, phone, region, status } = req.body;
     if (!name || !email || !phone || !region) {
         return res.status(400).json({ success: false, error: "Lütfen tüm zorunlu alanları doldurunuz." });
@@ -675,7 +716,7 @@ app.post('/api/offices/register', (req, res) => {
     return res.status(201).json({ success: true, office: newOffice });
 });
 
-app.post('/api/offices/update', (req, res) => {
+app.post('/api/offices/update', requireAuth('admin'), (req, res) => {
     const { id, name, email, phone, region, status } = req.body;
     if (!id || !name || !email || !phone || !region || !status) {
         return res.status(400).json({ success: false, error: "Lütfen tüm alanları doldurunuz." });
@@ -723,7 +764,7 @@ function getOfficeLimit(status) {
     return 3; // Default limit
 }
 
-app.get('/api/offices/profile', (req, res) => {
+app.get('/api/offices/profile', requireAuth('admin', 'office'), (req, res) => {
     const { name } = req.query;
     if (!name) {
         return res.status(400).json({ success: false, error: "Ofis ismi gereklidir." });
@@ -745,7 +786,7 @@ app.get('/api/offices/profile', (req, res) => {
     });
 });
 
-app.post('/api/offices/add-employee', (req, res) => {
+app.post('/api/offices/add-employee', requireAuth('admin', 'office'), (req, res) => {
     const { officeName, name, email, role } = req.body;
     if (!officeName || !name || !email || !role) {
         return res.status(400).json({ success: false, error: "Lütfen tüm alanları doldurunuz." });
@@ -811,7 +852,7 @@ app.post('/api/b2b/login', (req, res) => {
 
     if (email === 'admin@vestaglobal.com' && password === 'vesta2026') {
         console.log("B2B Giriş Başarılı: Admin");
-        return res.status(200).json({ success: true, role: 'admin' });
+        return res.status(200).json({ success: true, role: 'admin', token: signToken({ role: 'admin' }) });
     }
 
     const officeByEmail = offices.find(o => o.email.toLowerCase() === email.toLowerCase());
@@ -822,6 +863,7 @@ app.post('/api/b2b/login', (req, res) => {
         return res.status(200).json({
             success: true,
             role: 'agency',
+            token: signToken({ role: 'office', officeId: office.id, isOwner: true }),
             isOwner: true,
             officeId: office.id,
             officeName: office.name,
@@ -840,7 +882,7 @@ app.post('/api/b2b/login-key', (req, res) => {
     }
 
     if (key === 'VESTA-2026-B2B') {
-        return res.status(200).json({ success: true, role: 'admin' });
+        return res.status(200).json({ success: true, role: 'admin', token: signToken({ role: 'admin' }) });
     }
 
     // 1. Check if it matches an office owner code
@@ -848,14 +890,15 @@ app.post('/api/b2b/login-key', (req, res) => {
     if (office) {
         office.lastActive = new Date().toLocaleString('tr-TR');
         console.log(`B2B Ofis Girişi (Sahip) Başarılı: ${office.name}.`);
-        return res.status(200).json({ 
-            success: true, 
-            role: 'agency', 
-            isOwner: true, 
+        return res.status(200).json({
+            success: true,
+            role: 'agency',
+            token: signToken({ role: 'office', officeId: office.id, isOwner: true }),
+            isOwner: true,
             officeId: office.id,
-            officeName: office.name, 
-            userName: office.name + " Yetkilisi", 
-            userRole: office.status 
+            officeName: office.name,
+            userName: office.name + " Yetkilisi",
+            userRole: office.status
         });
     }
 
@@ -867,14 +910,15 @@ app.post('/api/b2b/login-key', (req, res) => {
                 emp.lastActive = new Date().toLocaleString('tr-TR');
                 off.lastActive = new Date().toLocaleString('tr-TR');
                 console.log(`B2B Ofis Girişi (Danışman) Başarılı: ${emp.name} (${off.name}).`);
-                return res.status(200).json({ 
-                    success: true, 
-                    role: 'agency', 
-                    isOwner: false, 
+                return res.status(200).json({
+                    success: true,
+                    role: 'agency',
+                    token: signToken({ role: 'office', officeId: off.id, employeeId: emp.id, isOwner: false }),
+                    isOwner: false,
                     officeId: off.id,
-                    officeName: off.name, 
-                    userName: emp.name, 
-                    userRole: emp.role 
+                    officeName: off.name,
+                    userName: emp.name,
+                    userRole: emp.role
                 });
             }
         }
@@ -1289,7 +1333,7 @@ Bu sözleşme, Bodrum Yalıkavak Sunset Hill villa projesinin Bodrum Lüks Emlak
 const contracts = collection('contracts', contractsSeed);
 
 // Get Contracts endpoint
-app.get('/api/contracts', (req, res) => {
+app.get('/api/contracts', requireAuth('admin', 'office'), (req, res) => {
     const { officeId, officeName } = req.query;
     
     // If no filter (admin view), return all contracts
@@ -1316,7 +1360,7 @@ app.get('/api/contracts', (req, res) => {
 });
 
 // Add Contract endpoint (Admin only)
-app.post('/api/contracts/add', (req, res) => {
+app.post('/api/contracts/add', requireAuth('admin'), (req, res) => {
     const { officeId, title, type, content } = req.body;
     if (!officeId || !title || !type || !content) {
         return res.status(400).json({ success: false, error: "Lütfen tüm sözleşme alanlarını doldurunuz." });
@@ -1357,7 +1401,7 @@ app.post('/api/contracts/add', (req, res) => {
 });
 
 // Assign/Update Contract Authority endpoint (Admin only)
-app.post('/api/contracts/assign', (req, res) => {
+app.post('/api/contracts/assign', requireAuth('admin'), (req, res) => {
     const { contractId, officeId } = req.body;
     if (!contractId || !officeId) {
         return res.status(400).json({ success: false, error: "Lütfen contractId ve officeId parametrelerini belirtin." });
@@ -1386,7 +1430,7 @@ app.post('/api/contracts/assign', (req, res) => {
 });
 
 // Sign Contract endpoint (Office only)
-app.post('/api/contracts/:id/sign', (req, res) => {
+app.post('/api/contracts/:id/sign', requireAuth('admin', 'office'), (req, res) => {
     const contract = contracts.find(c => c.id === req.params.id);
     if (!contract) {
         return res.status(404).json({ success: false, error: "Sözleşme bulunamadı." });
@@ -1620,7 +1664,7 @@ function buildAssignment(memberId, contractId, options = {}) {
 
 // ─── POST /api/investor-contracts/assign ─────────────────────────
 // Admin, ofis veya danışman tarafından yatırımcıya sözleşme ata
-app.post('/api/investor-contracts/assign', (req, res) => {
+app.post('/api/investor-contracts/assign', requireAuth('admin', 'office'), (req, res) => {
     const { memberId, contractId, note, assignedBy, assignedByName, officeId, parameters } = req.body;
     if (!memberId || !contractId) {
         return res.status(400).json({ success: false, error: "memberId ve contractId zorunludur." });
@@ -1660,7 +1704,7 @@ app.post('/api/investor-contracts/assign', (req, res) => {
 
 // ─── POST /api/investor-contracts/office-sign ────────────────────
 // Ofis / Danışman kendi attığı sözleşmeyi imzalar (3-sig flow, 1. adım)
-app.post('/api/investor-contracts/office-sign', (req, res) => {
+app.post('/api/investor-contracts/office-sign', requireAuth('admin', 'office'), (req, res) => {
     const { memberId, contractId, signerName } = req.body;
     if (!memberId || !contractId) {
         return res.status(400).json({ success: false, error: "memberId ve contractId zorunludur." });
@@ -1688,7 +1732,7 @@ app.post('/api/investor-contracts/office-sign', (req, res) => {
 
 // ─── POST /api/investor-contracts/:contractId/investor-sign ──────
 // Yatırımcı sözleşmeyi imzalar ve bilgileri sözleşmeye işler
-app.post('/api/investor-contracts/:contractId/investor-sign', (req, res) => {
+app.post('/api/investor-contracts/:contractId/investor-sign', requireAuth('member'), (req, res) => {
     const { contractId } = req.params;
     const { memberId } = req.body;
 
@@ -1721,7 +1765,7 @@ app.post('/api/investor-contracts/:contractId/investor-sign', (req, res) => {
 
 // ─── POST /api/investor-contracts/:contractId/admin-approve ──────
 // Admin / CEO son onayı verir → Yürürlükte
-app.post('/api/investor-contracts/:contractId/admin-approve', (req, res) => {
+app.post('/api/investor-contracts/:contractId/admin-approve', requireAuth('admin'), (req, res) => {
     const { contractId } = req.params;
     const { memberId } = req.body;
     const approverName = req.body.approverName || req.body.adminName;
@@ -1747,7 +1791,7 @@ app.post('/api/investor-contracts/:contractId/admin-approve', (req, res) => {
 });
 
 // ─── POST /api/investor-contracts/unassign ───────────────────────
-app.post('/api/investor-contracts/unassign', (req, res) => {
+app.post('/api/investor-contracts/unassign', requireAuth('admin', 'office'), (req, res) => {
     const { memberId, contractId } = req.body;
     if (!memberId || !contractId) {
         return res.status(400).json({ success: false, error: "memberId ve contractId zorunludur." });
@@ -1762,7 +1806,7 @@ app.post('/api/investor-contracts/unassign', (req, res) => {
 
 // ─── GET /api/investor-contracts ─────────────────────────────────
 // Yatırımcının sözleşmelerini getir (email veya memberId ile)
-app.get('/api/investor-contracts', (req, res) => {
+app.get('/api/investor-contracts', requireAuth('member', 'admin', 'office'), (req, res) => {
     const { memberId, email } = req.query;
     let member = null;
     if (memberId) member = members.find(m => m.id === memberId.toString());
@@ -1787,7 +1831,7 @@ app.get('/api/investor-contracts', (req, res) => {
 
 // ─── GET /api/investor-contracts/pending-approval ────────────────
 // Admin paneli: Yönetici onayı bekleyen tüm sözleşmeler
-app.get('/api/investor-contracts/pending-approval', (req, res) => {
+app.get('/api/investor-contracts/pending-approval', requireAuth('admin'), (req, res) => {
     const pending = investorContractAssignments.filter(a => a.status === CONTRACT_STATUS.ADMIN_APPROVAL_PENDING);
     const result = pending.map(a => {
         const member = members.find(m => m.id === a.memberId);
@@ -1808,7 +1852,7 @@ app.get('/api/investor-contracts/pending-approval', (req, res) => {
 
 // ─── GET /api/investor-contracts/all ─────────────────────────────
 // Admin: Tüm atama özeti
-app.get('/api/investor-contracts/all', (req, res) => {
+app.get('/api/investor-contracts/all', requireAuth('admin', 'office'), (req, res) => {
     const summary = investorContractAssignments.map(a => {
         const member = members.find(m => m.id === a.memberId);
         const contract = contracts.find(c => c.id === a.contractId);
@@ -1829,7 +1873,7 @@ app.get('/api/investor-contracts/all', (req, res) => {
 });
 
 // ─── POST /api/investor-contracts/update-status ──────────────────
-app.post('/api/investor-contracts/update-status', (req, res) => {
+app.post('/api/investor-contracts/update-status', requireAuth('admin'), (req, res) => {
     const { contractId, memberId, status } = req.body;
     if (!contractId || !memberId || !status) {
         return res.status(400).json({ success: false, error: "contractId, memberId ve status zorunludur." });
@@ -1856,7 +1900,7 @@ app.post('/api/investor-contracts/update-status', (req, res) => {
 });
 
 // ─── POST /api/contracts/update-status ───────────────────────────
-app.post('/api/contracts/update-status', (req, res) => {
+app.post('/api/contracts/update-status', requireAuth('admin'), (req, res) => {
     const { contractId, status } = req.body;
     if (!contractId || !status) {
         return res.status(400).json({ success: false, error: "contractId ve status zorunludur." });
